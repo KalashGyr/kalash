@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Configuration Paiements - Diagnostic</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/axios@1.6.0/dist/axios.min.js"></script>
+
+    <!-- GGF i18n: pages-i18n + auto-translate -->
+    <script src="/static/pages-i18n.js"></script>
+    <script src="/static/ggf-auto-translate.js"></script>
+    <link rel="stylesheet" href="/static/ggf-unified.css">
+    <script src="/static/csrf.js"></script>
+</head>
+<body class="bg-gray-100 p-8">
+  <div id="google_translate_element" style="position:absolute;left:-9999px;top:-9999px;width:0;height:0;overflow:hidden;opacity:0;pointer-events:none;" aria-hidden="true"></div>
+    <div class="max-w-4xl mx-auto">
+        <div class="bg-white rounded-lg shadow-lg p-6 mb-6">
+            <h1 class="text-2xl font-bold text-gray-800 mb-4">
+                <i class="fas fa-wrench text-blue-600 mr-2"></i>
+                Test Configuration Paiements - Diagnostic
+            </h1>
+            <p class="text-gray-600 mb-4">Cette page teste le chargement des méthodes de paiement</p>
+        </div>
+
+        <div id="diagnostic" class="bg-white rounded-lg shadow-lg p-6 mb-6">
+            <h2 class="text-xl font-bold text-gray-800 mb-4">
+                <i class="fas fa-check-circle text-green-600 mr-2"></i>
+                Diagnostic
+            </h2>
+            <div id="diagnostic-results" class="space-y-2 text-sm"></div>
+        </div>
+
+        <div id="methods-container" class="bg-white rounded-lg shadow-lg p-6">
+            <h2 class="text-xl font-bold text-gray-800 mb-4">
+                <i class="fas fa-credit-card text-blue-600 mr-2"></i>
+                Méthodes de Paiement
+            </h2>
+            <div id="methods-list" class="space-y-3">
+                <div class="text-center py-8 text-gray-500">
+                    <i class="fas fa-spinner fa-spin text-2xl mb-2"></i>
+                    <p>Chargement des méthodes...</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const diagnosticResults = document.getElementById('diagnostic-results');
+
+        function addDiagnostic(message, status = 'info') {
+            const colors = {
+                success: 'text-green-600',
+                error: 'text-red-600',
+                warning: 'text-orange-600',
+                info: 'text-blue-600'
+            };
+            const icons = {
+                success: 'check-circle',
+                error: 'times-circle',
+                warning: 'exclamation-triangle',
+                info: 'info-circle'
+            };
+            
+            const div = document.createElement('div');
+            div.className = `${colors[status]} flex items-center gap-2`;
+            div.innerHTML = `<i class="fas fa-${icons[status]}"></i><span>${message}</span>`;
+            diagnosticResults.appendChild(div);
+        }
+
+        // Données de test
+        const methodsData = [
+            {
+                id: 1,
+                name: 'Carte Bancaire',
+                code: 'card',
+                icon: 'credit-card',
+                enabled: true,
+                fees: 2.9,
+                min: 10,
+                max: 10000,
+                requiresConfig: false,
+                description: 'Le client saisit ses informations',
+                logos: [
+                    { name: 'Visa', url: 'https://sspark.genspark.ai/cfimages?u1=C79z0j0K7qS9HfOfKUfm9uPrwRW1welQAy4O%2FtoqtmQddgNCcHrNTuszx%2FsN53z%2BYK19gx%2BUsTLHY0MAxdqJZyJFh72Yg7POFiKy1xDyg3o1OKdk40qUSDLM&u2=PtHmHaZOTf5vIKsk&width=2560' },
+                    { name: 'Mastercard', url: 'https://sspark.genspark.ai/cfimages?u1=YBwDKy2Yzp2lE02dvhWyh%2BczKODLGxuHkGl1pO85LBXwz8o2PNfLAXZ0VxFcQZ%2FjCvbWuWwNlTVF%2Bs3i0eEDTTEZOxnS%2BnbpWLXz0T7RnWpGFRpqQxXo&u2=z7Y4sPNZg76JlZvl&width=2560' }
+                ]
+            },
+            {
+                id: 2,
+                name: 'Virement SEPA',
+                code: 'sepa',
+                icon: 'exchange-alt',
+                enabled: true,
+                fees: 0,
+                min: 50,
+                max: 50000,
+                requiresConfig: true,
+                logo: 'https://sspark.genspark.ai/cfimages?u1=0DQ%2BOwC7KGHjPRbdvBnfqNPJDMu2xZ8L6R5Vgk3wYAEztSocF4TUiW%2FNe1HamIXysjpq09r%2BlJ7KGMA%2B5OuZcCv2I3Pd8Q4whTgnfiYSU6xbRLWBx1&u2=NyCNRu6DuXPYP6GH&width=2560',
+                config: {
+                    titulaire: 'GGF BANKING SARL',
+                    banque: 'BNP Paribas',
+                    iban: 'FR76 1234 5678 9012 3456 7890 123',
+                    bic: 'BNPAFRPPXXX',
+                    reference: 'Dépôt compte [ID_CLIENT]'
+                }
+            },
+            {
+                id: 3,
+                name: 'PayPal',
+                code: 'paypal',
+                icon: 'paypal',
+                enabled: true,
+                fees: 3.4,
+                min: 5,
+                max: 5000,
+                requiresConfig: true,
+                logo: 'https://sspark.genspark.ai/cfimages?u1=C79z0j0K7qS9HfOfKUfm9uPrwRW1welQAy4O%2FtoqtmQddgNCcHrNTuszx%2FsN53z%2BYK19gx%2BUsTLHY0MAxdqJZyJFh72Yg7POFiKy1xDyg3o1OKdk40qUSDLM&u2=PtHmHaZOTf5vIKsk&width=2560',
+                config: {
+                    type: 'email',
+                    value: 'payments@ggf-banking.com',
+                    reference: 'Paiement compte [ID_CLIENT]',
+                    friendsAndFamily: true
+                }
+            }
+        ];
+
+        function loadMethods() {
+            addDiagnostic('🔄 Début du chargement des méthodes', 'info');
+            
+            const list = document.getElementById('methods-list');
+            if (!list) {
+                addDiagnostic('❌ Element methods-list NOT FOUND!', 'error');
+                return;
+            }
+            
+            addDiagnostic(`✅ Element methods-list trouvé`, 'success');
+            addDiagnostic(`📊 Nombre de méthodes à charger: ${methodsData.length}`, 'info');
+            
+            list.innerHTML = methodsData.map(m => {
+                let configInfo = '';
+                
+                if (m.code === 'sepa' && m.config) {
+                    configInfo = `<div class="mt-2 p-2 bg-green-50 rounded text-xs">
+                        <p class="font-semibold text-green-800">
+                            <i class="fas fa-check-circle mr-1"></i>Configuré
+                        </p>
+                        <p class="text-gray-600 mt-1">
+                            <i class="fas fa-user mr-1"></i>${m.config.titulaire || 'Non configuré'}
+                        </p>
+                        <p class="text-gray-600">
+                            <i class="fas fa-university mr-1"></i>${m.config.banque || 'N/A'}
+                        </p>
+                        <p class="text-gray-600 font-mono">
+                            <i class="fas fa-credit-card mr-1"></i>${m.config.iban ? m.config.iban.substring(0, 8) + '...' : 'N/A'}
+                        </p>
+                        ${m.config.reference ? `<p class="text-gray-600 mt-1">
+                            <i class="fas fa-comment-alt mr-1 text-blue-500"></i><strong>Motif:</strong> ${m.config.reference}
+                        </p>` : ''}
+                    </div>`;
+                } else if (m.code === 'paypal' && m.config) {
+                    const typeLabel = m.config.type === 'email' ? 'Email' : m.config.type === 'mobile' ? 'Mobile' : 'Username';
+                    const icon = m.config.type === 'email' ? 'envelope' : m.config.type === 'mobile' ? 'mobile-alt' : 'user';
+                    configInfo = `<div class="mt-2 p-2 bg-blue-50 rounded text-xs">
+                        <p class="font-semibold text-blue-800">
+                            <i class="fas fa-check-circle mr-1"></i>Configuré
+                        </p>
+                        <p class="text-gray-600 mt-1">
+                            <i class="fas fa-${icon} mr-1"></i>${typeLabel}: <strong>${m.config.value || 'Non configuré'}</strong>
+                        </p>
+                        ${m.config.reference ? `<p class="text-gray-600 mt-1">
+                            <i class="fas fa-comment-alt mr-1 text-blue-500"></i><strong>Note:</strong> ${m.config.reference}
+                        </p>` : ''}
+                    </div>`;
+                }
+                
+                let logoHTML = '';
+                if (m.code === 'card' && m.logos) {
+                    logoHTML = `<div class="w-24 h-12 bg-white rounded-lg p-1 flex items-center gap-1">
+                        <img src="${m.logos[0].url}" alt="${m.logos[0].name}" class="h-full w-auto object-contain">
+                        <img src="${m.logos[1].url}" alt="${m.logos[1].name}" class="h-full w-auto object-contain">
+                    </div>`;
+                } else if (m.logo) {
+                    logoHTML = `<div class="w-16 h-12 bg-white rounded-lg p-1.5 flex items-center justify-center">
+                        <img src="${m.logo}" alt="${m.name}" class="max-h-full max-w-full object-contain">
+                    </div>`;
+                }
+                
+                return `
+                    <div class="bg-gray-50 rounded-lg p-4 flex items-start gap-4">
+                        ${logoHTML}
+                        <div class="flex-1">
+                            <div class="flex items-center justify-between">
+                                <h3 class="font-bold text-gray-800">${m.name}</h3>
+                                <span class="text-xs font-mono text-gray-500">ID: ${m.id}</span>
+                            </div>
+                            <p class="text-sm text-gray-600">Frais: ${m.fees}% • Min: ${m.min}€ • Max: ${m.max}€</p>
+                            ${configInfo}
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <span class="text-xs ${m.enabled ? 'text-green-600' : 'text-red-600'}">
+                                <i class="fas fa-${m.enabled ? 'check' : 'times'}-circle"></i>
+                                ${m.enabled ? 'Activé' : 'Désactivé'}
+                            </span>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+            
+            addDiagnostic(`✅ Méthodes chargées avec succès (${methodsData.length})`, 'success');
+            
+            // Vérifier l'affichage des références
+            const sepaMethod = methodsData.find(m => m.code === 'sepa');
+            const paypalMethod = methodsData.find(m => m.code === 'paypal');
+            
+            if (sepaMethod?.config?.reference) {
+                addDiagnostic(`✅ SEPA - Motif: "${sepaMethod.config.reference}"`, 'success');
+            } else {
+                addDiagnostic(`⚠️ SEPA - Pas de motif configuré`, 'warning');
+            }
+            
+            if (paypalMethod?.config?.reference) {
+                addDiagnostic(`✅ PayPal - Note: "${paypalMethod.config.reference}"`, 'success');
+            } else {
+                addDiagnostic(`⚠️ PayPal - Pas de note configurée`, 'warning');
+            }
+        }
+
+        // Initialiser au chargement du DOM
+        document.addEventListener('DOMContentLoaded', () => {
+            addDiagnostic('🚀 DOM Chargé - Initialisation...', 'success');
+            
+            setTimeout(() => {
+                loadMethods();
+            }, 100);
+        });
+    </script>
+</body>
+</html>

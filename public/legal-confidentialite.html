@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="fr" id="html-root">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Politique de Confidentialité - GGF Banking</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script>tailwind.config = {theme: {extend: {colors: {'ggf': '#0A2F5C','gold': '#D4A017'}}}}</script>
+    <style>body {background: var(--gradient-primary);}</style>
+
+    <!-- GGF i18n: pages-i18n + auto-translate -->
+    <script src="/static/pages-i18n.js"></script>
+    <script src="/static/ggf-auto-translate.js"></script>
+    <link rel="stylesheet" href="/static/ggf-unified.css">
+    <script src="/static/csrf.js"></script>
+</head>
+<body class="min-h-screen text-white">
+    <nav class="bg-white/10 backdrop-blur-md border-b border-white/20">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <a href="/landing" class="flex items-center gap-3">
+                    <img src="/static/img/logo-ggf.png" alt="GGF" class="h-10 w-10 rounded-xl shadow-lg">
+                    <div><span class="font-bold text-xl">GGF</span><span class="text-yellow-300 text-xs block">Global Group Finance</span></div>
+                </a>
+                <div class="flex gap-4">
+                    <a href="/login" class="px-6 py-2 text-white hover:text-yellow-300 transition"><span data-t="nav.login">Connexion</span></a>
+                    <a href="/register" class="px-6 py-2 bg-gradient-to-r from-gold to-yellow-300 text-ggf rounded-lg font-semibold"><span data-t="nav.open_account">Ouvrir un compte</span></a>
+                </div>
+            </div>
+        </div>
+    </nav>
+    <section class="py-20">
+        <div class="max-w-4xl mx-auto px-4">
+            <h1 class="text-5xl font-bold mb-8 text-center"><span data-t="privacy.title">Politique de Confidentialité</span></h1>
+            <p class="text-blue-200 text-center mb-12"><span data-t="cgu.updated">Dernière mise à jour : 02 mai 2026</span></p>
+
+            <div class="bg-white/10 backdrop-blur-sm rounded-2xl p-8 border border-white/20 space-y-6">
+                <div>
+                    <h2 class="text-2xl font-bold mb-3" data-t="privacy.s1">1. Collecte des données</h2>
+                    <p class="text-blue-200 mb-3" data-t="privacy.s1.intro">GGF Banking collecte les données personnelles suivantes :</p>
+                    <ul class="list-disc list-inside space-y-2 text-blue-200 ml-4">
+                        <li><strong>Données d'identification</strong> : Nom, prénom, date et lieu de naissance, nationalité</li>
+                        <li><strong>Coordonnées</strong> : Adresse postale, email, numéro de téléphone</li>
+                        <li><strong>Documents officiels</strong> : Pièce d'identité, justificatif de domicile</li>
+                        <li><strong>Données bancaires</strong> : Numéro de compte, IBAN, transactions</li>
+                        <li><strong>Données de connexion</strong> : Adresse IP, logs, historique de navigation</li>
+                    </ul>
+                </div>
+
+                <div>
+                    <h2 class="text-2xl font-bold mb-3" data-t="privacy.s2">2. Finalité du traitement</h2>
+                    <p class="text-blue-200 mb-3" data-t="privacy.s2.intro">Les données collectées sont utilisées pour :</p>
+                    <ul class="list-disc list-inside space-y-2 text-blue-200 ml-4">
+                        <li>Ouvrir et gérer votre compte bancaire</li>
+                        <li>Assurer la conformité réglementaire (KYC, LCB-FT)</li>
+                        <li>Traiter vos opérations bancaires</li>
+                        <li>Prévenir la fraude et sécuriser vos transactions</li>
+                        <li>Améliorer nos services et vous proposer des offres personnalisées</li>
+                        <li>Respecter nos obligations légales et réglementaires</li>
+                    </ul>
+                </div>
+
+                <div>
+                    <h2 class="text-2xl font-bold mb-3" data-t="privacy.s3">3. Base légale du traitement</h2>
+                    <p class="text-blue-200">Le traitement de vos données repose sur :<br>
+                    • L'exécution du contrat bancaire<br>
+                    • Le respect d'obligations légales (lutte contre le blanchiment, fraude fiscale)<br>
+                    • Votre consentement (pour les communications marketing)<br>
+                    • L'intérêt légitime de GGF Banking (sécurité, amélioration des services)</p>
+                </div>
+
+                <div>
+                    <h2 class="text-2xl font-bold mb-3" data-t="privacy.s4">4. Durée de conservation</h2>
+                    <p class="text-blue-200">Vos données sont conservées pendant :<br>
+                    • <strong>Compte actif</strong> : Durée de la relation contractuelle<br>
+                    • <strong>Après clôture</strong> : 5 ans (obligation réglementaire)<br>
+                    • <strong>Documents KYC</strong> : 5 ans après la fin de la relation<br>
+                    • <strong>Données de connexion</strong> : 1 an</p>
+                </div>
+
+                <div>
+                    <h2 class="text-2xl font-bold mb-3" data-t="privacy.s5">5. Destinataires des données</h2>
+                    <p class="text-blue-200 mb-3" data-t="privacy.s5.intro">Vos données peuvent être transmises à :</p>
+                    <ul class="list-disc list-inside space-y-2 text-blue-200 ml-4">
+                        <li>Les services internes de GGF Banking</li>
+                        <li>Les prestataires techniques (hébergement, maintenance)</li>
+                        <li>Les autorités de régulation bancaire (ACPR, Banque de France)</li>
+                        <li>Les autorités judiciaires (sur réquisition)</li>
+                        <li>Les organismes de lutte contre la fraude (Tracfin)</li>
+                    </ul>
+                </div>
+
+                <div>
+                    <h2 class="text-2xl font-bold mb-3" data-t="privacy.s6">6. Sécurité des données</h2>
+                    <p class="text-blue-200">GGF Banking met en œuvre des mesures techniques et organisationnelles pour protéger vos données :<br>
+                    • Cryptage AES-256 des données sensibles<br>
+                    • Authentification à deux facteurs (2FA)<br>
+                    • Surveillance continue des accès<br>
+                    • Sauvegardes régulières et sécurisées<br>
+                    • Formation du personnel à la sécurité des données</p>
+                </div>
+
+                <div>
+                    <h2 class="text-2xl font-bold mb-3" data-t="privacy.s7">7. Vos droits</h2>
+                    <p class="text-blue-200 mb-3" data-t="privacy.s7.intro">Conformément au RGPD, vous disposez des droits suivants :</p>
+                    <ul class="list-disc list-inside space-y-2 text-blue-200 ml-4">
+                        <li><strong>Droit d'accès</strong> : Obtenir une copie de vos données</li>
+                        <li><strong>Droit de rectification</strong> : Corriger des données inexactes</li>
+                        <li><strong>Droit à l'effacement</strong> : Supprimer vos données (sous conditions)</li>
+                        <li><strong>Droit à la limitation</strong> : Limiter le traitement de vos données</li>
+                        <li><strong>Droit à la portabilité</strong> : Récupérer vos données dans un format structuré</li>
+                        <li><strong>Droit d'opposition</strong> : Vous opposer au traitement de vos données</li>
+                    </ul>
+                    <p class="text-blue-200 mt-3">Pour exercer vos droits, contactez-nous : <a href="mailto:dpo@ggf-vitale.com" class="text-yellow-300 underline">dpo@ggf-vitale.com</a></p>
+                </div>
+
+                <div>
+                    <h2 class="text-2xl font-bold mb-3" data-t="privacy.s8">8. Cookies</h2>
+                    <p class="text-blue-200">Notre site utilise des cookies pour améliorer votre expérience. Vous pouvez gérer vos préférences de cookies depuis les paramètres de votre navigateur.</p>
+                </div>
+
+                <div>
+                    <h2 class="text-2xl font-bold mb-3" data-t="privacy.s9">9. Contact DPO</h2>
+                    <p class="text-blue-200">Délégué à la Protection des Données (DPO) :<br>
+                    Email : <a href="mailto:dpo@ggf-vitale.com" class="text-yellow-300 underline">dpo@ggf-vitale.com</a><br>
+                    Adresse : GGF Banking - DPO, 123 Avenue des Champs-Élysées, 75008 Paris, France</p>
+                </div>
+
+                <div>
+                    <h2 class="text-2xl font-bold mb-3" data-t="privacy.s10">10. Réclamation CNIL</h2>
+                    <p class="text-blue-200">En cas de désaccord sur le traitement de vos données, vous pouvez introduire une réclamation auprès de la CNIL (Commission Nationale de l'Informatique et des Libertés) : <a href="https://www.cnil.fr" target="_blank" class="text-yellow-300 underline">www.cnil.fr</a></p>
+                </div>
+            </div>
+        </div>
+    </section>
+    <footer class="bg-ggf/50 backdrop-blur-sm text-white py-12 border-t border-white/20">
+        <div class="max-w-7xl mx-auto px-4 text-center">
+            <p class="text-blue-200"><span data-t="footer.copyright">© 2014–2026 Global Group Finance. Tous droits réservés.</span></p>
+            <div class="mt-4 flex justify-center gap-6">
+                <a href="/landing" class="text-blue-200 hover:text-yellow-300 transition"><span data-t="nav.home">Accueil</span></a>
+                <a href="/legal-cgu" class="text-blue-200 hover:text-yellow-300 transition"><span data-t="nav.cgu">CGU</span></a>
+                <a href="/legal-mentions" class="text-blue-200 hover:text-yellow-300 transition"><span data-t="nav.legal">Mentions légales</span></a>
+            </div>
+        </div>
+    </footer>
+
+  <script>
+    /* GGF i18n v3 — traduction en temps réel au changement de langue */
+    window.addEventListener('ggfLangChanged', function (e) {
+      if (window.GGFTranslate) window.GGFTranslate._translateDOM(e.detail.lang);
+    });
+  </script>
+</body>
+</html>

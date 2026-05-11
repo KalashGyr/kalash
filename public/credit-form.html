@@ -1,0 +1,975 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+  <meta name="robots" content="noindex, nofollow, noarchive">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Demande de Crédit GGF Banking</title>
+    <link href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        *{box-sizing:border-box;margin:0;padding:0}
+        body{font-family:'Inter',sans-serif;background:#f0f4f8;min-height:100vh;color:#1e293b}
+
+        /* HEADER */
+        .top-bar{background:linear-gradient(135deg,#020817,#0a1f52,#0369a1);padding:0;position:sticky;top:0;z-index:100;box-shadow:0 2px 20px rgba(0,0,0,0.3)}
+        .top-bar-inner{max-width:1100px;margin:0 auto;padding:14px 24px;display:flex;align-items:center;justify-content:space-between}
+        .logo{font-size:1.1rem;font-weight:900;color:#fff;display:flex;align-items:center;gap:8px;text-decoration:none}
+        .logo-icon{width:32px;height:32px;background:rgba(255,255,255,0.15);border-radius:8px;display:flex;align-items:center;justify-content:center}
+        .back-link{color:rgba(255,255,255,0.7);font-size:0.82rem;text-decoration:none;display:flex;align-items:center;gap:6px;transition:color 0.2s}
+        .back-link:hover{color:#fff}
+
+        /* STEPPER */
+        .stepper-wrap{background:linear-gradient(135deg,#0c1a3a,#0a2d6b);padding:24px}
+        .stepper{display:flex;align-items:flex-start;max-width:900px;margin:0 auto;gap:0}
+        .step-item{flex:1;display:flex;flex-direction:column;align-items:center;position:relative}
+        .step-item:not(:last-child)::after{content:'';position:absolute;top:19px;left:50%;width:100%;height:2px;background:rgba(255,255,255,0.15);z-index:0}
+        .step-item.done:not(:last-child)::after{background:rgba(16,185,129,0.5)}
+        .step-circle{width:38px;height:38px;border-radius:50%;border:2px solid rgba(255,255,255,0.2);background:rgba(255,255,255,0.05);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:0.85rem;color:rgba(255,255,255,0.4);position:relative;z-index:1;transition:all 0.3s}
+        .step-item.active .step-circle{border-color:#0ea5e9;background:#0ea5e9;color:#fff;box-shadow:0 0 0 5px rgba(14,165,233,0.25)}
+        .step-item.done .step-circle{border-color:#10b981;background:#10b981;color:#fff}
+        .step-label{font-size:0.62rem;font-weight:600;color:rgba(255,255,255,0.35);margin-top:8px;text-align:center;max-width:80px;line-height:1.3;text-transform:uppercase;letter-spacing:0.04em}
+        .step-item.active .step-label{color:rgba(255,255,255,0.9)}
+        .step-item.done .step-label{color:rgba(255,255,255,0.6)}
+
+        /* MAIN LAYOUT */
+        .main{max-width:960px;margin:0 auto;padding:32px 24px}
+        .card{background:#fff;border-radius:20px;padding:32px;box-shadow:0 4px 24px rgba(0,0,0,0.06);margin-bottom:20px}
+        .card-title{font-size:1.25rem;font-weight:800;color:#0f172a;margin-bottom:6px;display:flex;align-items:center;gap:10px}
+        .card-subtitle{font-size:0.84rem;color:#64748b;margin-bottom:28px;padding-left:2px}
+
+        /* FORM ELEMENTS */
+        .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+        .form-grid.cols-3{grid-template-columns:1fr 1fr 1fr}
+        .form-grid.cols-1{grid-template-columns:1fr}
+        .field{display:flex;flex-direction:column;gap:6px}
+        .field label{font-size:0.78rem;font-weight:700;color:#374151;text-transform:uppercase;letter-spacing:0.04em}
+        .field label .req{color:#ef4444;margin-left:2px}
+        .field input,.field select,.field textarea{border:1.5px solid #e2e8f0;border-radius:10px;padding:11px 14px;font-size:0.88rem;font-family:inherit;transition:border-color 0.2s,box-shadow 0.2s;outline:none;color:#1e293b;background:#fff}
+        .field input:focus,.field select:focus,.field textarea:focus{border-color:#0ea5e9;box-shadow:0 0 0 3px rgba(14,165,233,0.12)}
+        .field textarea{resize:vertical;min-height:80px}
+        .field-hint{font-size:0.72rem;color:#94a3b8;margin-top:2px}
+
+        /* SIMULATEUR */
+        .sim-wrap{background:linear-gradient(135deg,#f0f9ff,#e0f2fe);border:1.5px solid #bae6fd;border-radius:16px;padding:24px;margin-bottom:28px}
+        .sim-title{font-size:0.8rem;font-weight:700;color:#0284c7;text-transform:uppercase;letter-spacing:0.06em;margin-bottom:16px;display:flex;align-items:center;gap:8px}
+        .sim-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px}
+        .sim-field label{font-size:0.75rem;font-weight:600;color:#0369a1;margin-bottom:6px;display:block}
+        .sim-field input[type=range]{width:100%;accent-color:#0ea5e9;margin-top:4px}
+        .sim-val{font-size:1rem;font-weight:800;color:#0369a1;margin-bottom:4px}
+        .sim-results{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:16px}
+        .sim-result-item{background:#fff;border-radius:10px;padding:12px;text-align:center;border:1px solid #bae6fd}
+        .sim-result-val{font-size:1.1rem;font-weight:900;color:#0369a1}
+        .sim-result-lbl{font-size:0.65rem;color:#64748b;font-weight:600;margin-top:2px;text-transform:uppercase}
+
+        /* BARÈME FRAIS */
+        .fees-table{width:100%;border-collapse:collapse;font-size:0.82rem;margin-top:12px}
+        .fees-table th{background:#f8fafc;padding:8px 12px;text-align:left;color:#64748b;font-weight:600;font-size:0.75rem;text-transform:uppercase;border-bottom:1px solid #e2e8f0}
+        .fees-table td{padding:9px 12px;border-bottom:1px solid #f1f5f9;color:#374151}
+        .fees-table tr:last-child td{border-bottom:none}
+        .fees-table tr.highlight td{background:#fef3c7;font-weight:700;color:#92400e}
+
+        /* FRAIS CALCULÉS */
+        .fee-box{background:#fff;border:1.5px solid #e2e8f0;border-radius:14px;overflow:hidden;margin-bottom:20px}
+        .fee-box-header{background:#f8fafc;padding:12px 18px;font-weight:700;font-size:0.85rem;color:#1e293b;border-bottom:1px solid #e2e8f0;display:flex;align-items:center;gap:8px}
+        .fee-row{display:flex;justify-content:space-between;align-items:center;padding:13px 18px;border-bottom:1px solid #f1f5f9}
+        .fee-row:last-child{border-bottom:none;background:#f0f9ff;font-weight:800;color:#0284c7}
+        .fee-name{font-size:0.84rem;color:#374151}
+        .fee-desc{font-size:0.72rem;color:#94a3b8;margin-top:2px}
+        .fee-amount{font-size:0.9rem;font-weight:700;color:#0f172a}
+
+        /* COORDONNÉES BANCAIRES */
+        .bank-box{background:linear-gradient(135deg,#fef9c3,#fef3c7);border:1.5px solid #fde68a;border-radius:14px;padding:20px}
+        .bank-title{font-weight:800;color:#92400e;font-size:0.88rem;margin-bottom:14px;display:flex;align-items:center;gap:8px}
+        .bank-iban{font-family:monospace;font-size:1rem;font-weight:800;color:#0f172a;background:#fff;padding:10px 16px;border-radius:8px;border:1px solid #fde68a;letter-spacing:0.05em;word-break:break-all}
+        .bank-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+        .bank-item label{font-size:0.7rem;font-weight:600;color:#92400e;text-transform:uppercase}
+        .bank-item .val{font-weight:700;color:#0f172a;font-size:0.85rem}
+        .reference-badge{display:inline-flex;align-items:center;gap:8px;background:#0f172a;color:#fbbf24;padding:8px 14px;border-radius:8px;font-family:monospace;font-weight:800;font-size:0.9rem;margin-top:10px}
+
+        /* UPLOAD PREUVE */
+        .upload-zone{border:2px dashed #e2e8f0;border-radius:12px;padding:24px;text-align:center;cursor:pointer;transition:all 0.2s;background:#fafafa;position:relative}
+        .upload-zone:hover,.upload-zone.drag{border-color:#0ea5e9;background:#f0f9ff}
+        .upload-zone input{position:absolute;inset:0;opacity:0;cursor:pointer}
+        .upload-preview{margin-top:12px;display:none}
+        .upload-preview img{max-height:80px;border-radius:8px;border:1px solid #e2e8f0}
+
+        /* BOUTONS */
+        .btn{display:inline-flex;align-items:center;gap:8px;padding:13px 24px;border-radius:12px;font-weight:700;font-size:0.9rem;cursor:pointer;border:none;transition:all 0.2s}
+        .btn-primary{background:linear-gradient(135deg,#0ea5e9,#0284c7);color:#fff;box-shadow:0 4px 14px rgba(14,165,233,0.35)}
+        .btn-primary:hover{transform:translateY(-1px);box-shadow:0 6px 20px rgba(14,165,233,0.45)}
+        .btn-primary:disabled{opacity:0.6;cursor:not-allowed;transform:none}
+        .btn-secondary{background:#f1f5f9;color:#475569;border:1.5px solid #e2e8f0}
+        .btn-secondary:hover{background:#e2e8f0}
+        .btn-success{background:linear-gradient(135deg,#10b981,#059669);color:#fff;box-shadow:0 4px 14px rgba(16,185,129,0.35)}
+        .btn-lg{padding:16px 32px;font-size:1rem;border-radius:14px}
+        .btn-row{display:flex;gap:12px;justify-content:flex-end;margin-top:24px}
+
+        /* ALERTES */
+        .alert{padding:12px 16px;border-radius:10px;font-size:0.84rem;display:flex;align-items:flex-start;gap:10px;margin-bottom:16px}
+        .alert-info{background:#eff6ff;border:1px solid #bfdbfe;color:#1d4ed8}
+        .alert-warn{background:#fffbeb;border:1px solid #fde68a;color:#92400e}
+        .alert-success{background:#f0fdf4;border:1px solid #bbf7d0;color:#166534}
+        .alert-error{background:#fef2f2;border:1px solid #fecaca;color:#991b1b}
+
+        /* ÉTAPE SUCCÈS */
+        .success-hero{text-align:center;padding:40px 20px}
+        .success-icon{width:80px;height:80px;background:linear-gradient(135deg,#10b981,#059669);border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 20px;font-size:2rem;color:#fff;box-shadow:0 8px 30px rgba(16,185,129,0.4)}
+        .success-ref{display:inline-flex;align-items:center;gap:8px;background:#f0fdf4;border:1.5px solid #86efac;border-radius:12px;padding:10px 20px;font-family:monospace;font-size:1rem;font-weight:800;color:#166534;margin:16px 0}
+        .next-steps{text-align:left;margin-top:24px}
+        .next-step-item{display:flex;gap:14px;padding:14px 0;border-bottom:1px solid #f1f5f9}
+        .next-step-icon{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:0.9rem;flex-shrink:0}
+
+        /* DOC DOWNLOAD */
+        .doc-download{display:flex;align-items:center;justify-content:space-between;background:#f8fafc;border:1.5px solid #e2e8f0;border-radius:12px;padding:14px 18px;margin-top:12px}
+        .doc-info{display:flex;align-items:center;gap:12px}
+        .doc-icon{width:40px;height:40px;background:linear-gradient(135deg,#ef4444,#dc2626);border-radius:8px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:1.1rem}
+        .doc-name{font-weight:700;font-size:0.85rem;color:#1e293b}
+        .doc-type{font-size:0.72rem;color:#94a3b8;margin-top:2px}
+
+        /* STEP CONTENT */
+        .step-content{display:none}
+        .step-content.active{display:block}
+
+        /* RÉCAP */
+        .recap-table{width:100%;border-collapse:collapse;font-size:0.84rem}
+        .recap-table tr{border-bottom:1px solid #f1f5f9}
+        .recap-table tr:last-child{border-bottom:none}
+        .recap-table td:first-child{padding:10px 0;color:#64748b;font-weight:600;width:45%}
+        .recap-table td:last-child{padding:10px 0;font-weight:700;color:#1e293b;text-align:right}
+
+        /* TOAST */
+        .toast{position:fixed;top:20px;right:20px;padding:14px 20px;border-radius:12px;font-weight:700;font-size:0.88rem;z-index:9999;box-shadow:0 4px 24px rgba(0,0,0,0.15);display:flex;align-items:center;gap:10px;animation:toastIn 0.3s ease}
+        @keyframes toastIn{from{opacity:0;transform:translateY(-10px)}to{opacity:1;transform:translateY(0)}}
+        .toast-success{background:#16a34a;color:#fff}
+        .toast-error{background:#dc2626;color:#fff}
+        .toast-info{background:#0284c7;color:#fff}
+
+        @media(max-width:640px){
+            .form-grid,.form-grid.cols-3,.sim-grid{grid-template-columns:1fr}
+            .sim-results{grid-template-columns:1fr 1fr}
+            .bank-grid{grid-template-columns:1fr}
+            .main{padding:20px 16px}
+            .card{padding:20px}
+        }
+    </style>
+    <!-- GGF i18n: pages-i18n + auto-translate -->
+    <script src="/static/pages-i18n.js"></script>
+    <script src="/static/ggf-auto-translate.js"></script>
+    <link rel="stylesheet" href="/static/ggf-unified.css">
+    <script src="/static/csrf.js"></script>
+</head>
+<body>
+  <div id="google_translate_element" style="position:absolute;left:-9999px;top:-9999px;width:0;height:0;overflow:hidden;opacity:0;pointer-events:none;" aria-hidden="true"></div>
+
+<!-- HEADER -->
+<nav class="top-bar">
+    <div class="top-bar-inner">
+        <a href="/" class="logo">
+            <div class="logo-icon"><i class="fas fa-university" style="color:#38bdf8;font-size:14px;"></i></div>
+            GGF Banking
+        </a>
+        <a href="/credit-application" class="back-link"><i class="fas fa-arrow-left"></i> Retour aux options de crédit</a>
+    </div>
+</nav>
+
+<!-- STEPPER -->
+<div class="stepper-wrap">
+    <div class="stepper" id="stepper">
+        <!-- Steps générés par JS -->
+    </div>
+</div>
+
+<!-- MAIN CONTENT -->
+<div class="main">
+
+    <!-- ═══ ÉTAPE 1 : Simulation & Formulaire ═══ -->
+    <div id="step-1" class="step-content active">
+        <div class="card">
+            <div class="card-title"><i class="fas fa-calculator" style="color:#0ea5e9;"></i> Simulateur de crédit</div>
+            <div class="card-subtitle">Ajustez le montant et la durée pour visualiser vos mensualités en temps réel</div>
+
+            <div class="sim-wrap">
+                <div class="sim-title"><i class="fas fa-chart-line"></i> Simulation en temps réel — Taux GGF <span id="sim-rate-display" style="background:#0ea5e9;color:#fff;padding:2px 8px;border-radius:4px;font-size:0.72rem;">3,50%</span></div>
+                <div class="sim-grid">
+                    <div class="sim-field">
+                        <label>Montant souhaité</label>
+                        <div class="sim-val" id="sim-amount-val">15 000 €</div>
+                        <input type="range" id="sim-amount" min="500" max="200000" step="500" value="15000" oninput="updateSim()">
+                        <div style="display:flex;justify-content:space-between;font-size:0.7rem;color:#94a3b8;margin-top:4px"><span>500 €</span><span>200 000 €</span></div>
+                    </div>
+                    <div class="sim-field">
+                        <label>Durée de remboursement</label>
+                        <div class="sim-val" id="sim-dur-val">36 mois (3 ans)</div>
+                        <input type="range" id="sim-dur" min="6" max="240" step="6" value="36" oninput="updateSim()">
+                        <div style="display:flex;justify-content:space-between;font-size:0.7rem;color:#94a3b8;margin-top:4px"><span>6 mois</span><span>240 mois (20 ans)</span></div>
+                    </div>
+                </div>
+                <div class="sim-results" id="sim-results">
+                    <div class="sim-result-item"><div class="sim-result-val" id="sim-monthly">—</div><div class="sim-result-lbl">Mensualité</div></div>
+                    <div class="sim-result-item"><div class="sim-result-val" id="sim-total">—</div><div class="sim-result-lbl">Coût total</div></div>
+                    <div class="sim-result-item"><div class="sim-result-val" id="sim-interest">—</div><div class="sim-result-lbl">Dont intérêts</div></div>
+                    <div class="sim-result-item" style="border-color:#fde68a;background:#fffbeb;"><div class="sim-result-val" id="sim-dossier-fee" style="color:#92400e;">—</div><div class="sim-result-lbl" style="color:#92400e;">Frais dossier</div></div>
+                </div>
+            </div>
+
+            <!-- Barème des frais -->
+            <details style="margin-bottom:24px;">
+                <summary style="cursor:pointer;font-size:0.82rem;font-weight:700;color:#0369a1;padding:10px 0;display:flex;align-items:center;gap:8px;">
+                    <i class="fas fa-info-circle"></i> Barème des frais de dossier (variables selon montant)
+                </summary>
+                <div style="overflow-x:auto;margin-top:10px;">
+                    <table class="fees-table" id="fees-table">
+                        <thead><tr><th>Tranche de crédit</th><th>Taux</th><th>Min</th><th>Max</th></tr></thead>
+                        <tbody id="fees-tbody">
+                            <tr><td>Jusqu'à 5 000 €</td><td>2,0%</td><td>50 €</td><td>100 €</td></tr>
+                            <tr><td>Jusqu'à 15 000 €</td><td>1,8%</td><td>80 €</td><td>200 €</td></tr>
+                            <tr><td>Jusqu'à 30 000 €</td><td>1,5%</td><td>150 €</td><td>350 €</td></tr>
+                            <tr><td>Jusqu'à 60 000 €</td><td>1,2%</td><td>250 €</td><td>550 €</td></tr>
+                            <tr><td>Jusqu'à 100 000 €</td><td>1,0%</td><td>400 €</td><td>800 €</td></tr>
+                            <tr><td>Au-delà de 100 000 €</td><td>0,8%</td><td>600 €</td><td>1 200 €</td></tr>
+                        </tbody>
+                    </table>
+                    <p style="font-size:0.72rem;color:#64748b;margin-top:8px;"><i class="fas fa-info-circle" style="color:#0ea5e9;"></i> Assurance : 0,30% / an du capital. Frais de virement : 25 € (fixes).</p>
+                </div>
+            </details>
+        </div>
+
+        <!-- Formulaire -->
+        <div class="card">
+            <div class="card-title"><i class="fas fa-user" style="color:#0ea5e9;"></i> Informations personnelles</div>
+            <div class="card-subtitle">Renseignez vos coordonnées pour votre dossier de crédit</div>
+
+            <div class="form-grid" style="margin-bottom:18px;">
+                <div class="field">
+                    <label>Nom complet <span class="req">*</span></label>
+                    <input type="text" id="f-name" placeholder="Jean Dupont" required>
+                </div>
+                <div class="field">
+                    <label>Adresse email <span class="req">*</span></label>
+                    <input type="email" id="f-email" placeholder="jean.dupont@email.com" required>
+                </div>
+                <div class="field">
+                    <label>Téléphone <span class="req">*</span></label>
+                    <input type="tel" id="f-phone" placeholder="+33 6 12 34 56 78" required>
+                </div>
+                <div class="field">
+                    <label>Date de naissance</label>
+                    <input type="date" id="f-birthdate">
+                </div>
+                <div class="field cols-2" style="grid-column:span 2;">
+                    <label>Adresse complète</label>
+                    <input type="text" id="f-address" placeholder="12 rue de la Paix, 75001 Paris">
+                </div>
+            </div>
+
+            <div class="card-title" style="font-size:1rem;margin:24px 0 6px;"><i class="fas fa-briefcase" style="color:#8b5cf6;"></i> Situation professionnelle</div>
+            <div class="form-grid" style="margin-bottom:18px;">
+                <div class="field">
+                    <label>Profession</label>
+                    <input type="text" id="f-profession" placeholder="Ingénieur, Médecin, Commerçant…">
+                </div>
+                <div class="field">
+                    <label>Employeur</label>
+                    <input type="text" id="f-employer" placeholder="Nom de l'entreprise">
+                </div>
+                <div class="field">
+                    <label>Type de contrat</label>
+                    <select id="f-contract">
+                        <option value="">— Sélectionner —</option>
+                        <option value="CDI">CDI</option>
+                        <option value="CDD">CDD</option>
+                        <option value="Fonctionnaire">Fonctionnaire / Titulaire</option>
+                        <option value="Indépendant">Indépendant / Freelance</option>
+                        <option value="Chef d'entreprise">Chef d'entreprise</option>
+                        <option value="Retraité">Retraité</option>
+                        <option value="Autre">Autre</option>
+                    </select>
+                </div>
+                <div class="field">
+                    <label>Revenus mensuels nets (€)</label>
+                    <input type="number" id="f-income" placeholder="2500" min="0">
+                </div>
+                <div class="field">
+                    <label>Charges mensuelles (€)</label>
+                    <input type="number" id="f-charges" placeholder="800" min="0">
+                    <div class="field-hint">Loyer, autres crédits, charges fixes…</div>
+                </div>
+            </div>
+
+            <div class="card-title" style="font-size:1rem;margin:24px 0 6px;"><i class="fas fa-coins" style="color:#f59e0b;"></i> Détails du crédit</div>
+            <div class="form-grid">
+                <div class="field">
+                    <label>Montant souhaité (€) <span class="req">*</span></label>
+                    <input type="number" id="f-amount" value="15000" min="500" max="200000" step="100" oninput="syncFromForm()" required>
+                </div>
+                <div class="field">
+                    <label>Durée (mois) <span class="req">*</span></label>
+                    <input type="number" id="f-duration" value="36" min="6" max="240" step="6" oninput="syncFromForm()" required>
+                </div>
+                <div class="field" style="grid-column:span 2;">
+                    <label>Objet du crédit <span class="req">*</span></label>
+                    <select id="f-purpose" required>
+                        <option value="">— Sélectionner l'objet —</option>
+                        <option value="Travaux / Rénovation">Travaux / Rénovation</option>
+                        <option value="Achat immobilier">Achat immobilier (apport)</option>
+                        <option value="Achat véhicule">Achat véhicule</option>
+                        <option value="Projet professionnel">Projet professionnel</option>
+                        <option value="Financement études">Financement études</option>
+                        <option value="Voyage / Événement">Voyage / Événement</option>
+                        <option value="Regroupement de crédits">Regroupement de crédits</option>
+                        <option value="Trésorerie personnelle">Trésorerie personnelle</option>
+                        <option value="Autre">Autre</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="alert alert-info" style="margin-top:24px;">
+                <i class="fas fa-shield-alt"></i>
+                <div>Vos données sont protégées et traitées conformément au <strong>RGPD</strong>. En soumettant ce formulaire, vous acceptez nos <a href="#" style="color:#1d4ed8;">conditions générales</a> de crédit.</div>
+            </div>
+
+            <div class="btn-row">
+                <button class="btn btn-primary btn-lg" onclick="submitStep1()">
+                    <i class="fas fa-arrow-right"></i> Soumettre ma demande
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ═══ ÉTAPE 2 : Frais de dossier ═══ -->
+    <div id="step-2" class="step-content">
+        <div class="card">
+            <div class="card-title"><i class="fas fa-file-invoice" style="color:#f59e0b;"></i> Frais de dossier</div>
+            <div class="card-subtitle">Votre demande a été enregistrée. Pour lancer l'étude de dossier, veuillez régler les frais de dossier.</div>
+
+            <div id="step2-fees" class="fee-box">
+                <div class="fee-box-header"><i class="fas fa-receipt" style="color:#f59e0b;"></i> Récapitulatif de votre dossier</div>
+                <div id="step2-fee-rows"><!-- Généré par JS --></div>
+            </div>
+
+            <div class="bank-box" id="step2-bank">
+                <div class="bank-title"><i class="fas fa-university"></i> Coordonnées bancaires pour le virement des frais de dossier</div>
+                <div class="bank-iban" id="step2-iban">FR76 3000 6000 0112 3456 7890 189</div>
+                <div class="bank-grid">
+                    <div class="bank-item"><label>BIC / SWIFT</label><div class="val">GGFBFRPPXXX</div></div>
+                    <div class="bank-item"><label>Bénéficiaire</label><div class="val">GGF Banking S.A.</div></div>
+                    <div class="bank-item"><label>Montant exact</label><div class="val" id="step2-fee-amount">—</div></div>
+                    <div class="bank-item"><label>Banque</label><div class="val">GGF Banking S.A.</div></div>
+                </div>
+                <div style="margin-top:12px;">
+                    <div style="font-size:0.78rem;font-weight:700;color:#92400e;margin-bottom:6px;text-transform:uppercase;">Référence de virement obligatoire</div>
+                    <div class="reference-badge"><i class="fas fa-tag"></i><span id="step2-ref">DOSSIER-GGF-XXXXXX</span></div>
+                </div>
+                <div class="alert alert-warn" style="margin-top:14px;">
+                    <i class="fas fa-exclamation-triangle"></i>
+                    <div>Utilisez exactement cette référence pour que votre virement soit identifié automatiquement. Le traitement est effectué en <strong>moins de 24h ouvrées</strong>.</div>
+                </div>
+            </div>
+
+            <div class="card-title" style="font-size:1rem;margin-bottom:12px;"><i class="fas fa-upload" style="color:#10b981;"></i> Envoyer votre preuve de paiement</div>
+            <p style="font-size:0.83rem;color:#64748b;margin-bottom:14px;">Téléchargez ici votre reçu de virement bancaire (capture, PDF ou photo) pour activer le traitement de votre dossier.</p>
+
+            <div class="upload-zone" id="upload-zone-dossier" ondragover="event.preventDefault();this.classList.add('drag')" ondragleave="this.classList.remove('drag')" ondrop="handleDrop(event,'dossier')">
+                <input type="file" id="proof-dossier" accept="image/*,.pdf" onchange="handleFileSelect(event,'dossier')">
+                <i class="fas fa-cloud-upload-alt" style="font-size:2rem;color:#cbd5e1;margin-bottom:10px;"></i>
+                <div style="font-weight:700;color:#475569;margin-bottom:4px;">Déposer votre preuve ici</div>
+                <div style="font-size:0.75rem;color:#94a3b8;">JPG, PNG, PDF — max 5 Mo</div>
+                <div class="upload-preview" id="preview-dossier">
+                    <i class="fas fa-check-circle" style="color:#10b981;font-size:1.5rem;"></i>
+                    <div id="preview-dossier-name" style="font-size:0.8rem;color:#475569;margin-top:4px;"></div>
+                </div>
+            </div>
+
+            <div class="btn-row" style="margin-top:20px;">
+                <button class="btn btn-success btn-lg" onclick="submitFeeProof('dossier')" id="btn-submit-dossier">
+                    <i class="fas fa-check"></i> Confirmer le paiement des frais de dossier
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ═══ ÉTAPE 3 : Contrat + Assurance ═══ -->
+    <div id="step-3" class="step-content">
+        <div class="card">
+            <div class="alert alert-success">
+                <i class="fas fa-check-circle" style="font-size:1.2rem;"></i>
+                <div><strong>Frais de dossier validés !</strong> Votre contrat de prêt a été généré. Téléchargez-le et procédez au paiement de l'assurance emprunteur.</div>
+            </div>
+
+            <div class="card-title"><i class="fas fa-file-contract" style="color:#7c3aed;"></i> Votre contrat de prêt</div>
+            <div class="card-subtitle">Contrat généré et disponible au téléchargement. Conservez-le précieusement.</div>
+
+            <div class="doc-download" id="contract-download" style="display:none;">
+                <div class="doc-info">
+                    <div class="doc-icon"><i class="fas fa-file-pdf"></i></div>
+                    <div>
+                        <div class="doc-name">Contrat de prêt GGF Banking</div>
+                        <div class="doc-type">PDF — Document officiel signé électroniquement</div>
+                    </div>
+                </div>
+                <a id="contract-download-link" href="#" class="btn btn-primary" download><i class="fas fa-download"></i> Télécharger</a>
+            </div>
+
+            <hr style="margin:24px 0;border-color:#f1f5f9;">
+
+            <div class="card-title"><i class="fas fa-shield-alt" style="color:#10b981;"></i> Assurance emprunteur</div>
+            <div class="card-subtitle">L'assurance emprunteur est obligatoire. Elle couvre décès, invalidité et perte d'emploi.</div>
+
+            <div class="fee-box">
+                <div class="fee-box-header"><i class="fas fa-shield-check" style="color:#10b981;"></i> Détail assurance emprunteur</div>
+                <div id="step3-fee-rows"><!-- Généré par JS --></div>
+            </div>
+
+            <div class="bank-box">
+                <div class="bank-title"><i class="fas fa-university"></i> Coordonnées bancaires pour le paiement assurance</div>
+                <div class="bank-iban">FR76 3000 6000 0112 3456 7890 189</div>
+                <div class="bank-grid">
+                    <div class="bank-item"><label>BIC / SWIFT</label><div class="val">GGFBFRPPXXX</div></div>
+                    <div class="bank-item"><label>Bénéficiaire</label><div class="val">GGF Banking — Assurance Emprunteur</div></div>
+                    <div class="bank-item"><label>Montant exact</label><div class="val" id="step3-fee-amount">—</div></div>
+                </div>
+                <div style="margin-top:12px;">
+                    <div style="font-size:0.78rem;font-weight:700;color:#92400e;margin-bottom:6px;text-transform:uppercase;">Référence obligatoire</div>
+                    <div class="reference-badge"><i class="fas fa-tag"></i><span id="step3-ref">ASSURANCE-GGF-XXXXXX</span></div>
+                </div>
+            </div>
+
+            <div class="card-title" style="font-size:1rem;margin:20px 0 12px;"><i class="fas fa-upload" style="color:#10b981;"></i> Preuve de paiement assurance</div>
+            <div class="upload-zone" id="upload-zone-insurance" ondragover="event.preventDefault();this.classList.add('drag')" ondragleave="this.classList.remove('drag')" ondrop="handleDrop(event,'insurance')">
+                <input type="file" id="proof-insurance" accept="image/*,.pdf" onchange="handleFileSelect(event,'insurance')">
+                <i class="fas fa-cloud-upload-alt" style="font-size:2rem;color:#cbd5e1;margin-bottom:10px;"></i>
+                <div style="font-weight:700;color:#475569;margin-bottom:4px;">Déposer votre preuve ici</div>
+                <div style="font-size:0.75rem;color:#94a3b8;">JPG, PNG, PDF — max 5 Mo</div>
+                <div class="upload-preview" id="preview-insurance">
+                    <i class="fas fa-check-circle" style="color:#10b981;font-size:1.5rem;"></i>
+                    <div id="preview-insurance-name" style="font-size:0.8rem;color:#475569;margin-top:4px;"></div>
+                </div>
+            </div>
+
+            <div class="btn-row" style="margin-top:20px;">
+                <button class="btn btn-success btn-lg" onclick="submitFeeProof('insurance')" id="btn-submit-insurance">
+                    <i class="fas fa-check"></i> Confirmer le paiement assurance
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ═══ ÉTAPE 4 : Certificat + Frais de virement ═══ -->
+    <div id="step-4" class="step-content">
+        <div class="card">
+            <div class="alert alert-success">
+                <i class="fas fa-check-circle" style="font-size:1.2rem;"></i>
+                <div><strong>Assurance validée !</strong> Votre certificat d'assurance a été émis. Dernière étape : règlement des frais de virement.</div>
+            </div>
+
+            <div class="card-title"><i class="fas fa-certificate" style="color:#10b981;"></i> Certificat d'assurance</div>
+            <div class="doc-download" id="insurance-download" style="display:none;">
+                <div class="doc-info">
+                    <div class="doc-icon" style="background:linear-gradient(135deg,#10b981,#059669);"><i class="fas fa-file-pdf"></i></div>
+                    <div>
+                        <div class="doc-name">Certificat d'assurance emprunteur</div>
+                        <div class="doc-type">PDF — Police d'assurance GGF Assurances</div>
+                    </div>
+                </div>
+                <a id="insurance-download-link" href="#" class="btn btn-success" download><i class="fas fa-download"></i> Télécharger</a>
+            </div>
+
+            <hr style="margin:24px 0;border-color:#f1f5f9;">
+
+            <div class="card-title"><i class="fas fa-exchange-alt" style="color:#f59e0b;"></i> Frais de virement du crédit</div>
+            <div class="card-subtitle">Ces frais couvrent le traitement sécurisé du virement SEPA du montant de votre crédit.</div>
+
+            <div class="fee-box">
+                <div class="fee-box-header"><i class="fas fa-paper-plane" style="color:#f59e0b;"></i> Frais de virement bancaire</div>
+                <div id="step4-fee-rows"><!-- Généré par JS --></div>
+            </div>
+
+            <div class="bank-box">
+                <div class="bank-title"><i class="fas fa-university"></i> Coordonnées bancaires — Frais de virement</div>
+                <div class="bank-iban">FR76 3000 6000 0112 3456 7890 189</div>
+                <div class="bank-grid">
+                    <div class="bank-item"><label>Montant exact</label><div class="val">25,00 €</div></div>
+                    <div class="bank-item"><label>Bénéficiaire</label><div class="val">GGF Banking — Frais Virement</div></div>
+                </div>
+                <div style="margin-top:12px;">
+                    <div class="reference-badge"><i class="fas fa-tag"></i><span id="step4-ref">VIREMENT-GGF-XXXXXX</span></div>
+                </div>
+            </div>
+
+            <div class="card-title" style="font-size:1rem;margin:20px 0 12px;"><i class="fas fa-upload" style="color:#10b981;"></i> Preuve de paiement frais de virement</div>
+            <div class="upload-zone" id="upload-zone-transfer" ondragover="event.preventDefault();this.classList.add('drag')" ondragleave="this.classList.remove('drag')" ondrop="handleDrop(event,'transfer')">
+                <input type="file" id="proof-transfer" accept="image/*,.pdf" onchange="handleFileSelect(event,'transfer')">
+                <i class="fas fa-cloud-upload-alt" style="font-size:2rem;color:#cbd5e1;margin-bottom:10px;"></i>
+                <div style="font-weight:700;color:#475569;margin-bottom:4px;">Déposer votre preuve ici</div>
+                <div style="font-size:0.75rem;color:#94a3b8;">JPG, PNG, PDF — max 5 Mo</div>
+                <div class="upload-preview" id="preview-transfer">
+                    <i class="fas fa-check-circle" style="color:#10b981;font-size:1.5rem;"></i>
+                    <div id="preview-transfer-name" style="font-size:0.8rem;color:#475569;margin-top:4px;"></div>
+                </div>
+            </div>
+
+            <div class="btn-row" style="margin-top:20px;">
+                <button class="btn btn-success btn-lg" onclick="submitFeeProof('transfer')" id="btn-submit-transfer">
+                    <i class="fas fa-check"></i> Confirmer le paiement — Finaliser mon dossier
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ═══ ÉTAPE 5 : Crédit Approuvé ═══ -->
+    <div id="step-5" class="step-content">
+        <div class="card">
+            <div class="success-hero">
+                <div class="success-icon"><i class="fas fa-check"></i></div>
+                <h2 style="font-size:1.6rem;font-weight:900;color:#0f172a;margin-bottom:8px;">Crédit Approuvé !</h2>
+                <p style="color:#64748b;font-size:0.95rem;max-width:500px;margin:0 auto;">Félicitations ! Votre dossier est complet et votre crédit a été approuvé. Le virement sera effectué en <strong>moins de 24h ouvrées</strong>.</p>
+                <div class="success-ref"><i class="fas fa-file-contract"></i><span id="success-contract-num">CTR-GGF-2026-XXXXX</span></div>
+                <div style="font-size:0.75rem;color:#94a3b8;">Numéro de contrat officiel</div>
+            </div>
+
+            <div class="doc-download" id="receipt-download" style="display:none;margin-bottom:12px;">
+                <div class="doc-info">
+                    <div class="doc-icon" style="background:linear-gradient(135deg,#f59e0b,#d97706);"><i class="fas fa-file-pdf"></i></div>
+                    <div>
+                        <div class="doc-name">Reçu de virement — Crédit accordé</div>
+                        <div class="doc-type">PDF — Confirmation officielle GGF Banking</div>
+                    </div>
+                </div>
+                <a id="receipt-download-link" href="#" class="btn btn-primary" download><i class="fas fa-download"></i> Télécharger</a>
+            </div>
+
+            <!-- Récap final -->
+            <div style="background:#f8fafc;border-radius:14px;padding:20px;margin-bottom:20px;">
+                <div style="font-weight:700;color:#1e293b;margin-bottom:14px;"><i class="fas fa-clipboard-list" style="color:#0ea5e9;margin-right:8px;"></i>Récapitulatif final</div>
+                <table class="recap-table" id="final-recap"><!-- Généré par JS --></table>
+            </div>
+
+            <div class="next-steps">
+                <div style="font-weight:700;color:#1e293b;margin-bottom:16px;"><i class="fas fa-list-ol" style="color:#8b5cf6;margin-right:8px;"></i>Prochaines étapes</div>
+                <div class="next-step-item">
+                    <div class="next-step-icon" style="background:#dbeafe;color:#1d4ed8;"><i class="fas fa-envelope"></i></div>
+                    <div><div style="font-weight:700;font-size:0.85rem;color:#1e293b;">Email de confirmation</div><div style="font-size:0.8rem;color:#64748b;margin-top:3px;">Un email récapitulatif avec tous vos documents a été envoyé à votre adresse.</div></div>
+                </div>
+                <div class="next-step-item">
+                    <div class="next-step-icon" style="background:#dcfce7;color:#16a34a;"><i class="fas fa-money-bill-wave"></i></div>
+                    <div><div style="font-weight:700;font-size:0.85rem;color:#1e293b;">Virement du crédit</div><div style="font-size:0.8rem;color:#64748b;margin-top:3px;">Le montant sera viré sur votre compte en <strong>moins de 24 heures ouvrées</strong> suivant la validation finale.</div></div>
+                </div>
+                <div class="next-step-item">
+                    <div class="next-step-icon" style="background:#fef9c3;color:#d97706;"><i class="fas fa-phone"></i></div>
+                    <div><div style="font-weight:700;font-size:0.85rem;color:#1e293b;">Suivi conseiller</div><div style="font-size:0.8rem;color:#64748b;margin-top:3px;">Un conseiller GGF Banking vous contactera pour finaliser les détails du virement.</div></div>
+                </div>
+            </div>
+
+            <div class="btn-row">
+                <a href="/credit-application" class="btn btn-secondary">
+                    <i class="fas fa-home"></i> Retour à l'accueil crédit
+                </a>
+                <a href="/" class="btn btn-primary">
+                    <i class="fas fa-tachometer-alt"></i> Mon espace client
+                </a>
+            </div>
+        </div>
+    </div>
+
+</div><!-- /main -->
+
+<script>
+// Initialiser la traduction automatique dès le chargement
+document.addEventListener('DOMContentLoaded', function() {
+    if (window.GGFTranslate) window.GGFTranslate.init();
+});
+
+// ══════════════════════════════════════════════
+// CONFIGURATION
+// ══════════════════════════════════════════════
+let GGF_RATE = 3.5; // Taux chargé depuis l'API
+let currentStep = 1;
+let currentRef = sessionStorage.getItem('ggf_credit_ref') || null;
+let creditData = JSON.parse(sessionStorage.getItem('ggf_credit_data') || 'null');
+let uploadedFiles = { dossier: null, insurance: null, transfer: null };
+
+const STEPS = [
+    { num:1, label:'Simulation\n& Formulaire' },
+    { num:2, label:'Frais\nde dossier' },
+    { num:3, label:'Contrat\n& Assurance' },
+    { num:4, label:'Frais\nvirement' },
+    { num:5, label:'Crédit\napprouvé' }
+];
+
+const FEE_SCHEDULE = [
+    { upTo:5000,    rate:2.0, min:50,  max:100  },
+    { upTo:15000,   rate:1.8, min:80,  max:200  },
+    { upTo:30000,   rate:1.5, min:150, max:350  },
+    { upTo:60000,   rate:1.2, min:250, max:550  },
+    { upTo:100000,  rate:1.0, min:400, max:800  },
+    { upTo:Infinity,rate:0.8, min:600, max:1200 }
+];
+
+// ══════════════════════════════════════════════
+// INIT
+// ══════════════════════════════════════════════
+document.addEventListener('DOMContentLoaded', function() {
+    loadGGFRate();
+    renderStepper();
+    updateSim();
+    // Si une demande en cours, reprendre à la bonne étape
+    if (currentRef && creditData) {
+        resumeApplication();
+    }
+});
+
+function loadGGFRate() {
+    fetch('/api/settings/credit-url')
+        .then(r => r.json())
+        .then(d => {
+            if (d.internalRate) {
+                GGF_RATE = parseFloat(d.internalRate) || 3.5;
+                var el = document.getElementById('sim-rate-display');
+                if (el) el.textContent = GGF_RATE.toFixed(2) + '%';
+            }
+        }).catch(() => {});
+}
+
+function resumeApplication() {
+    if (creditData && creditData.currentStep) {
+        gotoStep(creditData.currentStep);
+        if (creditData.currentStep >= 2) populateStep2();
+        if (creditData.currentStep >= 3) populateStep3();
+        if (creditData.currentStep >= 4) populateStep4();
+        if (creditData.currentStep >= 5) populateStep5();
+    }
+}
+
+// ══════════════════════════════════════════════
+// STEPPER
+// ══════════════════════════════════════════════
+function renderStepper() {
+    var c = document.getElementById('stepper');
+    c.innerHTML = STEPS.map(s => {
+        var cls = s.num < currentStep ? 'done' : (s.num === currentStep ? 'active' : '');
+        var icon = s.num < currentStep ? '<i class="fas fa-check"></i>' : s.num;
+        return `<div class="step-item ${cls}">
+            <div class="step-circle">${icon}</div>
+            <div class="step-label">${s.label.replace('\n','<br>')}</div>
+        </div>`;
+    }).join('');
+}
+
+function gotoStep(n) {
+    document.querySelectorAll('.step-content').forEach(el => el.classList.remove('active'));
+    var el = document.getElementById('step-' + n);
+    if (el) el.classList.add('active');
+    currentStep = n;
+    renderStepper();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+// ══════════════════════════════════════════════
+// CALCULS
+// ══════════════════════════════════════════════
+function fmtEur(n) {
+    return parseFloat(n||0).toLocaleString('fr-FR', {minimumFractionDigits:2, maximumFractionDigits:2}) + ' €';
+}
+
+function calcDossierFee(amt) {
+    var tier = FEE_SCHEDULE.find(t => amt <= t.upTo);
+    var raw = amt * (tier.rate / 100);
+    return Math.round(Math.min(Math.max(raw, tier.min), tier.max) * 100) / 100;
+}
+
+function calcInsuranceFee(amt, dur) {
+    return Math.round(amt * 0.003 * (dur / 12) * 100) / 100;
+}
+
+function calcMonthly(amt, rate, months) {
+    var r = rate / 100 / 12;
+    if (r === 0) return Math.round((amt / months) * 100) / 100;
+    return Math.round(amt * (r * Math.pow(1+r, months)) / (Math.pow(1+r, months) - 1) * 100) / 100;
+}
+
+function highlightCurrentTier(amt) {
+    document.querySelectorAll('#fees-tbody tr').forEach((tr, i) => {
+        var limits = [5000, 15000, 30000, 60000, 100000, Infinity];
+        tr.classList.toggle('highlight', amt <= limits[i] && (i === 0 || amt > limits[i-1]));
+    });
+}
+
+function updateSim() {
+    var amt = parseInt(document.getElementById('sim-amount').value) || 15000;
+    var dur = parseInt(document.getElementById('sim-dur').value) || 36;
+
+    document.getElementById('sim-amount-val').textContent = amt.toLocaleString('fr-FR') + ' €';
+    document.getElementById('sim-dur-val').textContent = dur + ' mois' + (dur >= 12 ? ' (' + Math.round(dur/12*10)/10 + ' ans)' : '');
+
+    var monthly  = calcMonthly(amt, GGF_RATE, dur);
+    var total    = Math.round(monthly * dur * 100) / 100;
+    var interest = Math.round((total - amt) * 100) / 100;
+    var dossier  = calcDossierFee(amt);
+
+    document.getElementById('sim-monthly').textContent = fmtEur(monthly);
+    document.getElementById('sim-total').textContent   = fmtEur(total);
+    document.getElementById('sim-interest').textContent = fmtEur(interest);
+    document.getElementById('sim-dossier-fee').textContent = fmtEur(dossier);
+
+    // Sync form
+    document.getElementById('f-amount').value   = amt;
+    document.getElementById('f-duration').value = dur;
+
+    highlightCurrentTier(amt);
+}
+
+function syncFromForm() {
+    var amt = parseInt(document.getElementById('f-amount').value) || 15000;
+    var dur = parseInt(document.getElementById('f-duration').value) || 36;
+    document.getElementById('sim-amount').value = Math.min(Math.max(amt, 500), 200000);
+    document.getElementById('sim-dur').value    = Math.min(Math.max(dur, 6), 240);
+    updateSim();
+}
+
+// ══════════════════════════════════════════════
+// ÉTAPE 1 — Soumission
+// ══════════════════════════════════════════════
+function submitStep1() {
+    var name     = document.getElementById('f-name').value.trim();
+    var email    = document.getElementById('f-email').value.trim();
+    var phone    = document.getElementById('f-phone').value.trim();
+    var amount   = parseFloat(document.getElementById('f-amount').value);
+    var duration = parseInt(document.getElementById('f-duration').value);
+    var purpose  = document.getElementById('f-purpose').value;
+
+    if (!name || !email || !phone) { showToast('Veuillez remplir les champs obligatoires (nom, email, téléphone)', 'error'); return; }
+    if (!purpose) { showToast('Veuillez sélectionner l\'objet du crédit', 'error'); return; }
+    if (isNaN(amount) || amount < 500 || amount > 200000) { showToast('Montant invalide (500 € – 200 000 €)', 'error'); return; }
+    if (isNaN(duration) || duration < 6 || duration > 240) { showToast('Durée invalide (6 – 240 mois)', 'error'); return; }
+
+    var btn = event.target.closest('button');
+    btn.disabled = true;
+    btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Envoi en cours…';
+
+    var payload = {
+        fullName: name, email, phone,
+        birthdate: document.getElementById('f-birthdate').value || null,
+        address:   document.getElementById('f-address').value.trim() || null,
+        profession: document.getElementById('f-profession').value.trim() || null,
+        employer:   document.getElementById('f-employer').value.trim() || null,
+        contractType: document.getElementById('f-contract').value || null,
+        monthlyIncome:  parseFloat(document.getElementById('f-income').value) || 0,
+        monthlyCharges: parseFloat(document.getElementById('f-charges').value) || 0,
+        amount, durationMonths: duration, purpose
+    };
+
+    fetch('/api/credits/request', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+    })
+    .then(r => r.json())
+    .then(data => {
+        btn.disabled = false;
+        btn.innerHTML = '<i class="fas fa-arrow-right"></i> Soumettre ma demande';
+        if (data.success) {
+            currentRef = data.data.reference;
+            creditData = data.data;
+            creditData.currentStep = 2;
+            creditData.clientName = name;
+            creditData.clientEmail = email;
+            sessionStorage.setItem('ggf_credit_ref', currentRef);
+            sessionStorage.setItem('ggf_credit_data', JSON.stringify(creditData));
+            populateStep2();
+            gotoStep(2);
+            showToast('Demande enregistrée ! Référence : ' + currentRef, 'success');
+        } else {
+            showToast('Erreur : ' + (data.error || 'inconnue'), 'error');
+        }
+    })
+    .catch(e => {
+        btn.disabled = false;
+        btn.innerHTML = '<i class="fas fa-arrow-right"></i> Soumettre ma demande';
+        showToast('Erreur réseau : ' + e.message, 'error');
+    });
+}
+
+// ══════════════════════════════════════════════
+// PEUPLER LES ÉTAPES
+// ══════════════════════════════════════════════
+function populateStep2() {
+    if (!creditData) return;
+    var f = creditData.fees || {};
+    var l = creditData.loan || {};
+
+    document.getElementById('step2-ref').textContent = 'DOSSIER-' + (currentRef || '');
+    document.getElementById('step2-fee-amount').textContent = fmtEur(f.dossier);
+
+    document.getElementById('step2-fee-rows').innerHTML = `
+        <div class="fee-row"><div><div class="fee-name">💰 Montant du crédit</div></div><div class="fee-amount">${fmtEur(l.amount)}</div></div>
+        <div class="fee-row"><div><div class="fee-name">📅 Durée</div></div><div class="fee-amount">${l.durationMonths} mois</div></div>
+        <div class="fee-row"><div><div class="fee-name">📈 Mensualité estimée</div></div><div class="fee-amount">${fmtEur(l.monthlyPayment)}</div></div>
+        <div class="fee-row"><div><div class="fee-name"><strong>Frais de dossier</strong><div class="fee-desc">Étude et traitement de votre dossier</div></div></div><div class="fee-amount">${fmtEur(f.dossier)}</div></div>
+        <div class="fee-row"><div><div class="fee-name" style="color:#0284c7;"><strong>À régler maintenant</strong></div></div><div class="fee-amount" style="color:#0284c7;font-size:1.1rem;">${fmtEur(f.dossier)}</div></div>`;
+}
+
+function populateStep3() {
+    if (!creditData) return;
+    var f = creditData.fees || {};
+    document.getElementById('step3-ref').textContent = 'ASSURANCE-' + (currentRef || '');
+    document.getElementById('step3-fee-amount').textContent = fmtEur(f.insurance);
+    document.getElementById('step3-fee-rows').innerHTML = `
+        <div class="fee-row"><div><div class="fee-name">🛡️ Assurance décès / invalidité / perte d'emploi</div><div class="fee-desc">0,30% / an × durée du crédit — obligatoire par réglementation</div></div><div class="fee-amount">${fmtEur(f.insurance)}</div></div>
+        <div class="fee-row"><div><div class="fee-name" style="color:#0284c7;"><strong>À régler maintenant</strong></div></div><div class="fee-amount" style="color:#0284c7;font-size:1.1rem;">${fmtEur(f.insurance)}</div></div>`;
+    if (creditData.contractDownloadUrl) {
+        document.getElementById('contract-download').style.display = 'flex';
+        document.getElementById('contract-download-link').href = creditData.contractDownloadUrl;
+    }
+}
+
+function populateStep4() {
+    if (!creditData) return;
+    document.getElementById('step4-ref').textContent = 'VIREMENT-' + (currentRef || '');
+    document.getElementById('step4-fee-rows').innerHTML = `
+        <div class="fee-row"><div><div class="fee-name">🏦 Traitement virement SEPA sécurisé</div><div class="fee-desc">Frais bancaires pour le transfert du montant du crédit vers votre compte</div></div><div class="fee-amount">25,00 €</div></div>
+        <div class="fee-row"><div><div class="fee-name" style="color:#0284c7;"><strong>À régler maintenant</strong></div></div><div class="fee-amount" style="color:#0284c7;font-size:1.1rem;">25,00 €</div></div>`;
+    if (creditData.insuranceDownloadUrl) {
+        document.getElementById('insurance-download').style.display = 'flex';
+        document.getElementById('insurance-download-link').href = creditData.insuranceDownloadUrl;
+    }
+}
+
+function populateStep5() {
+    if (!creditData) return;
+    var contractNum = creditData.contractNumber || '';
+    document.getElementById('success-contract-num').textContent = contractNum || 'CTR-GGF-2026-XXXXX';
+
+    var l = creditData.loan || {};
+    var f = creditData.fees || {};
+    document.getElementById('final-recap').innerHTML = `
+        <tr><td>Bénéficiaire</td><td>${creditData.clientName || '—'}</td></tr>
+        <tr><td>Montant accordé</td><td>${fmtEur(l.amount)}</td></tr>
+        <tr><td>Durée</td><td>${l.durationMonths} mois</td></tr>
+        <tr><td>Taux annuel (TAEG)</td><td>${l.annualRate || GGF_RATE}%</td></tr>
+        <tr><td>Mensualité</td><td>${fmtEur(l.monthlyPayment)}</td></tr>
+        <tr><td>Coût total du crédit</td><td>${fmtEur(l.totalCost)}</td></tr>
+        <tr><td>Total frais réglés</td><td>${fmtEur(f.total)}</td></tr>
+        <tr><td>N° de contrat</td><td style="color:#0369a1;">${contractNum}</td></tr>`;
+
+    if (creditData.receiptDownloadUrl) {
+        document.getElementById('receipt-download').style.display = 'flex';
+        document.getElementById('receipt-download-link').href = creditData.receiptDownloadUrl;
+    }
+}
+
+// ══════════════════════════════════════════════
+// UPLOAD FICHIERS
+// ══════════════════════════════════════════════
+function handleFileSelect(event, type) {
+    var file = event.target.files[0];
+    if (file) storeFile(type, file);
+}
+
+function handleDrop(event, type) {
+    event.preventDefault();
+    document.getElementById('upload-zone-' + type).classList.remove('drag');
+    var file = event.dataTransfer.files[0];
+    if (file) storeFile(type, file);
+}
+
+function storeFile(type, file) {
+    if (file.size > 5 * 1024 * 1024) { showToast('Fichier trop volumineux (max 5 Mo)', 'error'); return; }
+    uploadedFiles[type] = file;
+    var prev = document.getElementById('preview-' + type);
+    var nameEl = document.getElementById('preview-' + type + '-name');
+    prev.style.display = 'block';
+    nameEl.textContent = '✓ ' + file.name + ' (' + (file.size/1024).toFixed(0) + ' Ko)';
+}
+
+function fileToBase64(file) {
+    return new Promise((resolve, reject) => {
+        var reader = new FileReader();
+        reader.onload = e => resolve(e.target.result);
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+    });
+}
+
+// ══════════════════════════════════════════════
+// SOUMETTRE PAIEMENT D'UN FRAIS
+// ══════════════════════════════════════════════
+async function submitFeeProof(feeType) {
+    if (!currentRef) { showToast('Aucune demande en cours', 'error'); return; }
+
+    var btnId = 'btn-submit-' + feeType;
+    var btn = document.getElementById(btnId);
+    if (!btn) return;
+
+    // Preuve optionnelle mais recommandée
+    var payload = { feeType };
+
+    if (uploadedFiles[feeType]) {
+        btn.disabled = true;
+        btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Envoi en cours…';
+        try {
+            var b64 = await fileToBase64(uploadedFiles[feeType]);
+            payload.proofData = b64;
+            payload.fileName  = uploadedFiles[feeType].name;
+        } catch(e) {}
+    } else {
+        // Permettre sans preuve (admin validera manuellement)
+        var ok = confirm('Vous n\'avez pas joint de preuve de paiement. Continuer sans preuve ?\n(Votre paiement sera vérifié manuellement par notre équipe)');
+        if (!ok) return;
+    }
+
+    btn.disabled = true;
+    btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Traitement…';
+
+    fetch('/api/credits/' + currentRef + '/pay-fee', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+    })
+    .then(r => r.json())
+    .then(data => {
+        btn.disabled = false;
+        var icons = { dossier:'<i class="fas fa-check"></i> Confirmer frais de dossier', insurance:'<i class="fas fa-check"></i> Confirmer paiement assurance', transfer:'<i class="fas fa-check"></i> Finaliser mon dossier' };
+        btn.innerHTML = icons[feeType] || 'Confirmer';
+
+        if (data.success) {
+            showToast(data.message || 'Paiement enregistré', 'success');
+            var next = data.data;
+            creditData.currentStep = next.currentStep;
+            creditData.contractNumber = next.contractNumber;
+
+            if (next.document) {
+                var urlKey = { contract:'contractDownloadUrl', insurance:'insuranceDownloadUrl', receipt:'receiptDownloadUrl' };
+                creditData[urlKey[next.document.type]] = next.document.downloadUrl;
+            }
+            sessionStorage.setItem('ggf_credit_data', JSON.stringify(creditData));
+
+            setTimeout(() => {
+                if (next.currentStep === 3) { populateStep3(); gotoStep(3); }
+                else if (next.currentStep === 4) { populateStep4(); gotoStep(4); }
+                else if (next.currentStep === 5) { populateStep5(); gotoStep(5); }
+            }, 800);
+        } else {
+            showToast('Erreur : ' + (data.error || 'inconnue'), 'error');
+        }
+    })
+    .catch(e => {
+        btn.disabled = false;
+        showToast('Erreur réseau : ' + e.message, 'error');
+    });
+}
+
+// ══════════════════════════════════════════════
+// TOAST
+// ══════════════════════════════════════════════
+function showToast(msg, type) {
+    var icons = { success:'check-circle', error:'exclamation-circle', info:'info-circle' };
+    var t = document.createElement('div');
+    t.className = 'toast toast-' + (type||'info');
+    t.innerHTML = '<i class="fas fa-' + (icons[type]||'info-circle') + '"></i>' + msg;
+    document.body.appendChild(t);
+    setTimeout(() => t.remove(), 4000);
+}
+</script>
+</body>
+</html>

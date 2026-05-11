@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="fr" id="html-root">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mes Cartes - GGF Banking</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        ggf: '#1E3A8A',
+                        gold: '#F59E0B'
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .card-3d {
+            perspective: 1000px;
+        }
+        .card-inner {
+            transition: transform 0.6s;
+            transform-style: preserve-3d;
+        }
+        .card-3d:hover .card-inner {
+            transform: rotateY(10deg) rotateX(5deg);
+        }
+        .card-shine {
+            background: linear-gradient(135deg, rgba(255,255,255,0.1) 0%, transparent 50%, rgba(255,255,255,0.1) 100%);
+        }
+        .modal {
+            display: none;
+        }
+        .modal.active {
+            display: flex;
+        }
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .slide-in {
+            animation: slideIn 0.4s ease;
+        }
+        .chip {
+            width: 50px;
+            height: 40px;
+            background: linear-gradient(135deg, #ffd700 0%, #ffed4e 50%, #ffd700 100%);
+            border-radius: 8px;
+            position: relative;
+        }
+        .chip::before {
+            content: '';
+            position: absolute;
+            top: 8px;
+            left: 8px;
+            right: 8px;
+            bottom: 8px;
+            background: repeating-linear-gradient(45deg, transparent, transparent 2px, rgba(0,0,0,0.1) 2px, rgba(0,0,0,0.1) 4px);
+        }
+    </style>
+
+    <!-- GGF i18n: pages-i18n + auto-translate -->
+    <script src="/static/pages-i18n.js"></script>
+    <script src="/static/ggf-auto-translate.js"></script>
+    <link rel="stylesheet" href="/static/ggf-unified.css">
+    <script src="/static/csrf.js"></script>
+</head>
+<body class="bg-gray-50">
+  <div id="google_translate_element" style="position:absolute;left:-9999px;top:-9999px;width:0;height:0;overflow:hidden;opacity:0;pointer-events:none;" aria-hidden="true"></div>
+    <!-- Navigation Header -->
+    <nav class="bg-white shadow-md sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex items-center space-x-4">
+                    <a href="/dashboard.html" class="flex items-center space-x-2">
+                        <i class="fas fa-university text-ggf text-2xl"></i>
+                        <span class="text-xl font-bold text-ggf">GGF Banking</span>
+                    </a>
+                    <span class="text-gray-400">|</span>
+                    <span class="text-gray-600 font-medium">Mes Cartes</span>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <button onclick="refreshData()" class="text-gray-600 hover:text-ggf">
+                        <i class="fas fa-sync-alt"></i>
+                    </button>
+                    <div class="relative" id="userMenuContainer">
+                        <button onclick="toggleUserMenu()" class="flex items-center space-x-2 hover:bg-gray-100 px-3 py-2 rounded-lg">
+                            <div class="w-8 h-8 bg-gold rounded-full flex items-center justify-center text-white font-bold">
+                                <span id="userInitial">U</span>
+                            </div>
+                            <span id="userName" class="font-medium text-gray-700">Utilisateur</span>
+                            <i class="fas fa-chevron-down text-gray-400 text-sm"></i>
+                        </button>
+                        <div id="userMenu" class="hidden absolute right-0 mt-2 w-48 bg-white rounded-lg shadow-lg py-2">
+                            <a href="/dashboard.html" class="block px-4 py-2 text-gray-700 hover:bg-gray-100">
+                                <i class="fas fa-home mr-2"></i> Tableau de bord
+                            </a>
+                            <a href="/security.html" class="block px-4 py-2 text-gray-700 hover:bg-gray-100">
+                                <i class="fas fa-shield-alt mr-2"></i> Sécurité
+                            </a>
+                            <hr class="my-2">
+                            <a href="#" onclick="logout()" class="block px-4 py-2 text-red-600 hover:bg-red-50">
+                                <i class="fas fa-sign-out-alt mr-2"></i> Déconnexion
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <!-- Page Header -->
+        <div class="mb-8">
+            <h1 class="text-3xl font-bold text-gray-900 mb-2">
+                <i class="fas fa-credit-card text-ggf mr-2"></i>
+                Mes Cartes Bancaires
+            </h1>
+            <p class="text-gray-600">Gérez vos cartes virtuelles, jetables et contrôlez vos dépenses</p>
+        </div>
+
+        <!-- Quick Stats -->
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+            <div class="bg-white rounded-lg shadow-md p-6 slide-in">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-gray-500 text-sm mb-1">Cartes virtuelles</p>
+                        <p class="text-2xl font-bold text-ggf" id="virtualCardsCount">0</p>
+                    </div>
+                    <div class="w-12 h-12 bg-blue-100 rounded-full flex items-center justify-center">
+                        <i class="fas fa-credit-card text-ggf text-xl"></i>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-lg shadow-md p-6 slide-in" style="animation-delay: 0.1s">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-gray-500 text-sm mb-1">Cartes jetables</p>
+                        <p class="text-2xl font-bold text-gold" id="disposableCardsCount">0</p>
+                    </div>
+                    <div class="w-12 h-12 bg-yellow-100 rounded-full flex items-center justify-center">
+                        <i class="fas fa-ticket-alt text-gold text-xl"></i>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-lg shadow-md p-6 slide-in" style="animation-delay: 0.2s">
+                <div>
+                    <p class="text-gray-500 text-sm mb-1">Dépenses ce mois</p>
+                    <p class="text-2xl font-bold text-purple-600" id="monthlySpending">€0.00</p>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-lg shadow-md p-6 slide-in" style="animation-delay: 0.3s">
+                <div>
+                    <p class="text-gray-500 text-sm mb-1">Transactions bloquées</p>
+                    <p class="text-2xl font-bold text-red-600" id="blockedTransactions">0</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tabs -->
+        <div class="bg-white rounded-lg shadow mb-6">
+            <div class="flex border-b">
+                <button onclick="switchTab('virtual')" id="tab-virtual" class="tab-button active flex-1 px-6 py-4 text-center font-medium border-b-2 border-ggf text-ggf">
+                    <i class="fas fa-credit-card mr-2"></i>
+                    Cartes Virtuelles
+                </button>
+                <button onclick="switchTab('disposable')" id="tab-disposable" class="tab-button flex-1 px-6 py-4 text-center font-medium border-b-2 border-transparent text-gray-600 hover:text-ggf hover:border-gray-300">
+                    <i class="fas fa-ticket-alt mr-2"></i>
+                    Cartes Jetables
+                </button>
+                <button onclick="switchTab('transactions')" id="tab-transactions" class="tab-button flex-1 px-6 py-4 text-center font-medium border-b-2 border-transparent text-gray-600 hover:text-ggf hover:border-gray-300">
+                    <i class="fas fa-list mr-2"></i>
+                    Transactions
+                </button>
+            </div>
+        </div>
+
+        <!-- Tab: Virtual Cards -->
+        <div id="content-virtual" class="tab-content">
+            <div class="mb-6">
+                <button onclick="openCreateVirtualCardModal()" class="bg-ggf hover:bg-blue-800 text-white px-6 py-3 rounded-lg shadow-md flex items-center space-x-2">
+                    <i class="fas fa-plus"></i>
+                    <span>Créer une carte virtuelle</span>
+                </button>
+            </div>
+
+            <div id="virtualCardsList" class="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-6">
+                <div class="col-span-full text-center py-12 text-gray-500">
+                    <i class="fas fa-spinner fa-spin text-3xl mb-3"></i>
+                    <p>Chargement des cartes...</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tab: Disposable Cards -->
+        <div id="content-disposable" class="tab-content hidden">
+            <div class="mb-6 flex items-center justify-between">
+                <button onclick="openCreateDisposableCardModal()" class="bg-gold hover:bg-yellow-600 text-white px-6 py-3 rounded-lg shadow-md flex items-center space-x-2">
+                    <i class="fas fa-plus"></i>
+                    <span>Créer une carte jetable</span>
+                </button>
+                <div class="text-sm text-gray-600">
+                    <i class="fas fa-info-circle mr-1"></i>
+                    Les cartes jetables s'autodétruisent après la première utilisation
+                </div>
+            </div>
+
+            <div id="disposableCardsList" class="space-y-4">
+                <div class="text-center py-12 text-gray-500">
+                    <i class="fas fa-spinner fa-spin text-3xl mb-3"></i>
+                    <p>Chargement des cartes jetables...</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tab: Transactions -->
+        <div id="content-transactions" class="tab-content hidden">
+            <div class="bg-white rounded-lg shadow-md">
+                <div class="p-6 border-b flex justify-between items-center">
+                    <h3 class="text-lg font-bold text-gray-800">
+                        <i class="fas fa-list mr-2"></i>
+                        Historique des transactions
+                    </h3>
+                    <div class="flex space-x-2">
+                        <select id="transactionFilter" onchange="filterTransactions()" class="px-4 py-2 border rounded-lg text-sm focus:ring-2 focus:ring-ggf">
+                            <option value="all">Toutes</option>
+                            <option value="approved">Approuvées</option>
+                            <option value="declined">Refusées</option>
+                        </select>
+                    </div>
+                </div>
+                <div id="transactionsList" class="divide-y">
+                    <div class="p-8 text-center text-gray-500">
+                        <i class="fas fa-spinner fa-spin text-3xl mb-3"></i>
+                        <p>Chargement des transactions...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal: Create Virtual Card -->
+    <div id="createVirtualCardModal" class="modal fixed inset-0 bg-black bg-opacity-50 items-center justify-center z-50">
+        <div class="bg-white rounded-xl shadow-2xl max-w-md w-full mx-4 slide-in">
+            <div class="bg-ggf text-white px-6 py-4 rounded-t-xl flex justify-between items-center">
+                <h3 class="text-xl font-bold">
+                    <i class="fas fa-credit-card mr-2"></i>
+                    Nouvelle Carte Virtuelle
+                </h3>
+                <button onclick="closeModal('createVirtualCardModal')" class="text-white hover:text-gray-200">
+                    <i class="fas fa-times text-xl"></i>
+                </button>
+            </div>
+            <form id="createVirtualCardForm" class="p-6 space-y-4">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Nom de la carte *</label>
+                    <input type="text" name="card_name" class="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-ggf focus:border-transparent" placeholder="Shopping en ligne" required>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Plafond mensuel (€)</label>
+                    <input type="number" name="monthly_limit" step="0.01" min="0" class="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-ggf focus:border-transparent" placeholder="1000.00">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Plafond par transaction (€)</label>
+                    <input type="number" name="per_transaction_limit" step="0.01" min="0" class="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-ggf focus:border-transparent" placeholder="200.00">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Restrictions géographiques</label>
+                    <select name="geographic_restrictions" multiple class="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-ggf focus:border-transparent h-24">
+                        <option value="FR">France</option>
+                        <option value="EU">Union Européenne</option>
+                        <option value="US">États-Unis</option>
+                        <option value="GB">Royaume-Uni</option>
+                        <option value="ONLINE">Paiements en ligne uniquement</option>
+                    </select>
+                    <p class="text-xs text-gray-500 mt-1">Maintenez Ctrl/Cmd pour sélectionner plusieurs</p>
+                </div>
+                <div class="flex justify-end space-x-3 pt-4">
+                    <button type="button" onclick="closeModal('createVirtualCardModal')" class="px-6 py-2 border border-gray-300 rounded-lg hover:bg-gray-50">
+                        Annuler
+                    </button>
+                    <button type="submit" class="px-6 py-2 bg-ggf hover:bg-blue-800 text-white rounded-lg">
+                        <i class="fas fa-check mr-2"></i>
+                        Créer
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal: Create Disposable Card -->
+    <div id="createDisposableCardModal" class="modal fixed inset-0 bg-black bg-opacity-50 items-center justify-center z-50">
+        <div class="bg-white rounded-xl shadow-2xl max-w-md w-full mx-4 slide-in">
+            <div class="bg-gold text-white px-6 py-4 rounded-t-xl flex justify-between items-center">
+                <h3 class="text-xl font-bold">
+                    <i class="fas fa-ticket-alt mr-2"></i>
+                    Nouvelle Carte Jetable
+                </h3>
+                <button onclick="closeModal('createDisposableCardModal')" class="text-white hover:text-gray-200">
+                    <i class="fas fa-times text-xl"></i>
+                </button>
+            </div>
+            <form id="createDisposableCardForm" class="p-6 space-y-4">
+                <div class="p-4 bg-yellow-50 border border-yellow-200 rounded-lg text-sm">
+                    <i class="fas fa-exclamation-triangle text-yellow-600 mr-2"></i>
+                    <span class="text-yellow-800">Cette carte sera détruite après la première transaction réussie</span>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Nom de la carte *</label>
+                    <input type="text" name="card_name" class="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-gold focus:border-transparent" placeholder="Achat Amazon" required>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Montant maximum (€) *</label>
+                    <input type="number" name="max_amount" step="0.01" min="0.01" class="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-gold focus:border-transparent" placeholder="59.99" required>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Date d'expiration</label>
+                    <input type="datetime-local" name="expires_at" class="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-gold focus:border-transparent">
+                    <p class="text-xs text-gray-500 mt-1">Laisser vide pour 24h par défaut</p>
+                </div>
+                <div class="flex justify-end space-x-3 pt-4">
+                    <button type="button" onclick="closeModal('createDisposableCardModal')" class="px-6 py-2 border border-gray-300 rounded-lg hover:bg-gray-50">
+                        Annuler
+                    </button>
+                    <button type="submit" class="px-6 py-2 bg-gold hover:bg-yellow-600 text-white rounded-lg">
+                        <i class="fas fa-check mr-2"></i>
+                        Créer
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal: Card Controls -->
+    <div id="cardControlsModal" class="modal fixed inset-0 bg-black bg-opacity-50 items-center justify-center z-50">
+        <div class="bg-white rounded-xl shadow-2xl max-w-2xl w-full mx-4 slide-in">
+            <div class="bg-ggf text-white px-6 py-4 rounded-t-xl flex justify-between items-center">
+                <h3 class="text-xl font-bold">
+                    <i class="fas fa-sliders-h mr-2"></i>
+                    Contrôles de Carte
+                </h3>
+                <button onclick="closeModal('cardControlsModal')" class="text-white hover:text-gray-200">
+                    <i class="fas fa-times text-xl"></i>
+                </button>
+            </div>
+            <form id="cardControlsForm" class="p-6 space-y-6">
+                <input type="hidden" name="card_id" id="controls_card_id">
+                
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Plafond mensuel (€)</label>
+                        <input type="number" name="monthly_limit" id="controls_monthly_limit" step="0.01" min="0" class="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-ggf">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Plafond par transaction (€)</label>
+                        <input type="number" name="per_transaction_limit" id="controls_per_transaction_limit" step="0.01" min="0" class="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-ggf">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-3">Types de commerce autorisés</label>
+                    <div class="grid grid-cols-2 gap-3">
+                        <label class="flex items-center space-x-2">
+                            <input type="checkbox" name="allowed_merchants" value="retail" class="rounded text-ggf focus:ring-ggf">
+                            <span class="text-sm">Commerce de détail</span>
+                        </label>
+                        <label class="flex items-center space-x-2">
+                            <input type="checkbox" name="allowed_merchants" value="online" class="rounded text-ggf focus:ring-ggf">
+                            <span class="text-sm">E-commerce</span>
+                        </label>
+                        <label class="flex items-center space-x-2">
+                            <input type="checkbox" name="allowed_merchants" value="gas" class="rounded text-ggf focus:ring-ggf">
+                            <span class="text-sm">Stations-service</span>
+                        </label>
+                        <label class="flex items-center space-x-2">
+                            <input type="checkbox" name="allowed_merchants" value="restaurants" class="rounded text-ggf focus:ring-ggf">
+                            <span class="text-sm">Restaurants</span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="flex justify-end space-x-3 pt-4">
+                    <button type="button" onclick="closeModal('cardControlsModal')" class="px-6 py-2 border border-gray-300 rounded-lg hover:bg-gray-50">
+                        Annuler
+                    </button>
+                    <button type="submit" class="px-6 py-2 bg-ggf hover:bg-blue-800 text-white rounded-lg">
+                        <i class="fas fa-save mr-2"></i>
+                        Enregistrer
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="/static/cards.js"></script>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+      if (window.GGFTranslate) window.GGFTranslate.init();
+    });
+  </script>
+</body>
+</html>

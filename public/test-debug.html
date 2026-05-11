@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Debug</title>
+    <style>
+        body { font-family: Arial, sans-serif; padding: 2rem; }
+        .banner { padding: 1rem; margin: 1rem 0; border-radius: 0.5rem; font-weight: bold; }
+        .success { background: #10b981; color: white; }
+        .error { background: #ef4444; color: white; }
+        .info { background: #3b82f6; color: white; }
+    </style>
+
+    <!-- GGF i18n: pages-i18n + auto-translate -->
+    <script src="/static/pages-i18n.js"></script>
+    <script src="/static/ggf-auto-translate.js"></script>
+    <link rel="stylesheet" href="/static/ggf-unified.css">
+    <script src="/static/csrf.js"></script>
+</head>
+<body>
+  <div id="google_translate_element" style="position:absolute;left:-9999px;top:-9999px;width:0;height:0;overflow:hidden;opacity:0;pointer-events:none;" aria-hidden="true"></div>
+    <h1>🔍 Page de Test Debug</h1>
+    <div id="status"></div>
+    
+    <script>
+        const status = document.getElementById('status');
+        
+        // Test 1: Script chargé
+        status.innerHTML += '<div class="banner success">✅ Test 1: JavaScript fonctionne</div>';
+        
+        // Test 2: DOMContentLoaded
+        document.addEventListener('DOMContentLoaded', () => {
+            status.innerHTML += '<div class="banner success">✅ Test 2: DOMContentLoaded déclenché</div>';
+            
+            // Test 3: Simulation du problème
+            setTimeout(() => {
+                status.innerHTML += '<div class="banner info">✅ Test 3: setTimeout fonctionne</div>';
+                
+                // Test 4: Charger les données
+                const methodsData = [
+                    {id: 1, name: 'Test Method 1'},
+                    {id: 2, name: 'Test Method 2'},
+                    {id: 3, name: 'Test Method 3'}
+                ];
+                
+                status.innerHTML += '<div class="banner success">✅ Test 4: Données chargées (' + methodsData.length + ' méthodes)</div>';
+                
+                // Test 5: Générer HTML
+                const html = methodsData.map(m => '<p>• ' + m.name + '</p>').join('');
+                status.innerHTML += '<div class="banner success">✅ Test 5: HTML généré</div>';
+                status.innerHTML += '<div style="background:#f3f4f6;padding:1rem;border-radius:0.5rem;margin-top:1rem;">' + html + '</div>';
+                
+            }, 1000);
+        });
+    </script>
+</body>
+</html>

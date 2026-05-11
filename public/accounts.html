@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="fr" id="html-root">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mes Comptes & Épargne - GGF Banking</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        ggf: '#1E3A8A',
+                        gold: '#F59E0B'
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .card-hover {
+            transition: all 0.3s ease;
+        }
+        .card-hover:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+        }
+        .progress-bar {
+            transition: width 0.6s ease;
+        }
+        .modal {
+            display: none;
+        }
+        .modal.active {
+            display: flex;
+        }
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .slide-in {
+            animation: slideIn 0.4s ease;
+        }
+    </style>
+
+    <!-- GGF i18n: pages-i18n + auto-translate -->
+    <script src="/static/pages-i18n.js"></script>
+    <script src="/static/ggf-auto-translate.js"></script>
+    <script src="/static/ggf-rib-generator.js"></script>
+    <link rel="stylesheet" href="/static/ggf-unified.css">
+    <script src="/static/csrf.js"></script>
+</head>
+<body class="bg-gray-50">
+  <div id="google_translate_element" style="position:absolute;left:-9999px;top:-9999px;width:0;height:0;overflow:hidden;opacity:0;pointer-events:none;" aria-hidden="true"></div>
+    <!-- Navigation Header -->
+    <nav class="bg-white shadow-md sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex items-center space-x-4">
+                    <a href="/dashboard.html" class="flex items-center space-x-2">
+                        <i class="fas fa-university text-ggf text-2xl"></i>
+                        <span class="text-xl font-bold text-ggf">GGF Banking</span>
+                    </a>
+                    <span class="text-gray-400">|</span>
+                    <span class="text-gray-600 font-medium">Comptes & Épargne</span>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <button onclick="refreshData()" class="text-gray-600 hover:text-ggf">
+                        <i class="fas fa-sync-alt"></i>
+                    </button>
+                    <div class="relative" id="userMenuContainer">
+                        <button onclick="toggleUserMenu()" class="flex items-center space-x-2 hover:bg-gray-100 px-3 py-2 rounded-lg">
+                            <div class="w-8 h-8 bg-gold rounded-full flex items-center justify-center text-white font-bold">
+                                <span id="userInitial">U</span>
+                            </div>
+                            <span id="userName" class="font-medium text-gray-700">Utilisateur</span>
+                            <i class="fas fa-chevron-down text-gray-400 text-sm"></i>
+                        </button>
+                        <div id="userMenu" class="hidden absolute right-0 mt-2 w-48 bg-white rounded-lg shadow-lg py-2">
+                            <a href="/dashboard.html" class="block px-4 py-2 text-gray-700 hover:bg-gray-100">
+                                <i class="fas fa-home mr-2"></i> Tableau de bord
+                            </a>
+                            <a href="/security.html" class="block px-4 py-2 text-gray-700 hover:bg-gray-100">
+                                <i class="fas fa-shield-alt mr-2"></i> Sécurité
+                            </a>
+                            <hr class="my-2">
+                            <a href="#" onclick="logout()" class="block px-4 py-2 text-red-600 hover:bg-red-50">
+                                <i class="fas fa-sign-out-alt mr-2"></i> Déconnexion
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <!-- Page Header -->
+        <div class="mb-8">
+            <h1 class="text-3xl font-bold text-gray-900 mb-2">
+                <i class="fas fa-wallet text-ggf mr-2"></i>
+                Mes Comptes & Épargne
+            </h1>
+            <p class="text-gray-600">Gérez vos sous-comptes, objectifs d'épargne et calculez vos intérêts</p>
+        </div>
+
+        <!-- Main Account Summary -->
+        <div class="bg-gradient-to-r from-ggf to-blue-700 rounded-xl shadow-lg p-6 mb-8 text-white slide-in">
+            <div class="flex justify-between items-center mb-4">
+                <div>
+                    <p class="text-blue-200 text-sm mb-1">Compte Principal</p>
+                    <h2 class="text-3xl font-bold" id="mainBalance">€0.00</h2>
+                    <p class="text-blue-300 text-sm font-semibold" id="mainBalanceEur" style="display:none;margin-top:.15rem;"></p>
+                </div>
+                <div class="text-right">
+                    <p class="text-blue-200 text-sm mb-1">IBAN</p>
+                    <p class="font-mono text-sm" id="mainIban">XX00 0000 0000 0000 0000</p>
+                </div>
+            </div>
+            <div class="grid grid-cols-3 gap-4 mt-6">
+                <div class="bg-white/10 rounded-lg p-3">
+                    <p class="text-blue-200 text-xs mb-1">Sous-comptes</p>
+                    <p class="text-2xl font-bold" id="subAccountsCount">0</p>
+                </div>
+                <div class="bg-white/10 rounded-lg p-3">
+                    <p class="text-blue-200 text-xs mb-1">Objectifs d'épargne</p>
+                    <p class="text-2xl font-bold" id="savingsGoalsCount">0</p>
+                </div>
+                <div class="bg-white/10 rounded-lg p-3">
+                    <p class="text-blue-200 text-xs mb-1">Intérêts ce mois</p>
+                    <p class="text-2xl font-bold text-green-300" id="monthlyInterest">€0.00</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tabs Navigation -->
+        <div class="bg-white rounded-lg shadow mb-6">
+            <div class="flex border-b">
+                <button onclick="switchTab('subaccounts')" id="tab-subaccounts" class="tab-button active flex-1 px-6 py-4 text-center font-medium border-b-2 border-ggf text-ggf">
+                    <i class="fas fa-layer-group mr-2"></i>
+                    Sous-comptes
+                </button>
+                <button onclick="switchTab('savings')" id="tab-savings" class="tab-button flex-1 px-6 py-4 text-center font-medium border-b-2 border-transparent text-gray-600 hover:text-ggf hover:border-gray-300">
+                    <i class="fas fa-piggy-bank mr-2"></i>
+                    Objectifs d'épargne
+                </button>
+                <button onclick="switchTab('interest')" id="tab-interest" class="tab-button flex-1 px-6 py-4 text-center font-medium border-b-2 border-transparent text-gray-600 hover:text-ggf hover:border-gray-300">
+                    <i class="fas fa-chart-line mr-2"></i>
+                    Calcul d'intérêts
+                </button>
+                <button onclick="switchTab('rib')" id="tab-rib" class="tab-button flex-1 px-6 py-4 text-center font-medium border-b-2 border-transparent text-gray-600 hover:text-ggf hover:border-gray-300">
+                    <i class="fas fa-id-card mr-2"></i>
+                    Mon RIB
+                </button>
+            </div>
+        </div>
+
+        <!-- Tab Content: Sub-accounts -->
+        <div id="content-subaccounts" class="tab-content">
+            <!-- Create Sub-account Button -->
+            <div class="mb-6">
+                <button onclick="openCreateSubAccountModal()" class="bg-ggf hover:bg-blue-800 text-white px-6 py-3 rounded-lg shadow-md flex items-center space-x-2">
+                    <i class="fas fa-plus"></i>
+                    <span>Créer un sous-compte</span>
+                </button>
+            </div>
+
+            <!-- Sub-accounts List -->
+            <div id="subAccountsList" class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <!-- Loading placeholder -->
+                <div class="col-span-full text-center py-12 text-gray-500">
+                    <i class="fas fa-spinner fa-spin text-3xl mb-3"></i>
+                    <p>Chargement des sous-comptes...</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tab Content: Savings Goals -->
+        <div id="content-savings" class="tab-content hidden">
+            <!-- Create Savings Goal Button -->
+            <div class="mb-6">
+                <button onclick="openCreateSavingsGoalModal()" class="bg-gold hover:bg-yellow-600 text-white px-6 py-3 rounded-lg shadow-md flex items-center space-x-2">
+                    <i class="fas fa-plus"></i>
+                    <span>Créer un objectif d'épargne</span>
+                </button>
+            </div>
+
+            <!-- Savings Goals List -->
+            <div id="savingsGoalsList" class="space-y-6">
+                <!-- Loading placeholder -->
+                <div class="text-center py-12 text-gray-500">
+                    <i class="fas fa-spinner fa-spin text-3xl mb-3"></i>
+                    <p>Chargement des objectifs d'épargne...</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tab Content: Interest Calculator -->
+        <div id="content-interest" class="tab-content hidden">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <!-- Calculator Form -->
+                <div class="bg-white rounded-lg shadow-md p-6">
+                    <h3 class="text-xl font-bold text-gray-800 mb-4">
+                        <i class="fas fa-calculator text-ggf mr-2"></i>
+                        Calculateur d'intérêts
+                    </h3>
+                    <form id="interestCalculatorForm" class="space-y-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Montant initial (€)</label>
+                            <input type="number" id="calc_amount" step="0.01" min="0" class="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-ggf focus:border-transparent" placeholder="1000.00" required>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Durée (mois)</label>
+                            <input type="number" id="calc_months" min="1" class="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-ggf focus:border-transparent" placeholder="12" required>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Dépôt mensuel (€) - Optionnel</label>
+                            <input type="number" id="calc_monthly_deposit" step="0.01" min="0" class="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-ggf focus:border-transparent" placeholder="100.00">
+                        </div>
+                        <button type="submit" class="w-full bg-ggf hover:bg-blue-800 text-white py-3 rounded-lg font-medium">
+                            <i class="fas fa-chart-line mr-2"></i>
+                            Calculer
+                        </button>
+                    </form>
+
+                    <!-- Interest Rate Tiers Info -->
+                    <div class="mt-6 p-4 bg-blue-50 rounded-lg">
+                        <h4 class="font-semibold text-gray-800 mb-3">Taux d'intérêt par paliers</h4>
+                        <div class="space-y-2 text-sm" id="interestTiers">
+                            <!-- Will be populated by JS -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Calculator Results -->
+                <div class="bg-white rounded-lg shadow-md p-6" id="calculatorResults" style="display: none;">
+                    <h3 class="text-xl font-bold text-gray-800 mb-4">
+                        <i class="fas fa-chart-bar text-gold mr-2"></i>
+                        Résultats
+                    </h3>
+                    <div class="space-y-4">
+                        <div class="p-4 bg-gray-50 rounded-lg">
+                            <p class="text-sm text-gray-600 mb-1">Montant final</p>
+                            <p class="text-3xl font-bold text-ggf" id="result_final_amount">€0.00</p>
+                        </div>
+                        <div class="grid grid-cols-2 gap-4">
+                            <div class="p-4 bg-green-50 rounded-lg">
+                                <p class="text-sm text-gray-600 mb-1">Intérêts gagnés</p>
+                                <p class="text-xl font-bold text-green-600" id="result_interest_earned">€0.00</p>
+                            </div>
+                            <div class="p-4 bg-blue-50 rounded-lg">
+                                <p class="text-sm text-gray-600 mb-1">Taux appliqué</p>
+                                <p class="text-xl font-bold text-ggf" id="result_rate">0.0%</p>
+                            </div>
+                        </div>
+                        <div class="p-4 bg-gray-50 rounded-lg">
+                            <p class="text-sm text-gray-600 mb-2">Évolution du capital</p>
+                            <canvas id="interestChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    </div>
+
+    <!-- Tab Content: RIB dédié par pays -->
+    <div id="content-rib" class="tab-content hidden">
+      <div class="max-w-xl mx-auto">
+        <div class="bg-white rounded-xl shadow p-6 mb-4">
+          <div class="flex items-center gap-3 mb-4">
+            <div class="w-10 h-10 bg-blue-100 rounded-xl flex items-center justify-center">
+              <i class="fas fa-id-card text-ggf"></i>
+            </div>
+            <div>
+              <h3 class="font-bold text-gray-800">Mon RIB GGF Banking</h3>
+              <p class="text-xs text-gray-500">Coordonnées bancaires dédiées à votre pays d'inscription</p>
+            </div>
+          </div>
+
+          <!-- Sélecteur de compte -->
+          <div class="mb-4">
+            <label class="text-sm font-semibold text-gray-700 block mb-1">Compte</label>
+            <select id="rib-account-selector" onchange="loadRIBForAccount(this.value)"
+              class="w-full px-4 py-2.5 rounded-xl border border-gray-200 focus:ring-2 focus:ring-ggf outline-none text-sm">
+              <option value="">Chargement...</option>
+            </select>
+          </div>
+
+          <!-- Carte RIB dynamique -->
+          <div id="rib-card-accounts"></div>
+
+          <!-- Infos légales -->
+          <div class="mt-4 p-3 bg-gray-50 rounded-xl text-xs text-gray-500 leading-relaxed">
+            <i class="fas fa-info-circle mr-1 text-blue-400"></i>
+            Votre IBAN est unique et dédié à votre pays de résidence. Il est conforme aux normes ISO 13616.
+            Établissement agréé ACPR — RCS Paris — Capital 10 000 000 €.
+          </div>
+        </div>
+
+        <!-- Tous les comptes avec leur RIB -->
+        <div id="all-ribs-container" class="space-y-4"></div>
+      </div>
+    </div>
+
+    <!-- Modal: Create Sub-account -->
+    <div id="createSubAccountModal" class="modal fixed inset-0 bg-black bg-opacity-50 items-center justify-center z-50">
+        <div class="bg-white rounded-xl shadow-2xl max-w-md w-full mx-4 slide-in">
+            <div class="bg-ggf text-white px-6 py-4 rounded-t-xl flex justify-between items-center">
+                <h3 class="text-xl font-bold">
+                    <i class="fas fa-layer-group mr-2"></i>
+                    Nouveau Sous-compte
+                </h3>
+                <button onclick="closeModal('createSubAccountModal')" class="text-white hover:text-gray-200">
+                    <i class="fas fa-times text-xl"></i>
+                </button>
+            </div>
+            <form id="createSubAccountForm" class="p-6 space-y-4">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Nom du sous-compte *</label>
+                    <input type="text" name="name" class="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-ggf focus:border-transparent" placeholder="Vacances 2024" required>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Type de compte</label>
+                    <select name="account_type" class="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-ggf focus:border-transparent">
+                        <option value="savings">Épargne</option>
+                        <option value="checking">Courant</option>
+                        <option value="project">Projet</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Montant initial (€)</label>
+                    <input type="number" name="initial_balance" step="0.01" min="0" class="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-ggf focus:border-transparent" placeholder="0.00">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Description (optionnelle)</label>
+                    <textarea name="description" rows="3" class="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-ggf focus:border-transparent" placeholder="Notes et détails..."></textarea>
+                </div>
+                <div class="flex justify-end space-x-3 pt-4">
+                    <button type="button" onclick="closeModal('createSubAccountModal')" class="px-6 py-2 border border-gray-300 rounded-lg hover:bg-gray-50">
+                        Annuler
+                    </button>
+                    <button type="submit" class="px-6 py-2 bg-ggf hover:bg-blue-800 text-white rounded-lg">
+                        <i class="fas fa-check mr-2"></i>
+                        Créer
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal: Create Savings Goal -->
+    <div id="createSavingsGoalModal" class="modal fixed inset-0 bg-black bg-opacity-50 items-center justify-center z-50">
+        <div class="bg-white rounded-xl shadow-2xl max-w-md w-full mx-4 slide-in">
+            <div class="bg-gold text-white px-6 py-4 rounded-t-xl flex justify-between items-center">
+                <h3 class="text-xl font-bold">
+                    <i class="fas fa-piggy-bank mr-2"></i>
+                    Nouvel Objectif d'Épargne
+                </h3>
+                <button onclick="closeModal('createSavingsGoalModal')" class="text-white hover:text-gray-200">
+                    <i class="fas fa-times text-xl"></i>
+                </button>
+            </div>
+            <form id="createSavingsGoalForm" class="p-6 space-y-4">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Nom de l'objectif *</label>
+                    <input type="text" name="goal_name" class="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-gold focus:border-transparent" placeholder="Nouvelle voiture" required>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Montant cible (€) *</label>
+                    <input type="number" name="target_amount" step="0.01" min="1" class="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-gold focus:border-transparent" placeholder="5000.00" required>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Date cible</label>
+                    <input type="date" name="target_date" class="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-gold focus:border-transparent">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Sous-compte associé</label>
+                    <select name="sub_account_id" id="goalSubAccountSelect" class="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-gold focus:border-transparent">
+                        <option value="">-- Sélectionner --</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Virement automatique (€/mois)</label>
+                    <input type="number" name="auto_transfer_amount" step="0.01" min="0" class="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-gold focus:border-transparent" placeholder="100.00">
+                </div>
+                <div class="flex justify-end space-x-3 pt-4">
+                    <button type="button" onclick="closeModal('createSavingsGoalModal')" class="px-6 py-2 border border-gray-300 rounded-lg hover:bg-gray-50">
+                        Annuler
+                    </button>
+                    <button type="submit" class="px-6 py-2 bg-gold hover:bg-yellow-600 text-white rounded-lg">
+                        <i class="fas fa-check mr-2"></i>
+                        Créer
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal: Transfer -->
+    <div id="transferModal" class="modal fixed inset-0 bg-black bg-opacity-50 items-center justify-center z-50">
+        <div class="bg-white rounded-xl shadow-2xl max-w-md w-full mx-4 slide-in">
+            <div class="bg-ggf text-white px-6 py-4 rounded-t-xl flex justify-between items-center">
+                <h3 class="text-xl font-bold">
+                    <i class="fas fa-exchange-alt mr-2"></i>
+                    Transférer des fonds
+                </h3>
+                <button onclick="closeModal('transferModal')" class="text-white hover:text-gray-200">
+                    <i class="fas fa-times text-xl"></i>
+                </button>
+            </div>
+            <form id="transferForm" class="p-6 space-y-4">
+                <input type="hidden" name="from_sub_account_id" id="transfer_from">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">De</label>
+                    <input type="text" id="transfer_from_name" class="w-full px-4 py-2 border rounded-lg bg-gray-100" readonly>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Vers</label>
+                    <select name="to_sub_account_id" id="transfer_to" class="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-ggf focus:border-transparent" required>
+                        <option value="">-- Sélectionner un sous-compte --</option>
+                        <option value="MAIN">Compte Principal</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Montant (€) *</label>
+                    <input type="number" name="amount" step="0.01" min="0.01" class="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-ggf focus:border-transparent" placeholder="100.00" required>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Note (optionnelle)</label>
+                    <input type="text" name="note" class="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-ggf focus:border-transparent" placeholder="Note de transfert">
+                </div>
+                <div class="flex justify-end space-x-3 pt-4">
+                    <button type="button" onclick="closeModal('transferModal')" class="px-6 py-2 border border-gray-300 rounded-lg hover:bg-gray-50">
+                        Annuler
+                    </button>
+                    <button type="submit" class="px-6 py-2 bg-ggf hover:bg-blue-800 text-white rounded-lg">
+                        <i class="fas fa-paper-plane mr-2"></i>
+                        Transférer
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="/static/accounts.js"></script>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+      if (window.GGFTranslate) window.GGFTranslate.init();
+    });
+  </script>
+</body>
+</html>

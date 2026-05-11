@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="fr" id="html-root">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title data-t="aide.title">Centre d'Aide - GGF Banking</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'ggf': '#0A2F5C',
+                        'gold': '#D4A017'
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background: var(--gradient-primary);
+        }
+    </style>
+
+    <!-- GGF i18n: pages-i18n + auto-translate -->
+    <script src="/static/pages-i18n.js"></script>
+    <script src="/static/ggf-auto-translate.js"></script>
+    <link rel="stylesheet" href="/static/ggf-unified.css">
+    <script src="/static/csrf.js"></script>
+</head>
+<body class="min-h-screen">
+
+    <!-- Navigation -->
+    <nav class="bg-white/10 backdrop-blur-md border-b border-white/20">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <a href="/landing" class="flex items-center gap-3">
+                    <img src="/static/img/logo-ggf.png" alt="GGF" class="h-10 w-10 rounded-xl shadow-lg">
+                    <div>
+                        <span class="font-bold text-xl text-white">GGF</span>
+                        <span class="text-yellow-300 text-xs block">Global Group Finance</span>
+                    </div>
+                </a>
+                <div class="flex gap-4">
+                    <a href="/login" class="px-6 py-2 text-white hover:text-yellow-300 transition"><span data-t="nav.login">Connexion</span></a>
+                    <a href="/register" class="px-6 py-2 bg-gradient-to-r from-gold to-yellow-300 text-ggf rounded-lg font-semibold hover:shadow-lg hover:shadow-gold/50 transition"><span data-t="nav.open_account">Ouvrir un compte</span></a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="py-20 text-white">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-16">
+                <div class="inline-block p-4 bg-white/10 backdrop-blur-sm rounded-2xl mb-6">
+                    <i class="fas fa-life-ring text-6xl text-yellow-300"></i>
+                </div>
+                <h1 class="text-5xl font-bold mb-6" data-t="aide.title">Centre d'Aide GGF</h1>
+                <p class="text-xl text-blue-200 max-w-3xl mx-auto" data-t="aide.subtitle">Trouvez rapidement des réponses à vos questions. Support disponible 24/7 par chat, email et téléphone.</p>
+
+                <!-- Barre de recherche -->
+                <div class="max-w-2xl mx-auto mt-8">
+                    <div class="relative">
+                        <input type="text" id="search-help"
+                               data-t-placeholder="aide.search.placeholder"
+                               placeholder="Rechercher dans l'aide..."
+                               class="w-full px-6 py-4 rounded-xl bg-white/10 backdrop-blur-sm border border-white/20 text-white placeholder-blue-200 focus:border-gold focus:outline-none">
+                        <button class="absolute right-2 top-1/2 -translate-y-1/2 px-6 py-2 bg-gradient-to-r from-gold to-yellow-300 text-ggf rounded-lg font-semibold hover:shadow-lg transition">
+                            <i class="fas fa-search"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Catégories d'aide -->
+            <div class="grid md:grid-cols-3 gap-6 mb-16">
+                <button onclick="showCategory('compte')" class="bg-white/10 backdrop-blur-sm p-8 rounded-2xl border border-white/20 hover:border-gold transition text-left group">
+                    <i class="fas fa-user-circle text-4xl text-yellow-300 mb-4 block"></i>
+                    <h3 class="text-xl font-bold mb-2 group-hover:text-yellow-300 transition" data-t="aide.cat.account">Mon Compte</h3>
+                    <p class="text-blue-200 text-sm" data-t="aide.cat.account.sub">Ouverture, connexion, sécurité</p>
+                </button>
+
+                <button onclick="showCategory('operations')" class="bg-white/10 backdrop-blur-sm p-8 rounded-2xl border border-white/20 hover:border-gold transition text-left group">
+                    <i class="fas fa-exchange-alt text-4xl text-yellow-300 mb-4 block"></i>
+                    <h3 class="text-xl font-bold mb-2 group-hover:text-yellow-300 transition" data-t="aide.cat.ops">Opérations</h3>
+                    <p class="text-blue-200 text-sm" data-t="aide.cat.ops.sub">Virements, cartes, transactions</p>
+                </button>
+
+                <button onclick="showCategory('securite')" class="bg-white/10 backdrop-blur-sm p-8 rounded-2xl border border-white/20 hover:border-gold transition text-left group">
+                    <i class="fas fa-shield-alt text-4xl text-yellow-300 mb-4 block"></i>
+                    <h3 class="text-xl font-bold mb-2 group-hover:text-yellow-300 transition" data-t="aide.cat.sec">Sécurité</h3>
+                    <p class="text-blue-200 text-sm" data-t="aide.cat.sec.sub">Fraude, blocage, 2FA</p>
+                </button>
+            </div>
+
+            <!-- FAQ Sections -->
+            <div id="faq-container" class="space-y-4">
+
+                <!-- Section : Mon Compte -->
+                <div class="category-section" data-category="compte">
+                    <h2 class="text-3xl font-bold mb-6">
+                        <i class="fas fa-user-circle text-yellow-300 mr-3"></i>
+                        <span data-t="aide.account.title">Mon Compte</span>
+                    </h2>
+
+                    <!-- Q1 -->
+                    <div class="bg-white/10 backdrop-blur-sm rounded-xl border border-white/20 overflow-hidden mb-3">
+                        <button onclick="toggleFaq(this)" class="w-full p-6 text-left flex justify-between items-center hover:bg-white/5 transition">
+                            <span class="font-bold text-lg" data-t="aide.q1">Comment ouvrir un compte GGF ?</span>
+                            <i class="fas fa-chevron-down transition-transform"></i>
+                        </button>
+                        <div class="faq-content hidden px-6 pb-6 text-blue-200">
+                            <p class="mb-3" data-t="aide.a1">L'ouverture d'un compte GGF est simple et rapide :</p>
+                            <ol class="list-decimal list-inside space-y-2">
+                                <li data-t="aide.a1.li1">Cliquez sur "Ouvrir un compte" sur notre page d'accueil</li>
+                                <li data-t="aide.a1.li2">Remplissez le formulaire avec vos informations personnelles</li>
+                                <li data-t="aide.a1.li3">Vérifiez votre email et téléphone</li>
+                                <li data-t="aide.a1.li4">Téléchargez votre pièce d'identité (passeport, carte d'identité)</li>
+                                <li data-t="aide.a1.li5">Attendez la validation (moins de 24h)</li>
+                            </ol>
+                            <p class="mt-3 text-yellow-300 font-semibold" data-t="aide.a1.pricing">Frais d'ouverture : 25€ (unique) • Maintenance : 9,99€/mois</p>
+                        </div>
+                    </div>
+
+                    <!-- Q2 -->
+                    <div class="bg-white/10 backdrop-blur-sm rounded-xl border border-white/20 overflow-hidden mb-3">
+                        <button onclick="toggleFaq(this)" class="w-full p-6 text-left flex justify-between items-center hover:bg-white/5 transition">
+                            <span class="font-bold text-lg" data-t="aide.q2">J'ai oublié mon mot de passe, que faire ?</span>
+                            <i class="fas fa-chevron-down transition-transform"></i>
+                        </button>
+                        <div class="faq-content hidden px-6 pb-6 text-blue-200">
+                            <p class="mb-3" data-t="aide.a2">Pour réinitialiser votre mot de passe :</p>
+                            <ol class="list-decimal list-inside space-y-2">
+                                <li data-t="aide.a2.li1">Allez sur la page de réinitialisation</li>
+                                <li data-t="aide.a2.li2">Entrez votre adresse email</li>
+                                <li data-t="aide.a2.li3">Vous recevrez un code à 6 chiffres par email (valable 15 min)</li>
+                            </ol>
+                            <p class="mt-3 text-yellow-300" data-t="aide.a2.warn">⚠️ Toutes vos sessions actives seront déconnectées par sécurité.</p>
+                        </div>
+                    </div>
+
+                    <!-- Q3 -->
+                    <div class="bg-white/10 backdrop-blur-sm rounded-xl border border-white/20 overflow-hidden">
+                        <button onclick="toggleFaq(this)" class="w-full p-6 text-left flex justify-between items-center hover:bg-white/5 transition">
+                            <span class="font-bold text-lg" data-t="aide.q3">Comment modifier mes informations personnelles ?</span>
+                            <i class="fas fa-chevron-down transition-transform"></i>
+                        </button>
+                        <div class="faq-content hidden px-6 pb-6 text-blue-200">
+                            <p data-t="aide.a3">Connectez-vous à votre espace client, puis :</p>
+                            <ul class="list-disc list-inside space-y-2 mt-3">
+                                <li data-t="aide.a3.li1">Cliquez sur l'icône "Paramètres" (roue dentée en haut à droite)</li>
+                                <li data-t="aide.a3.li2">Sélectionnez "Informations personnelles"</li>
+                            </ul>
+                            <p class="mt-3 text-yellow-300" data-t="aide.a3.info">ℹ️ Certaines modifications nécessitent une vérification (ex: changement d'adresse email).</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Section : Opérations -->
+                <div class="category-section" data-category="operations">
+                    <h2 class="text-3xl font-bold mb-6 mt-12">
+                        <i class="fas fa-exchange-alt text-yellow-300 mr-3"></i>
+                        <span data-t="aide.ops.title">Opérations</span>
+                    </h2>
+
+                    <!-- Q4 -->
+                    <div class="bg-white/10 backdrop-blur-sm rounded-xl border border-white/20 overflow-hidden mb-3">
+                        <button onclick="toggleFaq(this)" class="w-full p-6 text-left flex justify-between items-center hover:bg-white/5 transition">
+                            <span class="font-bold text-lg" data-t="aide.q4">Comment faire un virement ?</span>
+                            <i class="fas fa-chevron-down transition-transform"></i>
+                        </button>
+                        <div class="faq-content hidden px-6 pb-6 text-blue-200">
+                            <p class="mb-3" data-t="aide.a4">Pour effectuer un virement :</p>
+                            <ol class="list-decimal list-inside space-y-2">
+                                <li data-t="nav.login">Connexion</li>
+                                <li>Cliquez sur "Virements" dans le menu</li>
+                                <li>Renseignez l'IBAN du bénéficiaire</li>
+                                <li>Entrez le montant et le motif</li>
+                                <li>Validez avec votre code de sécurité (2FA)</li>
+                            </ol>
+                            <p class="mt-3 text-yellow-300" data-t="aide.a4.note">✅ Virements SEPA gratuits et illimités • Exécution instantanée</p>
+                        </div>
+                    </div>
+
+                    <!-- Q5 -->
+                    <div class="bg-white/10 backdrop-blur-sm rounded-xl border border-white/20 overflow-hidden mb-3">
+                        <button onclick="toggleFaq(this)" class="w-full p-6 text-left flex justify-between items-center hover:bg-white/5 transition">
+                            <span class="font-bold text-lg" data-t="aide.q5">Comment obtenir ma carte bancaire ?</span>
+                            <i class="fas fa-chevron-down transition-transform"></i>
+                        </button>
+                        <div class="faq-content hidden px-6 pb-6 text-blue-200">
+                            <p class="mb-3" data-t="aide.a5.virtual">Vous recevez une carte virtuelle gratuite dès l'ouverture de votre compte.</p>
+                            <p class="mb-3" data-t="aide.a5.physical">Pour commander une carte physique :</p>
+                            <ul class="list-disc list-inside space-y-2">
+                                <li><strong data-t="aide.a5.classic">Carte Physique Classic : 5€ • Livrée en 7 jours</strong></li>
+                                <li><strong data-t="aide.a5.gold">Carte Gold Premium : 15€ • Assurance voyage incluse</strong></li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <!-- Q6 -->
+                    <div class="bg-white/10 backdrop-blur-sm rounded-xl border border-white/20 overflow-hidden">
+                        <button onclick="toggleFaq(this)" class="w-full p-6 text-left flex justify-between items-center hover:bg-white/5 transition">
+                            <span class="font-bold text-lg" data-t="aide.q6">Quels sont les délais de virement ?</span>
+                            <i class="fas fa-chevron-down transition-transform"></i>
+                        </button>
+                        <div class="faq-content hidden px-6 pb-6 text-blue-200">
+                            <ul class="space-y-3">
+                                <li><i class="fas fa-bolt text-yellow-300 mr-2"></i><strong data-t="aide.a6.instant">Virement SEPA instantané : moins de 10 secondes</strong></li>
+                                <li><i class="fas fa-clock text-yellow-300 mr-2"></i><strong data-t="aide.a6.standard">Virement SEPA standard : 1 jour ouvré</strong></li>
+                                <li><i class="fas fa-globe text-yellow-300 mr-2"></i><strong data-t="aide.a6.intl">Virement international : 2 à 5 jours ouvrés</strong></li>
+                            </ul>
+                            <p class="mt-3 text-blue-200" data-t="aide.a6.received">Les virements reçus sur votre compte sont crédités instantanément.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Section : Sécurité -->
+                <div class="category-section" data-category="securite">
+                    <h2 class="text-3xl font-bold mb-6 mt-12">
+                        <i class="fas fa-shield-alt text-yellow-300 mr-3"></i>
+                        <span data-t="aide.sec.title">Sécurité</span>
+                    </h2>
+
+                    <!-- Q7 -->
+                    <div class="bg-white/10 backdrop-blur-sm rounded-xl border border-white/20 overflow-hidden mb-3">
+                        <button onclick="toggleFaq(this)" class="w-full p-6 text-left flex justify-between items-center hover:bg-white/5 transition">
+                            <span class="font-bold text-lg" data-t="aide.q7">Comment activer l'authentification à 2 facteurs (2FA) ?</span>
+                            <i class="fas fa-chevron-down transition-transform"></i>
+                        </button>
+                        <div class="faq-content hidden px-6 pb-6 text-blue-200">
+                            <p class="mb-3" data-t="aide.a7.default">L'authentification à 2 facteurs est activée par défaut pour votre sécurité.</p>
+                            <p class="text-yellow-300" data-t="aide.a7.rec">🔒 Nous vous recommandons fortement de garder la 2FA activée.</p>
+                        </div>
+                    </div>
+
+                    <!-- Q8 -->
+                    <div class="bg-white/10 backdrop-blur-sm rounded-xl border border-white/20 overflow-hidden mb-3">
+                        <button onclick="toggleFaq(this)" class="w-full p-6 text-left flex justify-between items-center hover:bg-white/5 transition">
+                            <span class="font-bold text-lg" data-t="aide.q8">J'ai perdu ma carte, que faire ?</span>
+                            <i class="fas fa-chevron-down transition-transform"></i>
+                        </button>
+                        <div class="faq-content hidden px-6 pb-6 text-blue-200">
+                            <p class="mb-3 text-red-400 font-bold" data-t="aide.a8.urgent">⚠️ Action immédiate requise :</p>
+                            <ol class="list-decimal list-inside space-y-2">
+                                <li>Connectez-vous à votre application mobile ou espace web</li>
+                                <li>Allez dans "Cartes"</li>
+                                <li>Cliquez sur "Bloquer temporairement" ou "Bloquer définitivement"</li>
+                            </ol>
+                            <p class="mt-3">Ou contactez notre support 24/7 : <a href="mailto:support@ggf-group.com" class="text-yellow-300 underline">support@ggf-group.com</a></p>
+                            <p class="mt-3 text-yellow-300" data-t="aide.a8.new">💳 Commandez une nouvelle carte depuis votre espace client (délai 7 jours).</p>
+                        </div>
+                    </div>
+
+                    <!-- Q9 -->
+                    <div class="bg-white/10 backdrop-blur-sm rounded-xl border border-white/20 overflow-hidden">
+                        <button onclick="toggleFaq(this)" class="w-full p-6 text-left flex justify-between items-center hover:bg-white/5 transition">
+                            <span class="font-bold text-lg" data-t="aide.q9">Comment signaler une fraude ?</span>
+                            <i class="fas fa-chevron-down transition-transform"></i>
+                        </button>
+                        <div class="faq-content hidden px-6 pb-6 text-blue-200">
+                            <p class="mb-3" data-t="aide.a9">En cas de transaction frauduleuse :</p>
+                            <ol class="list-decimal list-inside space-y-2">
+                                <li>Bloquez immédiatement votre carte depuis l'app</li>
+                                <li>Contactez notre service fraude : <strong>+33 1 76 63 41 59</strong> (24/7)</li>
+                                <li>Envoyez un email à <a href="mailto:fraude@ggf-group.com" class="text-yellow-300 underline">fraude@ggf-group.com</a></li>
+                            </ol>
+                            <p class="mt-3 text-yellow-300" data-t="aide.a9.refund">🛡️ Vous êtes protégé : remboursement sous 48h après vérification.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Contact rapide -->
+            <div class="mt-16 bg-gradient-to-br from-gold/20 to-yellow-300/20 backdrop-blur-sm rounded-2xl p-10 border border-gold">
+                <h2 class="text-3xl font-bold mb-8 text-center" data-t="aide.notfound">Vous n'avez pas trouvé votre réponse ?</h2>
+                <div class="grid md:grid-cols-3 gap-6">
+                    <a href="/support-contact" class="bg-white/10 backdrop-blur-sm p-6 rounded-xl border border-white/20 hover:border-gold transition text-center group">
+                        <i class="fas fa-comment text-4xl text-yellow-300 mb-3 block"></i>
+                        <h4 class="font-bold text-lg mb-2 group-hover:text-yellow-300 transition" data-t="aide.chat">Chat en direct</h4>
+                        <p class="text-blue-200 text-sm" data-t="aide.chat.sub">Réponse en moins de 2 minutes</p>
+                    </a>
+                    <a href="mailto:support@ggf-group.com" class="bg-white/10 backdrop-blur-sm p-6 rounded-xl border border-white/20 hover:border-gold transition text-center group">
+                        <i class="fas fa-envelope text-4xl text-yellow-300 mb-3 block"></i>
+                        <h4 class="font-bold text-lg mb-2 group-hover:text-yellow-300 transition" data-t="nav.contact">Email</h4>
+                        <p class="text-blue-200 text-sm">support@ggf-group.com</p>
+                    </a>
+                    <a href="tel:+33176634159" class="bg-white/10 backdrop-blur-sm p-6 rounded-xl border border-white/20 hover:border-gold transition text-center group">
+                        <i class="fas fa-phone text-4xl text-yellow-300 mb-3 block"></i>
+                        <h4 class="font-bold text-lg mb-2 group-hover:text-yellow-300 transition" data-t="aide.phone">Téléphone</h4>
+                        <p class="text-blue-200 text-sm" data-t="aide.phone.sub">+33 1 76 63 41 59 • 24/7</p>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-ggf/50 backdrop-blur-sm text-white py-12 border-t border-white/20">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+            <p class="text-blue-200"><span data-t="footer.copyright">© 2014–2026 Global Group Finance. Tous droits réservés.</span></p>
+            <div class="mt-4 flex justify-center gap-6">
+                <a href="/landing" class="text-blue-200 hover:text-yellow-300 transition"><span data-t="nav.home">Accueil</span></a>
+                <a href="/support-faq" class="text-blue-200 hover:text-yellow-300 transition">FAQ</a>
+                <a href="/legal-cgu" class="text-blue-200 hover:text-yellow-300 transition"><span data-t="nav.cgu">CGU</span></a>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        function toggleFaq(button) {
+            const content = button.nextElementSibling;
+            const icon = button.querySelector('i');
+            content.classList.toggle('hidden');
+            icon.style.transform = content.classList.contains('hidden') ? 'rotate(0deg)' : 'rotate(180deg)';
+        }
+
+        function showCategory(category) {
+            document.querySelectorAll('.category-section').forEach(function(section) {
+                if (section.dataset.category === category) {
+                    section.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }
+            });
+        }
+
+        // Réagir aux changements de langue
+        window.addEventListener('ggfLangChanged', function(e) {
+            if (window.GGFTranslate) window.GGFTranslate._translateDOM(e.detail.lang);
+            // Mettre à jour le placeholder de recherche
+            var input = document.getElementById('search-help');
+            if (input && window.GGF_PAGE_I18N && window.GGF_PAGE_I18N['aide.search.placeholder']) {
+                var ph = window.GGF_PAGE_I18N['aide.search.placeholder'][e.detail.lang]
+                      || window.GGF_PAGE_I18N['aide.search.placeholder']['fr'];
+                if (ph) input.placeholder = ph;
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,967 @@
+<!DOCTYPE html>
+<html lang="fr" id="html-root">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5">
+<title>GGF Banking — Votre banque nouvelle génération | Global Group Finance</title>
+<meta name="description" content="GGF Banking — Global Group Finance. Comptes, virements, cartes Visa, crédits. Banque 100% en ligne, sécurisée, disponible en Europe et dans les Amériques.">
+<meta name="robots" content="index, follow">
+
+<!-- ── Open Graph (WhatsApp, Facebook, LinkedIn) ── -->
+<meta property="og:type"        content="website">
+<meta property="og:site_name"   content="GGF Banking">
+<meta property="og:title"       content="GGF Banking — Votre banque nouvelle génération">
+<meta property="og:description" content="Comptes, virements SEPA, cartes Visa, crédits — tout en ligne, partout dans le monde. 50 000 clients actifs. 80 pays couverts.">
+<meta property="og:url"         content="https://ggf-banking-production.up.railway.app/landing">
+<meta property="og:image"       content="https://ggf-banking-production.up.railway.app/static/og-banner.png">
+<meta property="og:locale"      content="fr_FR">
+
+<!-- ── Twitter / X Card ── -->
+<meta name="twitter:card"        content="summary_large_image">
+<meta name="twitter:title"       content="GGF Banking — Votre banque nouvelle génération">
+<meta name="twitter:description" content="Comptes, virements SEPA, cartes Visa, crédits — tout en ligne, 50 000 clients, 80 pays.">
+<meta name="twitter:image"       content="https://ggf-banking-production.up.railway.app/static/og-banner.png">
+<link rel="preconnect" href="https://fonts.googleapis.com" crossorigin>
+<link rel="preconnect" href="https://cdn.tailwindcss.com">
+<link rel="preconnect" href="https://www.genspark.ai">
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="preload" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css" as="style" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css" rel="stylesheet"></noscript>
+<link rel="stylesheet" href="/static/ggf-unified.css">
+<script>
+tailwind.config = {
+  theme: { extend: { colors: {
+    ggf: { 50:'#eff6ff',100:'#dbeafe',200:'#bfdbfe',300:'#93c5fd',400:'#60a5fa',500:'#0A2F5C',600:'#082a52',700:'#062347',800:'#041c3d',900:'#021633' },
+    gold: { 400:'#FACC15',500:'#D4A017',600:'#B8860B' }
+  }}}
+}
+</script>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap');
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Inter',sans-serif;overflow-x:hidden;-webkit-font-smoothing:antialiased}
+.gradient-hero{background:linear-gradient(135deg,#0A2F5C 0%,#1a4a8a 50%,#0A2F5C 100%)}
+.gradient-gold{background:linear-gradient(135deg,#D4A017,#FACC15,#D4A017)}
+.card-hover{transition:all .3s ease}.card-hover:hover{transform:translateY(-8px);box-shadow:0 20px 60px rgba(10,47,92,.15)}
+.glass{background:rgba(255,255,255,.1);backdrop-filter:blur(20px);border:1px solid rgba(255,255,255,.15)}
+.animate-float{animation:float 6s ease-in-out infinite;will-change:transform}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-20px)}}
+/* Animations reveal — désactivées par défaut sur mobile pour éviter page blanche */
+.js-reveal .reveal{opacity:0;transform:translateY(40px);transition:opacity .8s cubic-bezier(.16,1,.3,1),transform .8s cubic-bezier(.16,1,.3,1)}
+.js-reveal .reveal.visible{opacity:1;transform:translateY(0)}
+.js-reveal .reveal-left{opacity:0;transform:translateX(-60px);transition:opacity .8s cubic-bezier(.16,1,.3,1),transform .8s cubic-bezier(.16,1,.3,1)}
+.js-reveal .reveal-left.visible{opacity:1;transform:translateX(0)}
+.js-reveal .reveal-right{opacity:0;transform:translateX(60px);transition:opacity .8s cubic-bezier(.16,1,.3,1),transform .8s cubic-bezier(.16,1,.3,1)}
+.js-reveal .reveal-right.visible{opacity:1;transform:translateX(0)}
+.js-reveal .reveal-scale{opacity:0;transform:scale(.9);transition:opacity .6s ease,transform .6s ease}
+.js-reveal .reveal-scale.visible{opacity:1;transform:scale(1)}
+/* Fallback : sans JS ou reveal désactivé, tout est visible */
+.reveal,.reveal-left,.reveal-right,.reveal-scale{opacity:1;transform:none}
+.video-wrap{position:relative;overflow:hidden;border-radius:1rem;background:#0a1628}
+.video-wrap video{width:100%;display:block;object-fit:cover}
+.video-wrap canvas{width:100%;display:block;border-radius:0}
+.video-overlay{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(10,47,92,.4);opacity:1;transition:opacity .5s;cursor:pointer;z-index:2}
+.video-overlay.hidden-overlay{opacity:0;pointer-events:none}
+.video-play-btn{width:80px;height:80px;border-radius:50%;background:rgba(212,160,23,.9);display:flex;align-items:center;justify-content:center;transition:transform .3s,box-shadow .3s;box-shadow:0 0 40px rgba(212,160,23,.4)}
+.video-play-btn:hover{transform:scale(1.1);box-shadow:0 0 60px rgba(212,160,23,.6)}
+.vol-indicator{position:absolute;bottom:12px;right:12px;z-index:5;background:rgba(0,0,0,.6);backdrop-filter:blur(8px);border-radius:9999px;padding:8px 14px;font-size:12px;color:#fff;display:flex;align-items:center;gap:6px;cursor:pointer;transition:background .2s}
+.vol-indicator:hover{background:rgba(0,0,0,.8)}
+.vid-sound-btn{position:absolute;bottom:16px;right:16px;z-index:10;background:rgba(0,0,0,.65);backdrop-filter:blur(10px);border-radius:9999px;padding:10px 18px;font-size:13px;color:#fff;display:flex;align-items:center;gap:8px;cursor:pointer;transition:all .3s;border:1px solid rgba(255,255,255,.15);box-shadow:0 4px 15px rgba(0,0,0,.3)}
+.vid-sound-btn:hover{background:rgba(0,0,0,.85);transform:scale(1.05)}
+.vid-sound-btn:active{transform:scale(.95)}
+.vid-sound-btn.active{background:rgba(212,160,23,.85);border-color:rgba(212,160,23,.6)}
+.vid-sound-btn.active:hover{background:rgba(212,160,23,.95)}
+.video-section{position:relative}
+.vid-credit-label{position:absolute;bottom:0;left:0;right:0;padding:20px 24px;background:linear-gradient(to top,rgba(0,0,0,.7),transparent);z-index:3;pointer-events:none}
+@keyframes pulse-sound{0%,100%{box-shadow:0 0 0 0 rgba(212,160,23,.5)}50%{box-shadow:0 0 0 12px rgba(212,160,23,0)}}
+.vid-sound-btn.pulse{animation:pulse-sound 2s ease-in-out 3}
+.skeleton{background:linear-gradient(90deg,#e2e8f0 25%,#f1f5f9 50%,#e2e8f0 75%);background-size:200% 100%;animation:shimmer 1.5s infinite;border-radius:.75rem}
+@keyframes shimmer{0%{background-position:200% 0}100%{background-position:-200% 0}}
+#page-loader{position:fixed;inset:0;z-index:9999;background:#0A2F5C;display:flex;flex-direction:column;align-items:center;justify-content:center;transition:opacity .5s}
+#page-loader.fade-out{opacity:0;pointer-events:none}
+.loader-ring{width:48px;height:48px;border:4px solid rgba(212,160,23,.2);border-top-color:#D4A017;border-radius:50%;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.net-badge{position:fixed;bottom:16px;left:16px;z-index:100;padding:6px 14px;border-radius:9999px;font-size:11px;font-weight:600;backdrop-filter:blur(10px);transition:all .5s;display:flex;align-items:center;gap:6px}
+.net-4g{background:rgba(34,197,94,.15);color:#22c55e;border:1px solid rgba(34,197,94,.3)}
+.net-3g{background:rgba(250,204,21,.15);color:#facc15;border:1px solid rgba(250,204,21,.3)}
+.net-2g{background:rgba(239,68,68,.15);color:#ef4444;border:1px solid rgba(239,68,68,.3)}
+.net-badge .dot{width:8px;height:8px;border-radius:50%;animation:pulse-dot 2s infinite}
+@keyframes pulse-dot{0%,100%{opacity:1}50%{opacity:.3}}
+html{scroll-behavior:smooth}
+@media(max-width:768px){.video-play-btn{width:60px;height:60px}}
+</style>
+
+    <!-- i18n.js chargé ici aussi pour landing -->
+    <!-- Canvas animations -->
+    <script src="/static/ggf-canvas-animations.js"></script>
+
+    <!-- GGF i18n: pages-i18n + auto-translate -->
+    <script src="/static/pages-i18n.js"></script>
+    <script src="/static/ggf-auto-translate.js"></script>
+    <script src="/static/csrf.js"></script>
+</head>
+<script src="/static/i18n.js"></script>
+<script src="/static/lang-selector.js"></script>
+<script src="/static/ggf-i18n-ribbon.js"></script>
+<body class="bg-white">
+  <div id="google_translate_element" style="position:absolute;left:-9999px;top:-9999px;width:0;height:0;overflow:hidden;opacity:0;pointer-events:none;" aria-hidden="true"></div>
+
+<!-- Disclaimer footer uniquement (Option D) -->
+
+<!-- Chargement de la page -->
+<div id="page-loader">
+  <div class="w-14 h-14 rounded-xl overflow-hidden shadow-lg mb-4"><img src="/static/img/logo-ggf.png" alt="GGF" class="w-full h-full object-cover"></div>
+  <div class="loader-ring mb-3"></div>
+  <p class="text-blue-200 text-sm font-medium" id="loader-text">Chargement...</p>
+</div>
+
+<!-- Indicateur de connexion -->
+<div id="net-badge" class="net-badge net-4g" style="display:none">
+  <span class="dot bg-current"></span>
+  <span id="net-label">4G+</span>
+</div>
+
+<!-- Barre de navigation -->
+<nav class="fixed top-0 w-full z-50 bg-white/95 backdrop-blur-lg shadow-sm">
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+<div class="flex justify-between h-16 items-center">
+  <div class="flex items-center space-x-3">
+    <div class="w-10 h-10 rounded-xl overflow-hidden shadow-lg" style="animation:float 6s ease-in-out infinite"><img src="/static/img/logo-ggf.png" alt="GGF" class="w-full h-full object-cover"></div>
+    <div><span class="text-ggf-500 font-bold text-xl tracking-tight">GGF</span><span class="text-gray-400 text-xs block -mt-1">Global Group Finance</span></div>
+  </div>
+  <div class="hidden md:flex items-center space-x-8">
+    <a href="#features" class="text-gray-600 hover:text-ggf-500 font-medium transition" data-t="landing.features">Fonctionnalit&eacute;s</a>
+    <a href="#credit" class="text-gray-600 hover:text-ggf-500 font-medium transition" data-t="landing.credit">Cr&eacute;dit rapide</a>
+    <a href="#security" class="text-gray-600 hover:text-ggf-500 font-medium transition" data-t="landing.security">S&eacute;curit&eacute;</a>
+    <a href="#tarifs" class="text-gray-600 hover:text-ggf-500 font-medium transition" data-t="landing.pricing">Tarifs</a>
+    <a href="/credit-choice" class="bg-gradient-to-r from-sky-600 to-sky-500 text-white font-bold px-4 py-2 rounded-lg text-sm transition hover:opacity-90 flex items-center gap-1.5">
+      <i class="fas fa-hand-holding-usd text-xs"></i> <span data-t="landing.request_credit_btn">Demander un crédit</span>
+    </a>
+  </div>
+  <div class="flex items-center space-x-2">
+    <!-- Bouton crédit visible uniquement sur mobile -->
+    <a href="/credit-choice" class="md:hidden bg-gradient-to-r from-sky-600 to-sky-500 text-white font-bold px-3 py-1.5 rounded-lg text-xs transition hover:opacity-90 flex items-center gap-1">
+      <i class="fas fa-hand-holding-usd text-xs"></i>
+    </a>
+    <!-- Globe langue : zone de clic agrandie pour mobile -->
+    <button onclick="changeLangLanding()" class="text-gray-500 hover:text-ggf-500 transition flex items-center justify-center w-9 h-9 rounded-full hover:bg-gray-100" id="nav-lang-btn" aria-label="Changer de langue">
+      <i class="fas fa-globe text-base"></i>
+    </button>
+    <a href="/login" class="text-ggf-500 font-semibold hover:text-ggf-700 transition px-3 py-2 text-sm" data-t="landing.login"><span data-t="nav.login">Connexion</span></a>
+    <a href="/admin" class="hidden sm:inline-flex items-center gap-1.5 text-gray-500 hover:text-ggf-500 transition px-3 py-2 text-sm font-medium" title="Panel Admin">
+      <i class="fas fa-shield-alt text-xs"></i> <span>Admin</span>
+    </a>
+    <a href="/register" class="hidden sm:inline-flex gradient-gold text-ggf-500 font-bold px-5 py-2 rounded-xl hover:opacity-90 transition shadow-lg shadow-yellow-200 text-sm" data-t="landing.open_account">Ouvrir un compte</a>
+  </div>
+</div>
+</div>
+</nav>
+
+<!-- SECTION HERO avec video de fond -->
+<section class="relative min-h-screen flex items-center pt-16 overflow-hidden">
+<div class="absolute inset-0 z-0">
+  <video id="hero-video" class="w-full h-full object-cover" autoplay muted loop playsinline preload="auto" poster="/api/media/poster/hero">
+    <source src="/api/media/video/hero" type="video/mp4">
+  </video>
+  <div class="absolute inset-0 bg-gradient-to-r from-[#0A2F5C]/90 via-[#0A2F5C]/70 to-[#0A2F5C]/50"></div>
+</div>
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 py-20">
+<div class="grid lg:grid-cols-2 gap-16 items-center">
+  <div class="reveal-left">
+    <div class="inline-flex items-center px-4 py-2 rounded-full glass text-gold-400 text-sm font-semibold mb-8">
+      <i class="fas fa-shield-alt mr-2"></i> <span data-t="landing.secure_bank">Banque 100 % sécurisée</span>
+    </div>
+    <h1 class="text-5xl lg:text-7xl font-black text-white leading-tight mb-6">
+      <span data-t="landing.hero_title_1">Votre banque</span><br>
+      <span class="text-transparent bg-clip-text bg-gradient-to-r from-yellow-300 to-yellow-500" data-t="landing.hero_title_2">nouvelle génération</span>
+    </h1>
+    <p class="text-xl text-blue-200 mb-10 leading-relaxed max-w-lg">
+      <span data-t="landing.hero_desc">Global Group Finance réunit tous vos services bancaires en un seul endroit. Comptes, virements, cartes, crédits — tout à portée de clic.</span>
+    </p>
+    <div class="flex flex-wrap gap-4">
+      <a href="/register" class="gradient-gold text-ggf-500 font-bold px-8 py-4 rounded-2xl text-lg hover:opacity-90 transition shadow-xl shadow-yellow-500/30 flex items-center">
+        <i class="fas fa-rocket mr-3"></i> <span data-t="landing.open_account">Ouvrir mon compte</span>
+      </a>
+      <a href="#features" class="glass text-white font-semibold px-8 py-4 rounded-2xl text-lg hover:bg-white/20 transition flex items-center">
+        <i class="fas fa-play-circle mr-3"></i> <span data-t="landing.discover">D&eacute;couvrir</span>
+      </a>
+    </div>
+    <div class="flex items-center gap-8 mt-12 text-blue-200">
+      <div><span class="text-3xl font-bold text-white">50 000</span><br><span class="text-sm" data-t="landing.active_clients">Clients actifs</span></div>
+      <div class="w-px h-12 bg-blue-400/30"></div>
+      <div><span class="text-3xl font-bold text-white">80</span><br><span class="text-sm" data-t="landing.countries">Pays couverts</span></div>
+      <div class="w-px h-12 bg-blue-400/30"></div>
+      <div><span class="text-3xl font-bold text-white">10+</span><br><span class="text-sm" data-t="landing.experience">Ans d'expérience</span></div>
+    </div>
+  </div>
+  <div class="hidden lg:block relative reveal-right">
+    <div class="animate-float">
+      <div class="glass rounded-3xl p-8 max-w-md mx-auto">
+        <div class="flex items-center justify-between mb-8">
+          <div><p class="text-blue-200 text-sm">Solde total</p><p class="text-4xl font-bold text-white">24 850,75 &euro;</p></div>
+          <div class="w-14 h-14 gradient-gold rounded-2xl flex items-center justify-center"><i class="fas fa-wallet text-ggf-500 text-xl"></i></div>
+        </div>
+        <div class="space-y-4">
+          <div class="flex items-center justify-between p-3 rounded-xl bg-white/10">
+            <div class="flex items-center gap-3">
+              <div class="w-10 h-10 rounded-xl bg-green-400/20 flex items-center justify-center"><i class="fas fa-arrow-down text-green-400"></i></div>
+              <div><p class="text-white text-sm font-semibold">Salaire mars</p><p class="text-blue-300 text-xs">28 mars 2026</p></div>
+            </div>
+            <span class="text-green-400 font-bold">+3 200 &euro;</span>
+          </div>
+          <div class="flex items-center justify-between p-3 rounded-xl bg-white/10">
+            <div class="flex items-center gap-3">
+              <div class="w-10 h-10 rounded-xl bg-orange-400/20 flex items-center justify-center"><i class="fas fa-shopping-bag text-orange-400"></i></div>
+              <div><p class="text-white text-sm font-semibold">Carrefour</p><p class="text-blue-300 text-xs">27 mars 2026</p></div>
+            </div>
+            <span class="text-red-400 font-bold">-89,90 &euro;</span>
+          </div>
+          <div class="flex items-center justify-between p-3 rounded-xl bg-white/10">
+            <div class="flex items-center gap-3">
+              <div class="w-10 h-10 rounded-xl bg-purple-400/20 flex items-center justify-center"><i class="fas fa-hand-holding-usd text-purple-400"></i></div>
+              <div><p class="text-white text-sm font-semibold">CREDIT RAPIDE2001</p><p class="text-blue-300 text-xs">18 mars 2026</p></div>
+            </div>
+            <span class="text-green-400 font-bold">+2 000 &euro;</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+<!-- Bouton son du hero -->
+<div class="vid-sound-btn active" id="hero-vol" onclick="toggleHeroSound()">
+  <i class="fas fa-volume-up" id="hero-vol-icon"></i>
+  <span id="hero-vol-text" data-t="landing.sound_on">Son actif</span>
+</div>
+</section>
+
+<!-- VIDEO VITRINE 1 : Marque -->
+<section class="py-16 bg-gray-950 relative overflow-hidden">
+<div class="max-w-5xl mx-auto px-4">
+  <div class="text-center mb-8 reveal">
+    <span class="text-gold-400 font-bold text-sm uppercase tracking-widest" data-t="landing.discover_ggf">D&eacute;couvrez GGF</span>
+    <h2 class="text-3xl lg:text-4xl font-black text-white mt-3" data-t="landing.new_gen_bank">La banque de nouvelle g&eacute;n&eacute;ration</h2>
+  </div>
+  <div class="video-section" data-vid-id="brand">
+    <div class="video-wrap shadow-2xl reveal-scale">
+      <video id="vid-brand" autoplay muted loop playsinline preload="auto" poster="/api/media/poster/brand">
+        <source src="/api/media/video/brand" type="video/mp4">
+      </video>
+      <div class="vid-sound-btn" id="sound-brand" onclick="toggleSectionSound('brand')">
+        <i class="fas fa-volume-mute" id="sound-icon-brand"></i>
+        <span id="sound-text-brand" data-t="landing.enable_sound">Activer le son</span>
+      </div>
+    </div>
+  </div>
+  <p class="text-center text-gray-400 text-sm mt-4"><span data-t="landing.ggf_tagline">GGF &mdash; Depuis 2014 &mdash; 80 pays</span></p>
+</div>
+</section>
+
+<!-- Fonctionnalit&eacute;s -->
+<section id="features" class="py-24 bg-gray-50">
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+<div class="text-center mb-16 reveal">
+  <span class="text-gold-500 font-bold text-sm uppercase tracking-widest" data-t="landing.features">Fonctionnalit&eacute;s</span>
+  <h2 class="text-4xl lg:text-5xl font-black text-ggf-500 mt-4 mb-6" data-t="landing.all_you_need">Tout ce dont vous avez besoin</h2>
+  <p class="text-gray-500 text-xl max-w-2xl mx-auto" data-t="landing.complete_bank">Une interface compl&egrave;te, moderne et accessible partout, con&ccedil;ue pour simplifier la gestion de vos finances.</p>
+</div>
+<div class="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+  <div class="bg-white rounded-2xl p-8 card-hover border border-gray-100 reveal relative overflow-hidden" style="transition-delay:0ms"><div class="absolute top-0 right-0 w-24 h-24 opacity-[0.06]"><img src="/static/img/bank-building.png" alt="" class="w-full h-full object-cover"></div><div class="w-14 h-14 rounded-2xl overflow-hidden shadow-md mb-6"><img src="/static/img/bank-building.png" alt="Comptes" class="w-full h-full object-cover"></div><h3 class="text-xl font-bold text-ggf-500 mb-3" data-t="landing.bank_accounts">Comptes bancaires</h3><p class="text-gray-500 leading-relaxed" data-t="landing.bank_accounts_desc">Compte courant et &eacute;pargne avec IBAN international.</p></div>
+  <div class="bg-white rounded-2xl p-8 card-hover border border-gray-100 reveal relative overflow-hidden" style="transition-delay:100ms"><div class="absolute top-0 right-0 w-24 h-24 opacity-[0.06]"><img src="/static/img/transfer-illustration.png" alt="" class="w-full h-full object-cover"></div><div class="w-14 h-14 rounded-2xl overflow-hidden shadow-md mb-6"><img src="/static/img/transfer-illustration.png" alt="Virements" class="w-full h-full object-cover"></div><h3 class="text-xl font-bold text-ggf-500 mb-3" data-t="landing.instant_transfers">Virements instantan&eacute;s</h3><p class="text-gray-500 leading-relaxed" data-t="landing.instant_transfers_desc">Virements internes et externes, SEPA et internationaux.</p></div>
+  <div class="bg-white rounded-2xl p-8 card-hover border border-gray-100 reveal relative overflow-hidden" style="transition-delay:200ms"><div class="absolute top-0 right-0 w-24 h-24 opacity-[0.06]"><img src="/static/img/banking-card.png" alt="" class="w-full h-full object-cover"></div><div class="w-14 h-14 rounded-2xl overflow-hidden shadow-md mb-6"><img src="/static/img/banking-card.png" alt="Cartes" class="w-full h-full object-cover"></div><h3 class="text-xl font-bold text-ggf-500 mb-3" data-t="landing.bank_cards">Cartes bancaires</h3><p class="text-gray-500 leading-relaxed" data-t="landing.bank_cards_desc">Carte Visa/Mastercard virtuelle et physique.</p></div>
+  <div class="bg-white rounded-2xl p-8 card-hover border border-gray-100 reveal relative overflow-hidden" style="transition-delay:300ms"><div class="absolute top-0 right-0 w-24 h-24 opacity-[0.06]"><img src="/static/img/dashboard-hero.png" alt="" class="w-full h-full object-cover"></div><div class="w-14 h-14 rounded-2xl overflow-hidden shadow-md mb-6"><img src="/static/img/dashboard-hero.png" alt="Depenses" class="w-full h-full object-cover"></div><h3 class="text-xl font-bold text-ggf-500 mb-3" data-t="landing.expense_tracking">Suivi des d&eacute;penses</h3><p class="text-gray-500 leading-relaxed" data-t="landing.expense_tracking_desc">Cat&eacute;gorisation automatique de vos d&eacute;penses.</p></div>
+  <div class="bg-white rounded-2xl p-8 card-hover border border-gray-100 reveal relative overflow-hidden" style="transition-delay:400ms"><div class="absolute top-0 right-0 w-24 h-24 opacity-[0.06]"><img src="/static/img/crypto-payment.png" alt="" class="w-full h-full object-cover"></div><div class="w-14 h-14 rounded-2xl overflow-hidden shadow-md mb-6"><img src="/static/img/crypto-coins.png" alt="Credits" class="w-full h-full object-cover"></div><h3 class="text-xl font-bold text-ggf-500 mb-3" data-t="landing.quick_credit">CREDIT RAPIDE2001</h3><p class="text-gray-500 leading-relaxed line-clamp-3" style="display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden" data-t="landing.cr2001_desc">Cr&eacute;dit personnel jusqu'&agrave; 200 000 &euro; et PME jusqu'&agrave; 950 000 &euro;. Taux fixe 3,50 %, versement direct sur votre compte GGF.</p></div>
+  <div class="bg-white rounded-2xl p-8 card-hover border border-gray-100 reveal relative overflow-hidden" style="transition-delay:500ms"><div class="absolute top-0 right-0 w-24 h-24 opacity-[0.06]"><img src="/static/img/security-shield.png" alt="" class="w-full h-full object-cover"></div><div class="w-14 h-14 rounded-2xl overflow-hidden shadow-md mb-6"><img src="/static/img/security-shield.png" alt="Securite" class="w-full h-full object-cover"></div><h3 class="text-xl font-bold text-ggf-500 mb-3" data-t="landing.max_security">S&eacute;curit&eacute; maximale</h3><p class="text-gray-500 leading-relaxed" data-t="landing.max_security_desc">Authentification forte, notifications en temps r&eacute;el.</p></div>
+</div>
+</div>
+</section>
+
+<!-- Cr&eacute;dit Rapide2001 avec vid&eacute;o -->
+<section id="credit" class="py-24 gradient-hero relative overflow-hidden">
+<div class="absolute inset-0 opacity-10">
+  <div class="absolute top-10 right-10 w-96 h-96 bg-gold-400 rounded-full blur-3xl"></div>
+</div>
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+<!-- Banniere video credit -->
+<div class="mb-16 reveal-scale">
+  <div class="video-section max-w-4xl mx-auto" data-vid-id="credit">
+    <div class="video-wrap shadow-2xl">
+      <video id="vid-credit" autoplay muted loop playsinline preload="auto" poster="/api/media/poster/credit">
+        <source src="/api/media/video/credit" type="video/mp4">
+      </video>
+      <div class="vid-credit-label">
+        <p class="text-white font-bold text-xl">CREDIT RAPIDE2001 x GGF</p>
+        <p class="text-blue-200 text-sm mt-1" data-t="landing.cr2001_video_sub">Taux fixe 3,50 % &mdash; R&eacute;ponse imm&eacute;diate</p>
+      </div>
+      <div class="vid-sound-btn" id="sound-credit" onclick="toggleSectionSound('credit')">
+        <i class="fas fa-volume-mute" id="sound-icon-credit"></i>
+        <span id="sound-text-credit" data-t="landing.enable_sound">Activer le son</span>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="grid lg:grid-cols-2 gap-16 items-center">
+  <div class="reveal-left">
+    <span class="text-gold-400 font-bold text-sm uppercase tracking-widest" data-t="landing.official_partner">Partenaire officiel</span>
+    <h2 class="text-4xl lg:text-5xl font-black text-white mt-4 mb-6">CREDIT RAPIDE2001</h2>
+    <p class="text-blue-200 text-xl mb-8 leading-relaxed" data-t="landing.cr2001_get">
+      Obtenez votre cr&eacute;dit en ligne rapidement. Tous les versements sont effectu&eacute;s directement sur votre compte GGF.
+    </p>
+    <ul class="space-y-4 mb-10">
+      <li class="flex items-center gap-3 text-white"><div class="w-6 h-6 rounded-full bg-green-400 flex items-center justify-center flex-shrink-0"><i class="fas fa-check text-white text-xs"></i></div><span data-t="landing.cr2001_li1">Cr&eacute;dit personnel de 5 000 &euro; &agrave; 200 000 &euro;</span></li>
+      <li class="flex items-center gap-3 text-white"><div class="w-6 h-6 rounded-full bg-green-400 flex items-center justify-center flex-shrink-0"><i class="fas fa-check text-white text-xs"></i></div><span data-t="landing.cr2001_li2">Cr&eacute;dit PME / Entreprise jusqu'&agrave; 950 000 &euro;</span></li>
+      <li class="flex items-center gap-3 text-white"><div class="w-6 h-6 rounded-full bg-green-400 flex items-center justify-center flex-shrink-0"><i class="fas fa-check text-white text-xs"></i></div><span data-t="landing.cr2001_li3">Taux fixe de 3,50 %</span></li>
+      <li class="flex items-center gap-3 text-white"><div class="w-6 h-6 rounded-full bg-green-400 flex items-center justify-center flex-shrink-0"><i class="fas fa-check text-white text-xs"></i></div><span data-t="landing.cr2001_li4">R&eacute;ponse imm&eacute;diate</span></li>
+      <li class="flex items-center gap-3 text-white"><div class="w-6 h-6 rounded-full bg-green-400 flex items-center justify-center flex-shrink-0"><i class="fas fa-check text-white text-xs"></i></div><span data-t="landing.cr2001_li5">Versement direct sur votre compte GGF</span></li>
+      <li class="flex items-center gap-3 text-white"><div class="w-6 h-6 rounded-full bg-green-400 flex items-center justify-center flex-shrink-0"><i class="fas fa-check text-white text-xs"></i></div><span data-t="landing.cr2001_li6">Dur&eacute;e de 3 &agrave; 120 mois</span></li>
+    </ul>
+    <div class="flex flex-wrap gap-4">
+      <a href="/credit-choice" class="gradient-gold text-ggf-500 font-bold px-8 py-4 rounded-2xl text-lg hover:opacity-90 transition shadow-xl flex items-center">
+        <i class="fas fa-bolt mr-3"></i> <span data-t="landing.request_credit_btn">Demander un cr&eacute;dit</span>
+      </a>
+      <a href="https://creditrapide2001.org/" target="_blank" rel="noopener" class="border-2 border-white/30 text-white font-semibold px-6 py-4 rounded-2xl text-sm hover:bg-white/10 transition flex items-center gap-2">
+        <i class="fas fa-external-link-alt"></i> Partenaire Credit Rapide2001
+      </a>
+    </div>
+  </div>
+  <div class="glass rounded-3xl p-8 reveal-right">
+    <h3 class="text-white text-xl font-bold mb-6"><i class="fas fa-calculator mr-2"></i><span data-t="landing.sim_title">Simulateur de cr&eacute;dit</span></h3>
+    <div class="space-y-5">
+      <div>
+        <label class="text-blue-200 text-sm font-medium block mb-2" data-t="landing.sim_type">Type de cr&eacute;dit</label>
+        <div class="flex bg-white/10 rounded-xl p-1 gap-1">
+          <button id="lp-type-personal" onclick="lpSwitchType('personal')" class="flex-1 py-2.5 rounded-lg text-sm font-bold transition bg-gold-400 text-ggf-500"><i class="fas fa-user mr-1"></i><span data-t="landing.sim_personal">Personnel</span></button>
+          <button id="lp-type-business" onclick="lpSwitchType('business')" class="flex-1 py-2.5 rounded-lg text-sm font-bold transition text-blue-200 hover:bg-white/10"><i class="fas fa-building mr-1"></i><span data-t="landing.sim_business">PME / Entreprise</span></button>
+        </div>
+      </div>
+      <div>
+        <label class="text-blue-200 text-sm font-medium block mb-2" data-t="landing.sim_amount">Montant souhait&eacute;</label>
+        <div id="lp-amount-display" class="text-3xl font-bold text-gold-400">15 000 &euro;</div>
+        <input type="range" id="lp-amount" min="5000" max="200000" value="15000" step="1000" oninput="lpCalc()" class="w-full mt-2 accent-yellow-400">
+        <div class="flex justify-between text-xs text-blue-300 mt-1"><span id="lp-min-label">5 000 &euro;</span><span id="lp-max-label">200 000 &euro;</span></div>
+      </div>
+      <div>
+        <label class="text-blue-200 text-sm font-medium block mb-2" data-t="landing.sim_duration">Dur&eacute;e</label>
+        <div id="lp-dur-display" class="text-2xl font-bold text-white">36 mois <span class="text-sm font-normal text-blue-200">(3 ans)</span></div>
+        <input type="range" id="lp-duration" min="3" max="120" value="36" oninput="lpCalc()" class="w-full mt-2 accent-yellow-400">
+        <div class="flex justify-between text-xs text-blue-300 mt-1"><span data-t="landing.cr2001_dur_min">3 mois</span><span data-t="landing.cr2001_dur_max">120 mois</span></div>
+      </div>
+      <div class="border-t border-white/10 pt-5 space-y-3">
+        <div class="flex justify-between items-center"><span class="text-blue-200" data-t="landing.sim_monthly">Mensualit&eacute; estim&eacute;e</span><span id="lp-monthly" class="text-white font-bold text-2xl">440,33 &euro;<span class="text-sm font-normal text-blue-200" data-t="landing.month">/mois</span></span></div>
+        <div class="flex justify-between"><span class="text-blue-200" data-t="landing.sim_rate">Taux fixe (TAEG)</span><span class="text-gold-400 font-bold text-lg">3,50 %</span></div>
+        <div class="flex justify-between"><span class="text-blue-200" data-t="landing.sim_total_cost">Co&ucirc;t total du cr&eacute;dit</span><span id="lp-total-cost" class="text-white font-semibold">851,88 &euro;</span></div>
+        <div class="flex justify-between"><span class="text-blue-200" data-t="landing.sim_total_due">Montant total d&ucirc;</span><span id="lp-total-due" class="text-white font-semibold">15 851,88 &euro;</span></div>
+      </div>
+      <a href="/credit-choice" class="block text-center gradient-gold text-ggf-500 font-bold py-3.5 rounded-xl hover:opacity-90 transition shadow-lg text-lg mt-2">
+        <i class="fas fa-bolt mr-2"></i><span data-t="landing.sim_request">Demander ce cr&eacute;dit</span>
+      </a>
+    </div>
+  </div>
+</div>
+</div>
+</section>
+
+<!-- Banniere video securite -->
+<section class="py-12 bg-gray-950 relative overflow-hidden">
+<div class="max-w-5xl mx-auto px-4">
+  <div class="video-section" data-vid-id="security">
+    <div class="video-wrap shadow-2xl reveal-scale">
+      <video id="vid-security" autoplay muted loop playsinline preload="auto" poster="/api/media/poster/security">
+        <source src="/api/media/video/security" type="video/mp4">
+      </video>
+      <div class="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent flex items-end">
+        <div class="p-6 sm:p-8">
+          <p class="text-gold-400 font-bold text-sm uppercase tracking-widest" data-t="landing.sec_video_label">S&eacute;curit&eacute; avanc&eacute;e</p>
+          <p class="text-white font-bold text-xl mt-1" data-t="landing.sec_video_sub">Chiffrement 256 bits et biom&eacute;trie</p>
+        </div>
+      </div>
+      <div class="vid-sound-btn" id="sound-security" onclick="toggleSectionSound('security')">
+        <i class="fas fa-volume-mute" id="sound-icon-security"></i>
+        <span id="sound-text-security" data-t="landing.enable_sound">Activer le son</span>
+      </div>
+    </div>
+  </div>
+</div>
+</section>
+
+<!-- S&eacute;curit&eacute; -->
+<section id="security" class="py-24">
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+<div class="text-center mb-16 reveal">
+  <span class="text-gold-500 font-bold text-sm uppercase tracking-widest" data-t="landing.security">S&eacute;curit&eacute;</span>
+  <h2 class="text-4xl font-black text-ggf-500 mt-4 mb-6" data-t="landing.your_money_safe">Votre argent est en s&eacute;curit&eacute;</h2>
+</div>
+<div class="grid md:grid-cols-4 gap-8">
+  <div class="text-center p-6 reveal" style="transition-delay:0ms"><div class="w-16 h-16 rounded-2xl gradient-gold flex items-center justify-center mx-auto mb-4"><i class="fas fa-lock text-ggf-500 text-2xl"></i></div><h3 class="text-lg font-bold text-ggf-500 mb-2" data-t="landing.encryption">Chiffrement 256 bits</h3><p class="text-gray-500 text-sm" data-t="landing.encryption_desc">Toutes vos donn&eacute;es sont chiffr&eacute;es de bout en bout.</p></div>
+  <div class="text-center p-6 reveal" style="transition-delay:120ms"><div class="w-16 h-16 rounded-2xl gradient-gold flex items-center justify-center mx-auto mb-4"><i class="fas fa-fingerprint text-ggf-500 text-2xl"></i></div><h3 class="text-lg font-bold text-ggf-500 mb-2" data-t="landing.biometrics">Biom&eacute;trie</h3><p class="text-gray-500 text-sm" data-t="landing.biometrics_desc">Connexion par empreinte digitale ou Face ID.</p></div>
+  <div class="text-center p-6 reveal" style="transition-delay:240ms"><div class="w-16 h-16 rounded-2xl gradient-gold flex items-center justify-center mx-auto mb-4"><i class="fas fa-bell text-ggf-500 text-2xl"></i></div><h3 class="text-lg font-bold text-ggf-500 mb-2" data-t="landing.real_time_alerts">Alertes en temps r&eacute;el</h3><p class="text-gray-500 text-sm" data-t="landing.real_time_alerts_desc">Notification instantan&eacute;e pour chaque transaction.</p></div>
+  <div class="text-center p-6 reveal" style="transition-delay:360ms"><div class="w-16 h-16 rounded-2xl gradient-gold flex items-center justify-center mx-auto mb-4"><i class="fas fa-user-shield text-ggf-500 text-2xl"></i></div><h3 class="text-lg font-bold text-ggf-500 mb-2" data-t="landing.3d_secure">3D Secure</h3><p class="text-gray-500 text-sm" data-t="landing.3d_secure_desc">Double authentification pour vos paiements en ligne.</p></div>
+</div>
+
+
+
+</div>
+</section>
+
+<!-- Banniere offres — visuel pricing -->
+<section class="py-14 bg-ggf-500 relative overflow-hidden">
+  <!-- Fond décoratif -->
+  <div class="absolute inset-0 pointer-events-none" aria-hidden="true">
+    <div class="absolute top-0 left-1/4 w-72 h-72 bg-blue-400/10 rounded-full blur-3xl"></div>
+    <div class="absolute bottom-0 right-1/4 w-96 h-96 bg-yellow-400/8 rounded-full blur-3xl"></div>
+  </div>
+
+  <div class="max-w-5xl mx-auto px-4 sm:px-6 relative">
+    <!-- Label -->
+    <div class="text-center mb-10 reveal">
+      <span class="inline-flex items-center gap-2 bg-white/10 border border-white/20 rounded-full px-4 py-1.5 text-xs text-gold-400 font-bold uppercase tracking-widest">
+        <i class="fas fa-star"></i>
+        <span data-t="landing.pricing_video_label">Nos offres</span>
+      </span>
+      <p class="text-white font-bold text-2xl mt-3" data-t="landing.pricing_video_sub">Essentiel &mdash; Premium &mdash; Business</p>
+    </div>
+
+    <!-- 3 cartes preview -->
+    <div class="grid grid-cols-3 gap-4 sm:gap-6 reveal-scale">
+
+      <!-- Essentiel -->
+      <div class="relative rounded-2xl overflow-hidden border border-white/20 bg-white/8 backdrop-blur-sm p-5 sm:p-6 text-center hover:scale-105 transition-transform duration-300">
+        <p class="text-blue-200 text-xs font-semibold uppercase tracking-widest mb-2" data-t="landing.essential">Essentiel</p>
+        <div class="text-3xl sm:text-4xl font-black text-white leading-tight">9,99&nbsp;<span class="text-lg font-semibold text-blue-300">&euro;</span></div>
+        <div class="text-blue-300 text-xs mt-0.5" data-t="landing.month">/mois</div>
+        <div class="mt-4 space-y-1.5 text-left hidden sm:block">
+          <div class="flex items-center gap-1.5 text-blue-200 text-xs"><i class="fas fa-check text-green-400 w-3"></i>Compte courant</div>
+          <div class="flex items-center gap-1.5 text-blue-200 text-xs"><i class="fas fa-check text-green-400 w-3"></i>Carte Visa</div>
+          <div class="flex items-center gap-1.5 text-blue-200 text-xs"><i class="fas fa-check text-green-400 w-3"></i>Virements SEPA</div>
+        </div>
+        <a href="#tarifs" class="mt-5 block text-xs font-bold text-blue-200 hover:text-white transition" data-t="landing.choose">Choisir →</a>
+      </div>
+
+      <!-- Premium — mis en avant -->
+      <div class="relative rounded-2xl overflow-hidden border-2 border-gold-400 bg-white/12 backdrop-blur-sm p-5 sm:p-6 text-center shadow-2xl shadow-yellow-500/20 hover:scale-105 transition-transform duration-300">
+        <!-- Badge populaire -->
+        <div class="absolute -top-3 left-1/2 -translate-x-1/2 bg-gradient-to-r from-yellow-500 to-yellow-300 text-ggf-500 text-xs font-black px-3 py-0.5 rounded-full whitespace-nowrap" data-t="landing.popular">POPULAIRE</div>
+        <p class="text-gold-400 text-xs font-semibold uppercase tracking-widest mb-2 mt-2" data-t="landing.premium">Premium</p>
+        <div class="text-3xl sm:text-4xl font-black text-gold-400 leading-tight">14,99&nbsp;<span class="text-lg font-semibold text-yellow-300">&euro;</span></div>
+        <div class="text-yellow-300/70 text-xs mt-0.5" data-t="landing.month">/mois</div>
+        <div class="mt-4 space-y-1.5 text-left hidden sm:block">
+          <div class="flex items-center gap-1.5 text-blue-100 text-xs"><i class="fas fa-check text-gold-400 w-3"></i>Tout Essentiel</div>
+          <div class="flex items-center gap-1.5 text-blue-100 text-xs"><i class="fas fa-check text-gold-400 w-3"></i>Carte Gold</div>
+          <div class="flex items-center gap-1.5 text-blue-100 text-xs"><i class="fas fa-check text-gold-400 w-3"></i>Cashback 1%</div>
+        </div>
+        <a href="#tarifs" class="mt-5 block text-xs font-bold text-gold-400 hover:text-yellow-300 transition" data-t="landing.choose">Choisir →</a>
+      </div>
+
+      <!-- Business -->
+      <div class="relative rounded-2xl overflow-hidden border border-purple-300/30 bg-white/8 backdrop-blur-sm p-5 sm:p-6 text-center hover:scale-105 transition-transform duration-300">
+        <p class="text-purple-300 text-xs font-semibold uppercase tracking-widest mb-2" data-t="landing.business">Business</p>
+        <div class="text-3xl sm:text-4xl font-black text-white leading-tight">29,99&nbsp;<span class="text-lg font-semibold text-purple-300">&euro;</span></div>
+        <div class="text-purple-300/70 text-xs mt-0.5" data-t="landing.month">/mois</div>
+        <div class="mt-4 space-y-1.5 text-left hidden sm:block">
+          <div class="flex items-center gap-1.5 text-blue-200 text-xs"><i class="fas fa-check text-purple-300 w-3"></i>Compte pro</div>
+          <div class="flex items-center gap-1.5 text-blue-200 text-xs"><i class="fas fa-check text-purple-300 w-3"></i>API bancaire</div>
+          <div class="flex items-center gap-1.5 text-blue-200 text-xs"><i class="fas fa-check text-purple-300 w-3"></i>Gestionnaire dédié</div>
+        </div>
+        <a href="#tarifs" class="mt-5 block text-xs font-bold text-purple-300 hover:text-white transition" data-t="landing.choose">Choisir →</a>
+      </div>
+
+    </div>
+
+    <!-- CTA bas -->
+    <p class="text-center text-blue-300/70 text-xs mt-8 reveal">
+      <i class="fas fa-arrow-down mr-1"></i>
+      <span data-t="landing.see_details">Voir le détail des offres ci-dessous</span>
+    </p>
+  </div>
+</section>
+
+<!-- Tarifs -->
+<section id="tarifs" class="py-24 bg-gray-50">
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+<div class="text-center mb-16 reveal">
+  <span class="text-gold-500 font-bold text-sm uppercase tracking-widest" data-t="landing.pricing">Tarifs</span>
+  <h2 class="text-4xl font-black text-ggf-500 mt-4 mb-6" data-t="landing.adapted_offers">Des offres adapt&eacute;es &agrave; tous</h2>
+</div>
+<div class="grid md:grid-cols-3 gap-8">
+  <div class="bg-white rounded-3xl p-8 border border-gray-200 card-hover reveal" style="transition-delay:0ms">
+    <h3 class="text-xl font-bold text-ggf-500 mb-2" data-t="landing.essential">GGF Essentiel</h3>
+    <div class="text-4xl font-black text-ggf-500 mb-1">9,99 &euro;<span class="text-lg font-medium text-gray-400" data-t="landing.month">/mois</span></div>
+    <p class="text-gray-400 mb-6" data-t="landing.essential_sub">Pour bien commencer</p>
+    <p class="text-xs text-orange-500 mb-3"><i class="fas fa-info-circle mr-1"></i><span data-t="landing.opening_fee_val">Frais d'ouverture : 25 &euro;</span></p>
+    <ul class="space-y-3 mb-8">
+      <li class="flex items-center gap-2 text-gray-600"><i class="fas fa-check text-green-500"></i><span data-t="landing.plan_li_essential1">Compte courant + &eacute;pargne</span></li>
+      <li class="flex items-center gap-2 text-gray-600"><i class="fas fa-check text-green-500"></i><span data-t="landing.plan_li_essential2">Carte Visa classique</span></li>
+      <li class="flex items-center gap-2 text-gray-600"><i class="fas fa-check text-green-500"></i><span data-t="landing.plan_li_essential3">Virements SEPA</span></li>
+      <li class="flex items-center gap-2 text-gray-600"><i class="fas fa-check text-green-500"></i><span data-t="landing.plan_li_essential4">Application mobile</span></li>
+      <li class="flex items-center gap-2 text-gray-600"><i class="fas fa-check text-green-500"></i><span data-t="landing.plan_li_essential5">RIB international</span></li>
+      <li class="flex items-center gap-2 text-gray-600"><i class="fas fa-check text-green-500"></i><span data-t="landing.plan_li_essential6">Tenue de compte : 9,99 &euro;/mois</span></li>
+    </ul>
+    <a href="/register" class="block text-center border-2 border-ggf-500 text-ggf-500 font-bold py-3 rounded-xl hover:bg-ggf-500 hover:text-white transition" data-t="landing.choose">Choisir</a>
+  </div>
+  <div class="bg-ggf-500 rounded-3xl p-8 card-hover relative shadow-2xl shadow-blue-900/30 scale-105 reveal" style="transition-delay:150ms">
+    <div class="absolute -top-4 left-1/2 -translate-x-1/2 gradient-gold text-ggf-500 text-xs font-bold px-4 py-1 rounded-full" data-t="landing.popular">POPULAIRE</div>
+    <h3 class="text-xl font-bold text-white mb-2" data-t="landing.premium">GGF Premium</h3>
+    <div class="text-4xl font-black text-gold-400 mb-1">14,99 &euro;<span class="text-lg font-medium text-blue-200" data-t="landing.month">/mois</span></div>
+    <p class="text-blue-200 mb-6" data-t="landing.premium_sub">L'offre la plus compl&egrave;te</p>
+    <ul class="space-y-3 mb-8">
+      <li class="flex items-center gap-2 text-blue-100"><i class="fas fa-check text-gold-400"></i><span data-t="landing.plan_li_premium1">Tout le contenu Essentiel</span></li>
+      <li class="flex items-center gap-2 text-blue-100"><i class="fas fa-check text-gold-400"></i><span data-t="landing.plan_li_premium2">Carte Gold Mastercard</span></li>
+      <li class="flex items-center gap-2 text-blue-100"><i class="fas fa-check text-gold-400"></i><span data-t="landing.plan_li_premium3">Assurance voyage</span></li>
+      <li class="flex items-center gap-2 text-blue-100"><i class="fas fa-check text-gold-400"></i><span data-t="landing.plan_li_premium4">Retraits gratuits dans le monde entier</span></li>
+      <li class="flex items-center gap-2 text-blue-100"><i class="fas fa-check text-gold-400"></i><span data-t="landing.plan_li_premium5">Cashback 1 %</span></li>
+      <li class="flex items-center gap-2 text-blue-100"><i class="fas fa-check text-gold-400"></i><span data-t="landing.plan_li_premium6">Support prioritaire</span></li>
+    </ul>
+    <a href="/register" class="block text-center gradient-gold text-ggf-500 font-bold py-3 rounded-xl hover:opacity-90 transition" data-t="landing.choose">Choisir</a>
+  </div>
+  <div class="bg-white rounded-3xl p-8 border border-gray-200 card-hover reveal" style="transition-delay:300ms">
+    <h3 class="text-xl font-bold text-ggf-500 mb-2" data-t="landing.business">GGF Business</h3>
+    <div class="text-4xl font-black text-ggf-500 mb-1">29,99 &euro;<span class="text-lg font-medium text-gray-400" data-t="landing.month">/mois</span></div>
+    <p class="text-gray-400 mb-6" data-t="landing.business_sub">Pour les professionnels</p>
+    <ul class="space-y-3 mb-8">
+      <li class="flex items-center gap-2 text-gray-600"><i class="fas fa-check text-green-500"></i><span data-t="landing.plan_li_business1">Tout le contenu Premium</span></li>
+      <li class="flex items-center gap-2 text-gray-600"><i class="fas fa-check text-green-500"></i><span data-t="landing.plan_li_business2">Compte professionnel</span></li>
+      <li class="flex items-center gap-2 text-gray-600"><i class="fas fa-check text-green-500"></i><span data-t="landing.plan_li_business3">Cr&eacute;dit PME jusqu'&agrave; 950 000 &euro;</span></li>
+      <li class="flex items-center gap-2 text-gray-600"><i class="fas fa-check text-green-500"></i><span data-t="landing.plan_li_business4">Multi-utilisateurs</span></li>
+      <li class="flex items-center gap-2 text-gray-600"><i class="fas fa-check text-green-500"></i><span data-t="landing.plan_li_business5">API bancaire</span></li>
+      <li class="flex items-center gap-2 text-gray-600"><i class="fas fa-check text-green-500"></i><span data-t="landing.plan_li_business6">Comptabilit&eacute; int&eacute;gr&eacute;e</span></li>
+      <li class="flex items-center gap-2 text-gray-600"><i class="fas fa-check text-green-500"></i><span data-t="landing.plan_li_business7">Gestionnaire d&eacute;di&eacute;</span></li>
+    </ul>
+    <a href="/register" class="block text-center border-2 border-ggf-500 text-ggf-500 font-bold py-3 rounded-xl hover:bg-ggf-500 hover:text-white transition" data-t="landing.choose">Choisir</a>
+  </div>
+</div>
+</div>
+</section>
+
+<!-- Pied de page -->
+<footer class="bg-ggf-500 text-white py-16">
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+<div class="grid md:grid-cols-4 gap-12 mb-12">
+  <div>
+    <div class="flex items-center gap-3 mb-4">
+      <div class="w-10 h-10 rounded-xl overflow-hidden shadow-lg"><img src="/static/img/logo-ggf.png" alt="GGF" class="w-full h-full object-cover"></div>
+      <div><span class="font-bold text-xl">GGF</span><br><span class="text-blue-300 text-xs">Global Group Finance</span></div>
+    </div>
+    <p class="text-blue-200 text-sm" data-t="landing.footer_since">GGF &mdash; Depuis 2014 &mdash; 80 pays</p>
+  </div>
+  <div>
+    <h4 class="font-bold text-gold-400 mb-4" data-t="landing.footer_products">Produits</h4>
+    <ul class="space-y-2 text-blue-200 text-sm">
+      <li><a href="/produits-compte-courant" class="hover:text-white transition" data-t="landing.footer_current">Compte courant</a></li>
+      <li><a href="/produits-epargne" class="hover:text-white transition" data-t="landing.footer_savings">&Eacute;pargne</a></li>
+      <li><a href="/produits-cartes" class="hover:text-white transition" data-t="landing.footer_cards">Cartes bancaires</a></li>
+      <li><a href="https://creditrapide2001.org/" target="_blank" class="hover:text-white transition">CREDIT RAPIDE2001</a></li>
+    </ul>
+  </div>
+  <div>
+    <h4 class="font-bold text-gold-400 mb-4" data-t="landing.footer_support">Support</h4>
+    <ul class="space-y-2 text-blue-200 text-sm">
+      <li><a href="/support-aide" class="hover:text-white transition" data-t="landing.footer_help">Centre d'aide</a></li>
+      <li><a href="/support-contact" class="hover:text-white transition" data-t="landing.footer_contact">Contact</a></li>
+      <li><a href="/support-faq" class="hover:text-white transition" data-t="landing.footer_faq">FAQ</a></li>
+      <li><a href="/support-reclamations" class="hover:text-white transition" data-t="landing.footer_complaints">R&eacute;clamations</a></li>
+    </ul>
+  </div>
+  <div>
+    <h4 class="font-bold text-gold-400 mb-4" data-t="landing.footer_legal">L&eacute;gal</h4>
+    <ul class="space-y-2 text-blue-200 text-sm">
+      <li><a href="/legal-cgu" class="hover:text-white transition" data-t="landing.footer_cgu"><span data-t="nav.cgu">CGU</span></a></li>
+      <li><a href="/legal-confidentialite" class="hover:text-white transition" data-t="landing.footer_privacy">Politique de confidentialit&eacute;</a></li>
+      <li><a href="/legal-mentions" class="hover:text-white transition" data-t="landing.footer_mentions">Mentions l&eacute;gales</a></li>
+      <li><a href="/legal-tarifs" class="hover:text-white transition" data-t="landing.footer_tarifs">Tarifs</a></li>
+    </ul>
+  </div>
+</div>
+<div class="border-t border-blue-400/20 pt-8">
+  <div class="flex flex-wrap justify-between items-center mb-3">
+    <p class="text-blue-300 text-sm" data-t="landing.footer_copyright">&copy; 2014&ndash;2026 Global Group Finance. Tous droits r&eacute;serv&eacute;s. &mdash; GGF Banking, &eacute;tablissement de cr&eacute;dit agr&eacute;&eacute; ACPR, fond&eacute; en 2014.</p>
+    <div class="flex gap-4 text-blue-300">
+      <a href="#" class="hover:text-gold-400 transition"><i class="fab fa-twitter text-lg"></i></a>
+      <a href="#" class="hover:text-gold-400 transition"><i class="fab fa-linkedin text-lg"></i></a>
+      <a href="#" class="hover:text-gold-400 transition"><i class="fab fa-instagram text-lg"></i></a>
+      <a href="#" class="hover:text-gold-400 transition"><i class="fab fa-facebook text-lg"></i></a>
+    </div>
+  </div>
+  <p class="text-blue-400/50 text-xs text-center leading-relaxed">
+    Agr&eacute;ment ACPR n&deg;&thinsp;19642 &nbsp;&middot;&nbsp; Supervision Banque de France &nbsp;&middot;&nbsp; FGDR d&eacute;p&ocirc;ts garantis jusqu&apos;&agrave;&nbsp;100&nbsp;000&nbsp;&euro; &nbsp;&middot;&nbsp; SWIFT/BIC&nbsp;<span class="font-mono">GGFBFRPP</span> &nbsp;&middot;&nbsp; RCS Paris&nbsp;852&nbsp;147&nbsp;963 &nbsp;&middot;&nbsp; SIRET&nbsp;852&nbsp;147&nbsp;963&nbsp;00018 &nbsp;&middot;&nbsp; TVA&nbsp;FR&nbsp;24&nbsp;852&nbsp;147&nbsp;963
+  </p>
+  </div>
+</div>
+</footer>
+
+<script>
+// ========== MOTEUR DE PERFORMANCE ==========
+const perfState = { netQuality: '4g', videoLoaded: {}, observer: null };
+
+function detectNetwork() {
+  const conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+  if (!conn) return '4g';
+  const et = conn.effectiveType || '4g';
+  const dl = conn.downlink || 10;
+  if (et === '4g' && dl > 5) return '4g';
+  if (et === '4g' || et === '3g' && dl > 1.5) return '3g';
+  return '2g';
+}
+
+function updateNetBadge() {
+  perfState.netQuality = detectNetwork();
+  const badge = document.getElementById('net-badge');
+  const label = document.getElementById('net-label');
+  if (!badge) return;
+  badge.style.display = 'flex';
+  badge.className = 'net-badge';
+  if (perfState.netQuality === '4g') { badge.classList.add('net-4g'); label.textContent = t('landing.fast_connection'); }
+  else if (perfState.netQuality === '3g') { badge.classList.add('net-3g'); label.textContent = t('landing.medium_connection'); }
+  else { badge.classList.add('net-2g'); label.textContent = t('landing.slow_connection'); }
+  setTimeout(() => { badge.style.display = 'none'; }, 4000);
+}
+
+// ========== SYSTEME VIDEO UNIFIE - AUTOPLAY ==========
+const videoState = {};
+
+function muteAllExcept(exceptName) {
+  Object.keys(videoState).forEach(k => {
+    if (k !== exceptName && videoState[k] && !videoState[k].muted) {
+      const otherVid = document.getElementById('vid-' + k);
+      if (otherVid) { otherVid.muted = true; videoState[k].muted = true; updateSoundBtn(k, true); }
+    }
+  });
+  if (exceptName !== 'hero') {
+    const heroVid = document.getElementById('hero-video');
+    if (heroVid && !heroVid.muted) { heroVid.muted = true; updateHeroSoundUI(true); }
+  }
+  if (exceptName !== 'dash') {
+    const dashVid = document.getElementById('dash-video');
+    if (dashVid && !dashVid.muted) { dashVid.muted = true; updateDashSoundUI(true); }
+  }
+}
+
+function toggleSectionSound(name) {
+  const vid = document.getElementById('vid-' + name);
+  if (!vid) return;
+  if (vid.muted) {
+    muteAllExcept(name);
+    vid.muted = false;
+    vid.volume = 1.0;
+  } else {
+    vid.muted = true;
+  }
+  videoState[name] = { muted: vid.muted };
+  updateSoundBtn(name, vid.muted);
+}
+
+function updateSoundBtn(name, isMuted) {
+  const btn = document.getElementById('sound-' + name);
+  const icon = document.getElementById('sound-icon-' + name);
+  const text = document.getElementById('sound-text-' + name);
+  if (!btn) return;
+  if (isMuted) {
+    icon.className = 'fas fa-volume-mute';
+    text.textContent = t('landing.enable_sound');
+    btn.classList.remove('active');
+  } else {
+    icon.className = 'fas fa-volume-up';
+    text.textContent = t('landing.sound_on');
+    btn.classList.add('active');
+    btn.classList.remove('pulse');
+  }
+}
+
+function autoplayVideoSection(videoEl, name) {
+  if (!videoEl || videoEl.dataset.autoStarted) return;
+  videoEl.dataset.autoStarted = '1';
+  videoEl.muted = true;
+  videoState[name] = { muted: true };
+  videoEl.play().then(() => {
+    updateSoundBtn(name, true);
+  }).catch(() => {});
+}
+
+// ========== VIDEO HERO ==========
+function initHeroVideo() {
+  const vid = document.getElementById('hero-video');
+  if (!vid) return;
+  vid.muted = true;
+  vid.play().then(() => {
+    updateHeroSoundUI(true);
+  }).catch(() => {});
+}
+
+function toggleHeroSound() {
+  const vid = document.getElementById('hero-video');
+  if (!vid) return;
+  if (vid.muted) {
+    muteAllExcept('hero');
+    vid.muted = false;
+    vid.volume = 1.0;
+  } else {
+    vid.muted = true;
+  }
+  updateHeroSoundUI(vid.muted);
+}
+
+function updateHeroSoundUI(isMuted) {
+  const icon = document.getElementById('hero-vol-icon');
+  const text = document.getElementById('hero-vol-text');
+  const btn = document.getElementById('hero-vol');
+  if (!icon) return;
+  if (isMuted) {
+    icon.className = 'fas fa-volume-mute';
+    text.textContent = t('landing.enable_sound');
+    if (btn) btn.classList.remove('active');
+  } else {
+    icon.className = 'fas fa-volume-up';
+    text.textContent = t('landing.sound_on');
+    if (btn) btn.classList.add('active');
+  }
+}
+
+// ========== OBSERVATEUR D'INTERSECTION ==========
+function initObserver() {
+  const revealObs = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('visible');
+        revealObs.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.05, rootMargin: '0px 0px 0px 0px' });
+
+  document.querySelectorAll('.reveal, .reveal-left, .reveal-right, .reveal-scale').forEach(el => {
+    revealObs.observe(el);
+  });
+
+  // Forcer visible immédiatement les éléments déjà dans le viewport
+  setTimeout(() => {
+    document.querySelectorAll('.reveal, .reveal-left, .reveal-right, .reveal-scale').forEach(el => {
+      const rect = el.getBoundingClientRect();
+      if (rect.top < window.innerHeight && rect.bottom > 0) {
+        el.classList.add('visible');
+      }
+    });
+  }, 100);
+
+  const videoObs = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      const section = entry.target;
+      const vidId = section.dataset.vidId;
+      const vid = document.getElementById('vid-' + vidId);
+      if (entry.isIntersecting) {
+        autoplayVideoSection(vid, vidId);
+      } else {
+        if (vid && !vid.paused) {
+          vid.pause();
+          if (vid.muted === false) { vid.muted = true; videoState[vidId] = { muted: true }; updateSoundBtn(vidId, true); }
+        }
+      }
+    });
+  }, { threshold: 0.25 });
+
+  document.querySelectorAll('.video-section').forEach(el => {
+    videoObs.observe(el);
+  });
+}
+
+// ========== ANIMATION DES COMPTEURS ==========
+function animateCounters() {
+  document.querySelectorAll('[data-count]').forEach(el => {
+    const target = parseInt(el.getAttribute('data-count'));
+    const duration = 2000;
+    const start = performance.now();
+    function update(now) {
+      const progress = Math.min((now - start) / duration, 1);
+      const eased = 1 - Math.pow(1 - progress, 3);
+      const current = Math.floor(eased * target);
+      el.textContent = target >= 1000 ? (current / 1000).toFixed(0) + 'K' : current;
+      if (progress < 1) requestAnimationFrame(update);
+    }
+    requestAnimationFrame(update);
+  });
+}
+
+// ========== SIMULATEUR DE CREDIT ==========
+let lpType = 'personal';
+const lpConfig = {
+  personal: { min: 5000, max: 200000, step: 1000, defaultVal: 15000, label: () => t('landing.sim_personal') },
+  business: { min: 10000, max: 950000, step: 5000, defaultVal: 50000, label: () => t('landing.sim_business') }
+};
+const LP_RATE = 3.50;
+
+function lpSwitchType(type) {
+  lpType = type;
+  const cfg = lpConfig[type];
+  const slider = document.getElementById('lp-amount');
+  slider.min = cfg.min; slider.max = cfg.max; slider.step = cfg.step; slider.value = cfg.defaultVal;
+  document.getElementById('lp-min-label').textContent = lpFmt(cfg.min);
+  document.getElementById('lp-max-label').textContent = lpFmt(cfg.max);
+  document.getElementById('lp-type-personal').className = type === 'personal'
+    ? 'flex-1 py-2.5 rounded-lg text-sm font-bold transition bg-gold-400 text-ggf-500'
+    : 'flex-1 py-2.5 rounded-lg text-sm font-bold transition text-blue-200 hover:bg-white/10';
+  document.getElementById('lp-type-business').className = type === 'business'
+    ? 'flex-1 py-2.5 rounded-lg text-sm font-bold transition bg-gold-400 text-ggf-500'
+    : 'flex-1 py-2.5 rounded-lg text-sm font-bold transition text-blue-200 hover:bg-white/10';
+  lpCalc();
+}
+
+function lpGetLocale() {
+  const langMap = { fr:'fr-FR', en:'en-GB', es:'es-ES', pt:'pt-PT', de:'de-DE', it:'it-IT', nl:'nl-NL', pl:'pl-PL', ro:'ro-RO', el:'el-GR', sv:'sv-SE', da:'da-DK', no:'nb-NO', fi:'fi-FI', hu:'hu-HU', cs:'cs-CZ', bg:'bg-BG', hr:'hr-HR' };
+  return langMap[ggfGetLang() || 'es'] || 'es-ES';
+}
+function lpFmt(n) { return new Intl.NumberFormat(lpGetLocale(), { style:'currency', currency:'EUR', minimumFractionDigits:0, maximumFractionDigits:0 }).format(n); }
+function lpFmt2(n) { return new Intl.NumberFormat(lpGetLocale(), { style:'currency', currency:'EUR' }).format(n); }
+
+function lpCalc() {
+  const amount = parseInt(document.getElementById('lp-amount').value);
+  const duration = parseInt(document.getElementById('lp-duration').value);
+  const years = Math.floor(duration / 12);
+  const months = duration % 12;
+  let durText = duration + ' ' + t('landing.months');
+  if (years > 0) { const yr = years + ' ' + t('landing.years' + (years > 1 ? '_pl' : '')); durText += ' (' + yr + (months > 0 ? ' ' + months + ' ' + t('landing.months') : '') + ')'; }
+  document.getElementById('lp-amount-display').textContent = lpFmt(amount);
+  document.getElementById('lp-dur-display').innerHTML = durText;
+  const monthlyRate = LP_RATE / 100 / 12;
+  const monthly = amount * monthlyRate / (1 - Math.pow(1 + monthlyRate, -duration));
+  const totalDue = monthly * duration;
+  const totalCost = totalDue - amount;
+  document.getElementById('lp-monthly').innerHTML = lpFmt2(monthly) + '<span class="text-sm font-normal text-blue-200">' + t('landing.month') + '</span>';
+  document.getElementById('lp-total-cost').textContent = lpFmt2(totalCost);
+  document.getElementById('lp-total-due').textContent = lpFmt2(totalDue);
+}
+
+// ========== i18n ==========
+function changeLangLanding() {
+  // Forcer l'affichage même si une langue est déjà stockée
+  showLanguageSelector(() => { applyLandingTranslations(); }, true);
+}
+function applyLandingTranslations() {
+  const lang = (typeof ggfActiveLang === 'function') ? ggfActiveLang() : 'fr';
+  // data-t (attribut legacy) — lookup direct sans condition val !== key
+  document.querySelectorAll('[data-t]').forEach(el => {
+    const key = el.getAttribute('data-t');
+    const entry = (typeof GGF_TRANSLATIONS !== 'undefined') ? GGF_TRANSLATIONS[key] : null;
+    const val = entry ? (entry[lang] || entry['en'] || entry['fr'] || null) : null;
+    if (val) el.textContent = val;
+  });
+  // data-i18n (attribut standard)
+  if (typeof applyI18nToDOM === 'function') applyI18nToDOM();
+  // Mettre à jour le bouton langue dans la nav
+  const navLangBtn = document.getElementById('nav-lang-btn');
+  if (navLangBtn) {
+    const entry = (typeof GGF_TRANSLATIONS !== 'undefined') ? GGF_TRANSLATIONS['landing.lang_btn'] : null;
+    const flag = typeof GGF_LANG_LIST !== 'undefined'
+      ? (GGF_LANG_LIST.find(l => l.code === lang) || {}).flag || '🌐'
+      : '🌐';
+    navLangBtn.querySelector('span') && (navLangBtn.querySelector('span').textContent = flag + ' ' + lang.toUpperCase());
+  }
+  // Update sound buttons
+  document.querySelectorAll('.vid-sound-btn').forEach(btn => {
+    const textEl = btn.querySelector('span');
+    if (textEl) {
+      const key = btn.classList.contains('active') ? 'landing.sound_on' : 'landing.enable_sound';
+      const entry = (typeof GGF_TRANSLATIONS !== 'undefined') ? GGF_TRANSLATIONS[key] : null;
+      if (entry) textEl.textContent = entry[lang] || entry['en'] || entry['fr'] || textEl.textContent;
+    }
+  });
+}
+
+// ========== INITIALISATION DE LA PAGE ==========
+// Fallback de sécurité : forcer la suppression du loader après 3s max
+(function() {
+  var safetyTimer = setTimeout(function() {
+    var l = document.getElementById('page-loader');
+    if (l) { l.style.opacity = '0'; l.style.display = 'none'; }
+    document.querySelectorAll('.reveal, .reveal-left, .reveal-right, .reveal-scale').forEach(function(el) {
+      el.classList.add('visible');
+    });
+  }, 3000);
+  window._loaderSafetyTimer = safetyTimer;
+})();
+
+document.addEventListener('DOMContentLoaded', () => {
+  // Initialiser la traduction automatique (Google Translate) en premier
+  if (window.GGFTranslate) window.GGFTranslate.init();
+
+  const loader = document.getElementById('page-loader');
+  const loaderText = document.getElementById('loader-text');
+  if (loaderText) {
+    try { loaderText.textContent = t('welcome'); } catch(e) { loaderText.textContent = 'Bienvenue'; }
+  }
+
+  // Activer les animations reveal + cacher le loader simultanément
+  // IMPORTANT: activer js-reveal AVANT de cacher le loader pour que
+  // les éléments partent bien de opacity:0 et s'animent vers opacity:1
+  setTimeout(() => {
+    // 1. Activer la classe js-reveal (déclenche les CSS opacity:0 sur .reveal-*)
+    document.documentElement.classList.add('js-reveal');
+    // 2. Cacher le loader
+    if (loader) loader.classList.add('fade-out');
+    // 3. Déclencher immédiatement l'observer pour les éléments visibles
+    try { initObserver(); } catch(e) {}
+  }, 150);
+
+  setTimeout(() => { 
+    if (loader) loader.style.display = 'none';
+    clearTimeout(window._loaderSafetyTimer);
+    // Sécurité: forcer visible tous les éléments reveal dans le viewport
+    document.querySelectorAll('.reveal, .reveal-left, .reveal-right, .reveal-scale').forEach(el => {
+      const rect = el.getBoundingClientRect();
+      if (rect.top < window.innerHeight + 100) el.classList.add('visible');
+    });
+  }, 700);
+
+  try { updateNetBadge(); } catch(e) {}
+  try {
+    const conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+    if (conn) conn.addEventListener('change', updateNetBadge);
+  } catch(e) {}
+
+  // Video autoplay — protégé contre les erreurs si GGFVideoAutoplay n'est pas encore chargé
+  try { initHeroVideo(); } catch(e) { console.warn('initHeroVideo:', e.message); }
+  if (typeof GGFVideoAutoplay !== 'undefined') {
+    try { GGFVideoAutoplay.autoplayAll(); } catch(e) {}
+  } else {
+    // Retry une fois le script defer chargé
+    window.addEventListener('load', function() {
+      if (typeof GGFVideoAutoplay !== 'undefined') {
+        try { GGFVideoAutoplay.autoplayAll(); } catch(e) {}
+      }
+    });
+  }
+  try { setTimeout(animateCounters, 500); } catch(e) {}
+  try { lpCalc(); } catch(e) {}
+  
+  // i18n: show language selector on first visit
+  try {
+    showLanguageSelector(() => {
+      try { applyLandingTranslations(); } catch(e) {}
+    });
+    if (ggfGetLang()) try { applyLandingTranslations(); } catch(e) {}
+  } catch(e) { console.warn('lang selector:', e.message); }
+
+  // Écouter les changements de langue (depuis lang-selector.js ou autre)
+  window.addEventListener('langChanged', function() {
+    try { applyLandingTranslations(); } catch(e) {}
+  });
+  // Synchroniser aussi quand localStorage change (autre onglet)
+  window.addEventListener('storage', function(e) {
+    if (e.key === 'ggf_client_lang' || e.key === 'ggf_lang') {
+      try { applyLandingTranslations(); } catch(ex) {}
+    }
+  });
+
+  // Retry autoplay after page interaction
+  document.addEventListener('click', function onFirstClick() {
+    if (typeof GGFVideoAutoplay !== 'undefined') try { GGFVideoAutoplay.autoplayAll(); } catch(e) {}
+    document.removeEventListener('click', onFirstClick);
+  }, { once: true });
+  document.addEventListener('touchstart', function onFirstTouch() {
+    if (typeof GGFVideoAutoplay !== 'undefined') try { GGFVideoAutoplay.autoplayAll(); } catch(e) {}
+    document.removeEventListener('touchstart', onFirstTouch);
+  }, { once: true });
+  document.addEventListener('scroll', function onFirstScroll() {
+    if (typeof GGFVideoAutoplay !== 'undefined') try { GGFVideoAutoplay.autoplayAll(); } catch(e) {}
+    document.removeEventListener('scroll', onFirstScroll);
+  }, { once: true });
+});
+</script>
+</body></html>

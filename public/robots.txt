@@ -1,0 +1,42 @@
+User-agent: *
+# Pages publiques autorisées
+Allow: /landing
+Allow: /login
+Allow: /register
+Allow: /auth
+Allow: /legal-mentions
+Allow: /legal-cgu
+Allow: /legal-confidentialite
+Allow: /legal-tarifs
+Allow: /produits-compte-courant
+Allow: /produits-epargne
+Allow: /produits-cartes
+
+# Tout le reste interdit à l'indexation
+Disallow: /admin
+Disallow: /admin-login
+Disallow: /admin-panel
+Disallow: /api/
+Disallow: /app
+Disallow: /app/
+Disallow: /dashboard
+Disallow: /accounts
+Disallow: /transactions
+Disallow: /cards
+Disallow: /credits
+Disallow: /kyc-verification
+Disallow: /pending-approval
+Disallow: /credit-application
+Disallow: /credit-form
+Disallow: /credit-choice
+Disallow: /demande-credit
+Disallow: /credit-external
+Disallow: /referral
+Disallow: /transfers
+Disallow: /demo
+Disallow: /test
+
+# Fichiers statiques sensibles
+Disallow: /static/
+
+Sitemap: https://ggf-vitale.com/sitemap.xml

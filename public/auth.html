@@ -1,0 +1,790 @@
+<!DOCTYPE html>
+<html lang="fr" id="html-root">
+<head>
+<meta charset="UTF-8">
+  <meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GGF - Connexion / Inscription</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css" rel="stylesheet">
+<script>tailwind.config={theme:{extend:{colors:{ggf:{50:'#eff6ff',100:'#dbeafe',500:'#0A2F5C',600:'#082a52',700:'#062347'},gold:{400:'#FACC15',500:'#D4A017'}}}}}</script>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+body{font-family:'Inter',sans-serif}
+.gradient-hero{background:linear-gradient(135deg,#0A2F5C 0%,#1a4a8a 50%,#0A2F5C 100%)}
+.gradient-gold{background:linear-gradient(135deg,#D4A017,#FACC15,#D4A017)}
+select optgroup{font-weight:700;color:#0A2F5C}
+.code-input{letter-spacing:0.5em;text-align:center;font-size:1.5rem;font-weight:700;font-family:monospace}
+.step-indicator .step{transition:all .3s}
+.step-indicator .step.active{background:#D4A017;color:#0A2F5C}
+.step-indicator .step.done{background:#22c55e;color:white}
+.password-strength{height:4px;transition:all .3s}
+</style>
+
+    <!-- GGF i18n: pages-i18n + auto-translate -->
+    <script src="/static/pages-i18n.js"></script>
+    <script src="/static/ggf-auto-translate.js"></script>
+    <link rel="stylesheet" href="/static/ggf-unified.css">
+    <script src="/static/csrf.js"></script>
+</head>
+<body class="gradient-hero min-h-screen flex items-center justify-center p-4">
+  <div id="google_translate_element" style="position:absolute;left:-9999px;top:-9999px;width:0;height:0;overflow:hidden;opacity:0;pointer-events:none;" aria-hidden="true"></div>
+<!-- i18n scripts -->
+<script src="/static/i18n.js?v=2025b"></script>
+<script src="/static/lang-selector.js"></script>
+
+<div class="w-full max-w-md" id="auth-container" style="display:none">
+  <!-- Logo -->
+  <div class="text-center mb-6">
+    <a href="/landing" class="inline-flex items-center gap-3">
+      <div class="w-12 h-12 rounded-xl overflow-hidden shadow-xl" style="animation:float 4s ease-in-out infinite"><img src="/static/img/logo-ggf.png" alt="GGF" class="w-full h-full object-cover"></div>
+      <div class="text-left">
+        <span class="text-white font-bold text-2xl">GGF</span>
+        <span class="text-blue-300 text-xs block">Global Group Finance</span>
+      </div>
+    </a>
+    <style>@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}</style>
+    <!-- Language switcher -->
+    <div class="flex items-center justify-center gap-3 mt-3">
+      <button onclick="changeLang()" class="inline-flex items-center gap-2 text-blue-300 hover:text-white text-xs bg-white/10 px-3 py-1.5 rounded-full transition" id="lang-switch-btn">
+        <i class="fas fa-globe"></i>
+        <span id="current-lang-name">Francais</span>
+      </button>
+    </div>
+  </div>
+
+  <div class="bg-white rounded-3xl shadow-2xl p-8">
+    <!-- Tabs -->
+    <div class="flex bg-gray-100 rounded-xl p-1 mb-8" id="auth-tabs">
+      <button id="tab-login" onclick="switchTab('login')" class="flex-1 py-3 rounded-lg text-sm font-bold transition bg-ggf-500 text-white" data-t="auth.login">Connexion</button>
+      <button id="tab-register" onclick="switchTab('register')" class="flex-1 py-3 rounded-lg text-sm font-bold transition text-gray-500" data-t="auth.register">Inscription</button>
+    </div>
+
+    <!-- ==================== LOGIN FORM ==================== -->
+    <form id="form-login" onsubmit="handleLogin(event)" class="space-y-5">
+      <div>
+        <label class="text-sm font-semibold text-gray-700 block mb-1" data-t="auth.email">Adresse e-mail</label>
+        <div class="relative">
+          <i class="fas fa-envelope absolute left-4 top-3.5 text-gray-400"></i>
+          <input type="email" id="login-email" required placeholder="votre@email.com" autocomplete="email" class="w-full pl-11 pr-4 py-3 rounded-xl border border-gray-200 focus:ring-2 focus:ring-ggf-500 focus:border-transparent outline-none transition">
+        </div>
+      </div>
+      <div>
+        <label class="text-sm font-semibold text-gray-700 block mb-1" data-t="auth.password">Mot de passe</label>
+        <div class="relative">
+          <i class="fas fa-lock absolute left-4 top-3.5 text-gray-400"></i>
+          <input type="password" id="login-password" required autocomplete="current-password" class="w-full pl-11 pr-4 py-3 rounded-xl border border-gray-200 focus:ring-2 focus:ring-ggf-500 focus:border-transparent outline-none transition">
+        </div>
+      </div>
+      <div id="login-error" class="hidden text-red-500 text-sm bg-red-50 p-3 rounded-xl"></div>
+      <button type="submit" class="w-full gradient-gold text-ggf-500 font-bold py-3.5 rounded-xl hover:opacity-90 transition shadow-lg text-lg">
+        <i class="fas fa-sign-in-alt mr-2"></i><span data-t="auth.login_btn">Se connecter</span>
+      </button>
+      <div class="text-center">
+        <p class="text-gray-400 text-xs mt-4"><i class="fas fa-lock mr-1"></i><span data-t="auth.secure_connection">Connexion securisee 256 bits</span></p>
+      </div>
+    </form>
+
+    <!-- ==================== REGISTER: MULTI-STEP ==================== -->
+    <div id="form-register" class="hidden">
+      
+      <!-- Step indicators -->
+      <div class="step-indicator flex items-center justify-center gap-2 mb-6">
+        <div id="step-ind-1" class="step active w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold bg-gray-200 text-gray-500">1</div>
+        <div class="w-6 h-0.5 bg-gray-200" id="step-line-1"></div>
+        <div id="step-ind-2" class="step w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold bg-gray-200 text-gray-500">2</div>
+        <div class="w-6 h-0.5 bg-gray-200" id="step-line-2"></div>
+        <div id="step-ind-3" class="step w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold bg-gray-200 text-gray-500">3</div>
+        <div class="w-6 h-0.5 bg-gray-200" id="step-line-3"></div>
+        <div id="step-ind-4" class="step w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold bg-gray-200 text-gray-500">4</div>
+      </div>
+
+      <!-- ===== STEP 1: Email + Send Verification Code ===== -->
+      <div id="reg-step-1" class="space-y-4">
+        <div class="text-center mb-4">
+          <div class="w-16 h-16 mx-auto rounded-2xl bg-blue-100 flex items-center justify-center mb-3">
+            <i class="fas fa-envelope text-blue-600 text-2xl"></i>
+          </div>
+          <h3 class="font-bold text-gray-800 text-lg" data-t="auth.step1_title">Verification de votre email</h3>
+          <p class="text-sm text-gray-500 mt-1" data-t="auth.step1_desc">Entrez votre adresse e-mail pour recevoir un code de verification</p>
+        </div>
+        <div>
+          <label class="text-sm font-semibold text-gray-700 block mb-1" data-t="auth.email">Adresse e-mail</label>
+          <div class="relative">
+            <i class="fas fa-envelope absolute left-4 top-3.5 text-gray-400"></i>
+            <input type="email" id="reg-email" required placeholder="votre@email.com" autocomplete="email" class="w-full pl-11 pr-4 py-3 rounded-xl border border-gray-200 focus:ring-2 focus:ring-ggf-500 outline-none transition">
+          </div>
+        </div>
+        <div id="reg-step1-error" class="hidden text-red-500 text-sm bg-red-50 p-3 rounded-xl"></div>
+        <button type="button" onclick="sendVerificationCode()" id="btn-send-code" class="w-full gradient-gold text-ggf-500 font-bold py-3.5 rounded-xl hover:opacity-90 transition shadow-lg text-lg">
+          <i class="fas fa-paper-plane mr-2"></i><span data-t="auth.send_code">Envoyer le code</span>
+        </button>
+      </div>
+
+      <!-- ===== STEP 2: Enter Verification Code ===== -->
+      <div id="reg-step-2" class="space-y-4 hidden">
+        <div class="text-center mb-4">
+          <div class="w-16 h-16 mx-auto rounded-2xl bg-green-100 flex items-center justify-center mb-3">
+            <i class="fas fa-shield-alt text-green-600 text-2xl"></i>
+          </div>
+          <h3 class="font-bold text-gray-800 text-lg" data-t="auth.step2_title">Code de verification</h3>
+          <p class="text-sm text-gray-500 mt-1" id="code-sent-msg">Un code a 6 chiffres a ete envoye a votre email</p>
+        </div>
+        
+        <div>
+          <label class="text-sm font-semibold text-gray-700 block mb-1" data-t="auth.enter_code">Entrez le code a 6 chiffres</label>
+          <input type="text" id="reg-code" maxlength="6" pattern="[0-9]{6}" required placeholder="000000" class="code-input w-full px-4 py-4 rounded-xl border border-gray-200 focus:ring-2 focus:ring-ggf-500 outline-none transition">
+        </div>
+        <div id="reg-step2-error" class="hidden text-red-500 text-sm bg-red-50 p-3 rounded-xl"></div>
+        <button type="button" onclick="verifyCode()" id="btn-verify-code" class="w-full gradient-gold text-ggf-500 font-bold py-3.5 rounded-xl hover:opacity-90 transition shadow-lg text-lg">
+          <i class="fas fa-check-circle mr-2"></i><span data-t="auth.verify_code">Verifier le code</span>
+        </button>
+        <div class="flex items-center justify-between">
+          <button type="button" onclick="goToStep(1)" class="text-sm text-gray-500 hover:text-ggf-500"><i class="fas fa-arrow-left mr-1"></i> <span data-t="auth.back">Retour</span></button>
+          <button type="button" onclick="resendCode()" id="btn-resend" class="text-sm text-gold-500 hover:text-gold-600 font-semibold"><i class="fas fa-redo mr-1"></i> <span data-t="auth.resend_code">Renvoyer le code</span></button>
+        </div>
+      </div>
+
+      <!-- ===== STEP 3: Personal Info + Password ===== -->
+      <form id="reg-step-3" onsubmit="handleRegister(event)" class="space-y-4 hidden">
+        <div class="text-center mb-4">
+          <div class="w-16 h-16 mx-auto rounded-2xl bg-purple-100 flex items-center justify-center mb-3">
+            <i class="fas fa-user-plus text-purple-600 text-2xl"></i>
+          </div>
+          <h3 class="font-bold text-gray-800 text-lg" data-t="auth.step3_title">Completez votre profil</h3>
+          <p class="text-sm text-gray-500 mt-1"><i class="fas fa-check-circle text-green-500 mr-1"></i><span id="verified-email-display"></span></p>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="text-sm font-semibold text-gray-700 block mb-1" data-t="auth.firstname">Prenom</label>
+            <input type="text" id="reg-firstname" required class="w-full px-4 py-3 rounded-xl border border-gray-200 focus:ring-2 focus:ring-ggf-500 outline-none transition">
+          </div>
+          <div>
+            <label class="text-sm font-semibold text-gray-700 block mb-1" data-t="auth.lastname">Nom</label>
+            <input type="text" id="reg-lastname" required class="w-full px-4 py-3 rounded-xl border border-gray-200 focus:ring-2 focus:ring-ggf-500 outline-none transition">
+          </div>
+        </div>
+        <div>
+          <label class="text-sm font-semibold text-gray-700 block mb-1" data-t="auth.phone">Telephone</label>
+          <input type="tel" id="reg-phone" class="w-full px-4 py-3 rounded-xl border border-gray-200 focus:ring-2 focus:ring-ggf-500 outline-none transition">
+        </div>
+        <div>
+          <label class="text-sm font-semibold text-gray-700 block mb-1" data-t="auth.country">Pays de residence</label>
+          <select id="reg-country" required class="w-full px-4 py-3 rounded-xl border border-gray-200 focus:ring-2 focus:ring-ggf-500 outline-none transition">
+          </select>
+        </div>
+        <!-- Address fields -->
+        <div>
+          <label class="text-sm font-semibold text-gray-700 block mb-1" data-t="auth.address">Adresse du domicile</label>
+          <div class="relative">
+            <i class="fas fa-map-marker-alt absolute left-4 top-3.5 text-gray-400"></i>
+            <input type="text" id="reg-address" required placeholder="Ex: 12 Rue de la Paix" class="w-full pl-11 pr-4 py-3 rounded-xl border border-gray-200 focus:ring-2 focus:ring-ggf-500 outline-none transition">
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="text-sm font-semibold text-gray-700 block mb-1" data-t="auth.postal_code">Code postal</label>
+            <div class="relative">
+              <i class="fas fa-mail-bulk absolute left-4 top-3.5 text-gray-400"></i>
+              <input type="text" id="reg-postal-code" required placeholder="75001" class="w-full pl-11 pr-4 py-3 rounded-xl border border-gray-200 focus:ring-2 focus:ring-ggf-500 outline-none transition">
+            </div>
+          </div>
+          <div>
+            <label class="text-sm font-semibold text-gray-700 block mb-1" data-t="auth.city">Ville</label>
+            <div class="relative">
+              <i class="fas fa-city absolute left-4 top-3.5 text-gray-400"></i>
+              <input type="text" id="reg-city" required placeholder="Paris" class="w-full pl-11 pr-4 py-3 rounded-xl border border-gray-200 focus:ring-2 focus:ring-ggf-500 outline-none transition">
+            </div>
+          </div>
+        </div>
+        <div>
+          <label class="text-sm font-semibold text-gray-700 block mb-1" data-t="auth.country_of_origin">Pays d'origine</label>
+          <select id="reg-country-origin" required class="w-full px-4 py-3 rounded-xl border border-gray-200 focus:ring-2 focus:ring-ggf-500 outline-none transition">
+          </select>
+        </div>
+        <div>
+          <label class="text-sm font-semibold text-gray-700 block mb-1" data-t="auth.password">Mot de passe</label>
+          <div class="relative">
+            <i class="fas fa-lock absolute left-4 top-3.5 text-gray-400"></i>
+            <input type="password" id="reg-password" required minlength="8" autocomplete="new-password" oninput="checkPasswordStrength()" class="w-full pl-11 pr-4 py-3 rounded-xl border border-gray-200 focus:ring-2 focus:ring-ggf-500 outline-none transition">
+          </div>
+          <div class="mt-2 flex gap-1">
+            <div id="pw-str-1" class="password-strength flex-1 bg-gray-200 rounded"></div>
+            <div id="pw-str-2" class="password-strength flex-1 bg-gray-200 rounded"></div>
+            <div id="pw-str-3" class="password-strength flex-1 bg-gray-200 rounded"></div>
+            <div id="pw-str-4" class="password-strength flex-1 bg-gray-200 rounded"></div>
+          </div>
+          <p class="text-xs text-gray-400 mt-1" id="pw-str-label" data-t="auth.password_min">Minimum 8 caracteres</p>
+        </div>
+        <div>
+          <label class="text-sm font-semibold text-gray-700 block mb-1" data-t="auth.password_confirm">Confirmer le mot de passe</label>
+          <div class="relative">
+            <i class="fas fa-lock absolute left-4 top-3.5 text-gray-400"></i>
+            <input type="password" id="reg-password-confirm" required minlength="8" autocomplete="new-password" oninput="checkPasswordMatch()" class="w-full pl-11 pr-4 py-3 rounded-xl border border-gray-200 focus:ring-2 focus:ring-ggf-500 outline-none transition">
+          </div>
+          <p id="pw-match-msg" class="text-xs mt-1 hidden"></p>
+        </div>
+        <div class="flex items-start gap-2">
+          <input type="checkbox" id="reg-terms" required class="mt-1 accent-yellow-500">
+          <label for="reg-terms" class="text-xs text-gray-500" data-t="auth.terms">J'accepte les conditions generales d'utilisation et la politique de confidentialite de GGF.</label>
+        </div>
+        <div id="register-error" class="hidden text-red-500 text-sm bg-red-50 p-3 rounded-xl"></div>
+        <button type="submit" id="btn-register" class="w-full gradient-gold text-ggf-500 font-bold py-3.5 rounded-xl hover:opacity-90 transition shadow-lg text-lg">
+          <i class="fas fa-user-plus mr-2"></i><span data-t="auth.register_btn">Creer mon compte</span>
+        </button>
+        <button type="button" onclick="goToStep(2)" class="text-sm text-gray-500 hover:text-ggf-500"><i class="fas fa-arrow-left mr-1"></i> <span data-t="auth.back">Retour</span></button>
+      </form>
+
+      <!-- ===== STEP 4: Financial Questions ===== -->
+      <div id="reg-step-4" class="space-y-4 hidden">
+        <div class="text-center mb-4">
+          <div class="w-16 h-16 mx-auto rounded-2xl bg-green-100 flex items-center justify-center mb-3">
+            <i class="fas fa-chart-line text-green-600 text-2xl"></i>
+          </div>
+          <h3 class="font-bold text-gray-800 text-lg" data-t="finance.title">Informations financieres</h3>
+          <p class="text-sm text-gray-500 mt-1" data-t="finance.subtitle">Ces informations nous aident a mieux vous servir</p>
+        </div>
+
+        <div>
+          <label class="text-sm font-semibold text-gray-700 block mb-1" data-t="finance.employment_status">Situation professionnelle</label>
+          <select id="reg-employment" class="w-full px-4 py-3 rounded-xl border border-gray-200 focus:ring-2 focus:ring-ggf-500 outline-none">
+            <option value="employed" data-t-opt="finance.employed">Salarie</option>
+            <option value="self_employed" data-t-opt="finance.self_employed">Independant</option>
+            <option value="retired" data-t-opt="finance.retired">Retraite</option>
+            <option value="student" data-t-opt="finance.student">Etudiant</option>
+            <option value="unemployed" data-t-opt="finance.unemployed">Sans emploi</option>
+          </select>
+        </div>
+        <div>
+          <label class="text-sm font-semibold text-gray-700 block mb-1" data-t="finance.salary">Revenu mensuel net (EUR)</label>
+          <div class="relative">
+            <i class="fas fa-euro-sign absolute left-4 top-3.5 text-gray-400"></i>
+            <input type="number" id="reg-salary" min="0" step="100" placeholder="0" class="w-full pl-11 pr-4 py-3 rounded-xl border border-gray-200 focus:ring-2 focus:ring-ggf-500 outline-none">
+          </div>
+        </div>
+        <div>
+          <label class="text-sm font-semibold text-gray-700 block mb-1" data-t="finance.rent">Loyer mensuel (EUR)</label>
+          <div class="relative">
+            <i class="fas fa-home absolute left-4 top-3.5 text-gray-400"></i>
+            <input type="number" id="reg-rent" min="0" step="50" placeholder="0" class="w-full pl-11 pr-4 py-3 rounded-xl border border-gray-200 focus:ring-2 focus:ring-ggf-500 outline-none">
+          </div>
+        </div>
+        <div>
+          <label class="text-sm font-semibold text-gray-700 block mb-1" data-t="finance.dependents">Nombre de personnes a charge</label>
+          <div class="relative">
+            <i class="fas fa-users absolute left-4 top-3.5 text-gray-400"></i>
+            <input type="number" id="reg-dependents" min="0" max="20" value="0" class="w-full pl-11 pr-4 py-3 rounded-xl border border-gray-200 focus:ring-2 focus:ring-ggf-500 outline-none">
+          </div>
+        </div>
+
+        <!-- Other bank account section -->
+        <div>
+          <label class="text-sm font-semibold text-gray-700 block mb-2" data-t="finance.has_other_bank">Avez-vous un autre compte bancaire ?</label>
+          <div class="flex gap-3">
+            <button type="button" id="btn-has-bank-yes" onclick="toggleOtherBank(true)" class="flex-1 py-2.5 rounded-xl border-2 border-gray-200 text-gray-500 font-semibold text-sm hover:border-ggf-500 hover:text-ggf-500 transition"><i class="fas fa-check mr-1"></i><span data-t="finance.yes">Oui</span></button>
+            <button type="button" id="btn-has-bank-no" onclick="toggleOtherBank(false)" class="flex-1 py-2.5 rounded-xl border-2 border-ggf-500 text-ggf-500 font-semibold text-sm bg-ggf-50"><i class="fas fa-times mr-1"></i><span data-t="finance.no">Non</span></button>
+          </div>
+        </div>
+        <div id="other-bank-fields" class="space-y-3 hidden">
+          <div>
+            <label class="text-sm font-semibold text-gray-700 block mb-1" data-t="finance.bank_name">Nom de la banque</label>
+            <input type="text" id="reg-other-bank-name" placeholder="Ex: BNP Paribas" class="w-full px-4 py-3 rounded-xl border border-gray-200 focus:ring-2 focus:ring-ggf-500 outline-none">
+          </div>
+          <div>
+            <label class="text-sm font-semibold text-gray-700 block mb-1" data-t="finance.rib_iban">IBAN / RIB de votre autre banque</label>
+            <input type="text" id="reg-other-iban" placeholder="FR76 XXXX XXXX XXXX..." class="w-full px-4 py-3 rounded-xl border border-gray-200 focus:ring-2 focus:ring-ggf-500 outline-none font-mono">
+          </div>
+          <div>
+            <label class="text-sm font-semibold text-gray-700 block mb-1" data-t="finance.bic_code">Code BIC / SWIFT</label>
+            <input type="text" id="reg-other-bic" placeholder="BNPAFRPP" class="w-full px-4 py-3 rounded-xl border border-gray-200 focus:ring-2 focus:ring-ggf-500 outline-none font-mono">
+          </div>
+        </div>
+
+        <button type="button" onclick="handleFinancialSubmit()" id="btn-finance-submit" class="w-full gradient-gold text-ggf-500 font-bold py-3.5 rounded-xl hover:opacity-90 transition shadow-lg text-lg">
+          <i class="fas fa-user-plus mr-2"></i><span data-t="auth.register_btn">Creer mon compte</span>
+        </button>
+        <div class="flex items-center justify-between">
+          <button type="button" onclick="goToStep(3)" class="text-sm text-gray-500 hover:text-ggf-500"><i class="fas fa-arrow-left mr-1"></i> <span data-t="auth.back">Retour</span></button>
+          <button type="button" onclick="handleFinancialSubmit()" class="text-sm text-gold-500 hover:text-gold-600 font-semibold"><span data-t="finance.skip">Passer cette etape</span> <i class="fas fa-arrow-right ml-1"></i></button>
+        </div>
+      </div>
+
+      <!-- ===== STEP 5: RIB Confirmation ===== -->
+      <div id="reg-step-5" class="space-y-4 hidden">
+        <div class="text-center mb-4">
+          <div class="w-16 h-16 mx-auto rounded-2xl bg-yellow-100 flex items-center justify-center mb-3">
+            <i class="fas fa-id-card text-yellow-600 text-2xl"></i>
+          </div>
+          <h3 class="font-bold text-gray-800 text-lg">🎉 Votre RIB est prêt !</h3>
+          <p class="text-sm text-gray-500 mt-1">Compte créé avec succès. Voici vos coordonnées bancaires.</p>
+        </div>
+
+        <!-- RIB Card générée dynamiquement -->
+        <div id="rib-card-container"></div>
+
+        <!-- Infos compte -->
+        <div class="bg-green-50 border border-green-200 rounded-xl p-4">
+          <div class="flex items-start gap-3">
+            <i class="fas fa-check-circle text-green-500 mt-0.5"></i>
+            <div>
+              <p class="font-semibold text-green-800 text-sm">Compte ouvert avec succès</p>
+              <p class="text-green-700 text-xs mt-1">Votre RIB est disponible en permanence dans votre espace client → <strong>Comptes → RIB</strong></p>
+            </div>
+          </div>
+        </div>
+
+        <!-- KYC info -->
+        <div class="bg-blue-50 border border-blue-200 rounded-xl p-4">
+          <div class="flex items-start gap-3">
+            <i class="fas fa-info-circle text-blue-500 mt-0.5"></i>
+            <div>
+              <p class="font-semibold text-blue-800 text-sm">Vérification KYC requise</p>
+              <p class="text-blue-700 text-xs mt-1">Pour activer toutes les fonctionnalités, veuillez compléter la vérification de votre identité.</p>
+            </div>
+          </div>
+        </div>
+
+        <button onclick="proceedToKYC()" class="w-full gradient-gold text-ggf-500 font-bold py-3.5 rounded-xl hover:opacity-90 transition shadow-lg text-base">
+          <i class="fas fa-shield-alt mr-2"></i>Vérifier mon identité (KYC)
+        </button>
+        <button onclick="skipToKYC()" class="w-full text-sm text-gray-400 hover:text-gray-600 py-2 transition">
+          <i class="fas fa-forward mr-1"></i>Accéder au tableau de bord d'abord
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+let regEmail = '';
+
+function switchTab(tab) {
+  document.getElementById('form-login').classList.toggle('hidden', tab !== 'login');
+  document.getElementById('form-register').classList.toggle('hidden', tab !== 'register');
+  document.getElementById('tab-login').className = tab === 'login' ? 'flex-1 py-3 rounded-lg text-sm font-bold transition bg-ggf-500 text-white' : 'flex-1 py-3 rounded-lg text-sm font-bold transition text-gray-500';
+  document.getElementById('tab-register').className = tab === 'register' ? 'flex-1 py-3 rounded-lg text-sm font-bold transition bg-ggf-500 text-white' : 'flex-1 py-3 rounded-lg text-sm font-bold transition text-gray-500';
+  // Reset to step 1 when switching to register
+  if (tab === 'register') goToStep(1);
+}
+
+function goToStep(step) {
+  document.getElementById('reg-step-1').classList.toggle('hidden', step !== 1);
+  document.getElementById('reg-step-2').classList.toggle('hidden', step !== 2);
+  document.getElementById('reg-step-3').classList.toggle('hidden', step !== 3);
+  document.getElementById('reg-step-4').classList.toggle('hidden', step !== 4);
+  
+  // Update step indicators
+  for(let i = 1; i <= 4; i++) {
+    const ind = document.getElementById('step-ind-' + i);
+    ind.className = 'step w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold ';
+    if (i < step) ind.className += 'done bg-green-500 text-white';
+    else if (i === step) ind.className += 'active bg-yellow-500 text-ggf-500';
+    else ind.className += 'bg-gray-200 text-gray-500';
+  }
+  // Update lines
+  document.getElementById('step-line-1').className = step > 1 ? 'w-6 h-0.5 bg-green-500' : 'w-6 h-0.5 bg-gray-200';
+  document.getElementById('step-line-2').className = step > 2 ? 'w-6 h-0.5 bg-green-500' : 'w-6 h-0.5 bg-gray-200';
+  document.getElementById('step-line-3').className = step > 3 ? 'w-6 h-0.5 bg-green-500' : 'w-6 h-0.5 bg-gray-200';
+}
+
+let hasOtherBank = false;
+function toggleOtherBank(val) {
+  hasOtherBank = val;
+  document.getElementById('other-bank-fields').classList.toggle('hidden', !val);
+  document.getElementById('btn-has-bank-yes').className = val ? 'flex-1 py-2.5 rounded-xl border-2 border-ggf-500 text-ggf-500 font-semibold text-sm bg-ggf-50' : 'flex-1 py-2.5 rounded-xl border-2 border-gray-200 text-gray-500 font-semibold text-sm hover:border-ggf-500 hover:text-ggf-500 transition';
+  document.getElementById('btn-has-bank-no').className = !val ? 'flex-1 py-2.5 rounded-xl border-2 border-ggf-500 text-ggf-500 font-semibold text-sm bg-ggf-50' : 'flex-1 py-2.5 rounded-xl border-2 border-gray-200 text-gray-500 font-semibold text-sm hover:border-ggf-500 hover:text-ggf-500 transition';
+}
+
+// ===== STEP 1: Send verification code =====
+async function sendVerificationCode() {
+  const email = document.getElementById('reg-email').value.trim();
+  const errEl = document.getElementById('reg-step1-error');
+  errEl.classList.add('hidden');
+  
+  if (!email) { errEl.textContent = t('auth.email_required') || 'Adresse e-mail requise'; errEl.classList.remove('hidden'); return; }
+  
+  const btn = document.getElementById('btn-send-code');
+  btn.disabled = true;
+  btn.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i>' + t('auth.sending');
+  
+  try {
+    const res = await fetch('/api/auth/send-code', {
+      method: 'POST', headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({ email })
+    });
+    const data = await res.json();
+    if (!res.ok) { errEl.textContent = data.error; errEl.classList.remove('hidden'); btn.disabled = false; btn.innerHTML = '<i class="fas fa-paper-plane mr-2"></i>' + (t('auth.send_code') || 'Envoyer le code'); return; }
+    
+    regEmail = email;
+    
+    // Show step 2
+    goToStep(2);
+    document.getElementById('code-sent-msg').textContent = (t('auth.code_sent_to') || 'Un code a 6 chiffres a ete envoye a') + ' ' + email;
+    
+    // Focus on code input
+    document.getElementById('reg-code').focus();
+    
+  } catch(err) {
+    errEl.textContent = t('auth.error_server') || 'Erreur serveur'; errEl.classList.remove('hidden');
+  }
+  btn.disabled = false;
+  btn.innerHTML = '<i class="fas fa-paper-plane mr-2"></i>' + (t('auth.send_code') || 'Envoyer le code');
+}
+
+// ===== STEP 2: Verify code =====
+async function verifyCode() {
+  const code = document.getElementById('reg-code').value.trim();
+  const errEl = document.getElementById('reg-step2-error');
+  errEl.classList.add('hidden');
+  
+  if (!code || code.length !== 6) { errEl.textContent = t('auth.invalid_code') || 'Entrez un code a 6 chiffres'; errEl.classList.remove('hidden'); return; }
+  
+  const btn = document.getElementById('btn-verify-code');
+  btn.disabled = true;
+  btn.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i>' + t('auth.verifying');
+  
+  try {
+    const res = await fetch('/api/auth/verify-code', {
+      method: 'POST', headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({ email: regEmail, code })
+    });
+    const data = await res.json();
+    if (!res.ok) { errEl.textContent = data.error; errEl.classList.remove('hidden'); btn.disabled = false; btn.innerHTML = '<i class="fas fa-check-circle mr-2"></i>' + (t('auth.verify_code') || 'Verifier le code'); return; }
+    
+    // Show step 3
+    goToStep(3);
+    document.getElementById('verified-email-display').textContent = regEmail + ' - ' + (t('auth.email_verified') || 'Email verifie');
+    // Hide tabs to prevent going back to login
+    
+  } catch(err) {
+    errEl.textContent = t('auth.error_server') || 'Erreur serveur'; errEl.classList.remove('hidden');
+  }
+  btn.disabled = false;
+  btn.innerHTML = '<i class="fas fa-check-circle mr-2"></i>' + (t('auth.verify_code') || 'Verifier le code');
+}
+
+async function resendCode() {
+  const btn = document.getElementById('btn-resend');
+  btn.disabled = true;
+  btn.innerHTML = '<i class="fas fa-spinner fa-spin mr-1"></i>' + t('auth.sending');
+  
+  try {
+    const res = await fetch('/api/auth/send-code', {
+      method: 'POST', headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({ email: regEmail })
+    });
+    const data = await res.json();
+  } catch(err) {}
+  
+  setTimeout(() => {
+    btn.disabled = false;
+    btn.innerHTML = '<i class="fas fa-redo mr-1"></i> ' + (t('auth.resend_code') || 'Renvoyer le code');
+  }, 3000);
+}
+
+// ===== Password strength =====
+function checkPasswordStrength() {
+  const pw = document.getElementById('reg-password').value;
+  let score = 0;
+  if (pw.length >= 8) score++;
+  if (/[A-Z]/.test(pw)) score++;
+  if (/[0-9]/.test(pw)) score++;
+  if (/[^A-Za-z0-9]/.test(pw)) score++;
+  
+  const colors = ['bg-gray-200', 'bg-red-500', 'bg-orange-500', 'bg-yellow-500', 'bg-green-500'];
+  const labels = [t('auth.password_min'), t('auth.pw_weak'), t('auth.pw_fair'), t('auth.pw_good'), t('auth.pw_strong')];
+  const labelColors = ['text-gray-400', 'text-red-500', 'text-orange-500', 'text-yellow-600', 'text-green-600'];
+  
+  for (let i = 1; i <= 4; i++) {
+    document.getElementById('pw-str-' + i).className = 'password-strength flex-1 rounded ' + (i <= score ? colors[score] : 'bg-gray-200');
+  }
+  document.getElementById('pw-str-label').textContent = labels[score];
+  document.getElementById('pw-str-label').className = 'text-xs mt-1 ' + labelColors[score];
+  
+  checkPasswordMatch();
+}
+
+function checkPasswordMatch() {
+  const pw = document.getElementById('reg-password').value;
+  const confirm = document.getElementById('reg-password-confirm').value;
+  const msg = document.getElementById('pw-match-msg');
+  
+  if (!confirm) { msg.classList.add('hidden'); return; }
+  msg.classList.remove('hidden');
+  
+  if (pw === confirm) {
+    msg.textContent = t('auth.passwords_match') || 'Les mots de passe correspondent';
+    msg.className = 'text-xs mt-1 text-green-600';
+  } else {
+    msg.textContent = t('auth.passwords_no_match') || 'Les mots de passe ne correspondent pas';
+    msg.className = 'text-xs mt-1 text-red-500';
+  }
+}
+
+// ===== STEP 3: Validate password and go to step 4 =====
+async function handleRegister(e) {
+  e.preventDefault();
+  const errEl = document.getElementById('register-error');
+  errEl.classList.add('hidden');
+  
+  const password = document.getElementById('reg-password').value;
+  const passwordConfirm = document.getElementById('reg-password-confirm').value;
+  
+  if (password !== passwordConfirm) {
+    errEl.textContent = t('auth.passwords_no_match') || 'Les mots de passe ne correspondent pas';
+    errEl.classList.remove('hidden');
+    return;
+  }
+  
+  if (password.length < 8) {
+    errEl.textContent = t('auth.password_min') || 'Minimum 8 caracteres';
+    errEl.classList.remove('hidden');
+    return;
+  }
+  
+  // Go to step 4 (financial questions)
+  goToStep(4);
+}
+
+// ===== STEP 4: Financial questions + final registration =====
+async function handleFinancialSubmit() {
+  const btn = document.getElementById('btn-finance-submit');
+  btn.disabled = true;
+  btn.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i>' + t('auth.creating');
+  
+  try {
+    const res = await fetch('/api/auth/register', {
+      method: 'POST', headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({
+        email: regEmail,
+        password: document.getElementById('reg-password').value,
+        passwordConfirm: document.getElementById('reg-password-confirm').value,
+        firstName: document.getElementById('reg-firstname').value,
+        lastName: document.getElementById('reg-lastname').value,
+        phone: document.getElementById('reg-phone').value,
+        countryCode: document.getElementById('reg-country').value,
+        address: document.getElementById('reg-address').value,
+        postalCode: document.getElementById('reg-postal-code').value,
+        city: document.getElementById('reg-city').value,
+        countryOfOrigin: document.getElementById('reg-country-origin').value,
+        // Financial data
+        employmentStatus: document.getElementById('reg-employment').value,
+        salary: document.getElementById('reg-salary').value || '0',
+        rent: document.getElementById('reg-rent').value || '0',
+        dependents: document.getElementById('reg-dependents').value || '0',
+        hasOtherBank: hasOtherBank,
+        otherBankName: hasOtherBank ? document.getElementById('reg-other-bank-name').value : '',
+        otherBankIban: hasOtherBank ? document.getElementById('reg-other-iban').value : '',
+        otherBankBic: hasOtherBank ? document.getElementById('reg-other-bic').value : ''
+      })
+    });
+    const data = await res.json();
+    if (!res.ok) { 
+      btn.disabled = false;
+      btn.innerHTML = '<i class="fas fa-user-plus mr-2"></i>' + (t('auth.register_btn') || 'Crear mi cuenta');
+      // Traduction spéciale pour pays non accepté
+      const errMsg = data.code === 'COUNTRY_NOT_ACCEPTED' 
+        ? t('auth.country_not_accepted') 
+        : (data.error || t('auth.error_register'));
+      alert(errMsg);
+      return; 
+    }
+    
+    localStorage.setItem('ggf_token', data.token);
+    localStorage.setItem('ggf_user', JSON.stringify(data.user));
+
+    // ── Persister la langue choisie lors de l'inscription en DB ──────────
+    const chosenLang = localStorage.getItem('ggf_client_lang') || localStorage.getItem('ggf_lang');
+    if (chosenLang) {
+      localStorage.setItem('ggf_client_lang_set', 'true');
+      fetch('/api/user/language', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + data.token },
+        body: JSON.stringify({ lang: chosenLang })
+      }).catch(() => {});
+    }
+    // ─────────────────────────────────────────────────────────────────────
+
+    // Étape 5 : Afficher le RIB dédié AVANT de rediriger vers KYC
+    showRIBConfirmation(data.user, data.iban || null);
+    // Ne pas désactiver le bouton ici — on reste sur la page
+    
+  } catch(err) { alert(t('auth.error_register') || 'Erreur d\'inscription'); }
+  btn.disabled = false;
+  btn.innerHTML = '<i class="fas fa-user-plus mr-2"></i>' + (t('auth.register_btn') || 'Creer mon compte');
+}
+
+// ===== STEP 5: RIB CONFIRMATION =====
+function showRIBConfirmation(user, ibanFromServer) {
+  // Masquer les onglets (empêcher retour connexion)
+  document.getElementById('auth-tabs').style.display = 'none';
+
+  // Aller à l'étape 5
+  goToStep(5);
+
+  const countryCode = (user && user.countryCode) || 'FR';
+  const container   = document.getElementById('rib-card-container');
+
+  if (typeof GGF_RIB === 'undefined') {
+    container.innerHTML = '<p class="text-gray-500 text-sm text-center">RIB disponible dans votre espace client.</p>';
+    return;
+  }
+
+  // Charger le vrai IBAN depuis l'API
+  const token = localStorage.getItem('ggf_token');
+  fetch('/api/accounts/rib', {
+    headers: { 'Authorization': 'Bearer ' + token }
+  }).then(r => r.json()).then(apiData => {
+    // Générer l'objet RIB avec les données réelles du serveur
+    const rib = GGF_RIB.generate(countryCode);
+    if (apiData.iban)          { rib.iban = apiData.iban.replace(/\s/g,''); rib.formatted = GGF_RIB.formatIBAN(rib.iban); }
+    if (apiData.bic)           rib.bic = apiData.bic;
+    if (apiData.currency)      rib.currency = apiData.currency;
+    if (apiData.accountNumber) rib.accountNumber = apiData.accountNumber;
+    if (apiData.bankCode)      rib.bankCode = apiData.bankCode;
+    if (apiData.branchCode)    rib.branchCode = apiData.branchCode;
+    if (apiData.accountKey)    rib.accountKey = apiData.accountKey;
+    GGF_RIB.renderCard(rib, container, { theme: 'dark', showRIBRows: (countryCode === 'FR') });
+  }).catch(() => {
+    // Fallback : générer depuis les données disponibles
+    const rib = GGF_RIB.generate(countryCode);
+    GGF_RIB.renderCard(rib, container, { theme: 'dark', showRIBRows: (countryCode === 'FR') });
+  });
+}
+
+function proceedToKYC() {
+  window.location.href = '/kyc-verification';
+}
+
+function skipToKYC() {
+  window.location.href = '/kyc-verification';
+}
+
+// ===== LOGIN =====
+async function handleLogin(e) {
+  e.preventDefault();
+  const errEl = document.getElementById('login-error');
+  errEl.classList.add('hidden');
+  try {
+    const res = await fetch('/api/auth/login', {
+      method: 'POST', headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({ email: document.getElementById('login-email').value, password: document.getElementById('login-password').value })
+    });
+    const data = await res.json();
+    if(!res.ok) { errEl.textContent = data.error || t('auth.error_credentials'); errEl.classList.remove('hidden'); return; }
+    localStorage.setItem('ggf_token', data.token);
+    localStorage.setItem('ggf_user', JSON.stringify(data.user));
+
+    // ── Persister la langue choisie sur la page login en DB ──────────────
+    const chosenLang = localStorage.getItem('ggf_client_lang') || localStorage.getItem('ggf_lang');
+    if (chosenLang && chosenLang !== 'fr') {
+      // Marquer comme choix explicite de l'utilisateur
+      localStorage.setItem('ggf_client_lang_set', 'true');
+      // Sync silencieuse vers la DB (non bloquante)
+      fetch('/api/user/language', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + data.token },
+        body: JSON.stringify({ lang: chosenLang })
+      }).catch(() => {});
+    } else if (chosenLang === 'fr') {
+      // Même pour le français, marquer le choix explicite pour éviter l'écrasement
+      localStorage.setItem('ggf_client_lang_set', 'true');
+    }
+    // ─────────────────────────────────────────────────────────────────────
+
+    // Check KYC status to determine redirect
+    if ((data.user.kycStatus === 'approved' || data.user.kycStatus === 'verified') && data.user.kycVerified) {
+      window.location.href = '/dashboard';
+    } else if (data.user.kycStatus === 'documents_submitted' || data.user.kycStatus === 'under_review') {
+      window.location.href = '/pending-approval';
+    } else {
+      // KYC pending - need to upload documents
+      window.location.href = '/kyc-verification';
+    }
+  } catch(err) { errEl.textContent = t('auth.error_server'); errEl.classList.remove('hidden'); }
+}
+
+// ===== i18n HELPERS =====
+function applyTranslations() {
+  document.querySelectorAll('[data-t]').forEach(el => {
+    const key = el.getAttribute('data-t');
+    el.textContent = t(key);
+  });
+  // Update country selectors
+  const countrySelect = document.getElementById('reg-country');
+  if (countrySelect) countrySelect.innerHTML = getCountryOptionsHTML();
+  const countryOriginSelect = document.getElementById('reg-country-origin');
+  if (countryOriginSelect) countryOriginSelect.innerHTML = getCountryOptionsHTML();
+  // Update lang button
+  const langBtn = document.getElementById('current-lang-name');
+  const lang = ggfGetLang() || 'fr';
+  const langInfo = GGF_LANG_LIST.find(l => l.code === lang);
+  if (langBtn && langInfo) langBtn.textContent = langInfo.flag + ' ' + langInfo.name;
+  updatePhonePlaceholder();
+}
+
+function updatePhonePlaceholder() {
+  const country = document.getElementById('reg-country');
+  const phoneInput = document.getElementById('reg-phone');
+  if (country && phoneInput && country.value && GGF_COUNTRIES[country.value]) {
+    phoneInput.placeholder = GGF_COUNTRIES[country.value].phone + ' ...';
+  }
+}
+
+function changeLang() {
+  // Forcer l'affichage du sélecteur sans effacer la langue actuelle
+  showLanguageSelector(() => { applyTranslations(); }, true);
+}
+
+if(window.location.pathname === '/register') switchTab('register');
+
+// Country change updates phone prefix
+document.getElementById('reg-country').addEventListener('change', function() {
+  updatePhonePlaceholder();
+  // Vérification en temps réel si le pays est accepté
+  const code = this.value;
+  let warning = document.getElementById('country-warning');
+  if (code && !isAcceptedCountry(code)) {
+    if (!warning) {
+      warning = document.createElement('p');
+      warning.id = 'country-warning';
+      warning.className = 'text-red-500 text-sm mt-1';
+      this.parentNode.appendChild(warning);
+    }
+    warning.textContent = t('auth.country_not_accepted');
+    this.classList.add('border-red-400');
+  } else {
+    if (warning) warning.remove();
+    this.classList.remove('border-red-400');
+  }
+});
+
+// Only allow digits in code input
+document.getElementById('reg-code').addEventListener('input', function(e) {
+  this.value = this.value.replace(/[^0-9]/g, '');
+});
+
+// Init
+showLanguageSelector(() => {
+  applyTranslations();
+  document.getElementById('auth-container').style.display = '';
+});
+if (ggfGetLang()) {
+  applyTranslations();
+  document.getElementById('auth-container').style.display = '';
+}
+</script>
+<!-- Mentions légales RCS -->
+<div class="w-full max-w-md mx-auto mt-6 pb-4 px-2">
+  <p class="text-blue-200/50 text-xs text-center leading-relaxed">
+    <strong class="text-blue-200/70">Global Group Finance SAS</strong> &mdash;
+    Établissement de crédit agréé ACPR &mdash; RCS Paris &mdash; Capital 10 000 000 €.
+  </p>
+</div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+      if (window.GGFTranslate) window.GGFTranslate.init();
+    });
+  </script>
+</body></html>

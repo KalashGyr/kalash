@@ -1,0 +1,203 @@
+/**
+ * GGF Banking - Styles Carte 3D
+ * Version: 2.0.0
+ * Effets 3D, animations, et gradients pour cartes bancaires
+ */
+
+/* ============= CARTE 3D - CONTAINER ============= */
+.card-3d-container {
+  perspective: 1000px;
+  position: relative;
+}
+
+/* ============= CARTE 3D - ELEMENT PRINCIPAL ============= */
+.card-3d {
+  position: relative;
+  width: 100%;
+  height: 240px;
+  transition: transform 0.8s cubic-bezier(0.4, 0.0, 0.2, 1);
+  transform-style: preserve-3d;
+  cursor: pointer;
+}
+
+.card-3d:hover {
+  transform: rotateY(5deg) rotateX(2deg) scale(1.02);
+}
+
+.card-3d.flipped {
+  transform: rotateY(180deg);
+}
+
+/* ============= FACES DE LA CARTE ============= */
+.card-3d-face {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.card-3d-front {
+  transform: rotateY(0deg);
+}
+
+.card-3d-back {
+  transform: rotateY(180deg);
+}
+
+/* ============= GRADIENTS DE CARTE ============= */
+.card-gradient-classic {
+  background: linear-gradient(135deg, #0A2F5C 0%, #1a4a8a 50%, #2563eb 100%);
+  position: relative;
+}
+
+.card-gradient-gold {
+  background: linear-gradient(135deg, #1a1a2e 0%, #16213e 30%, #0f3460 60%, #533483 100%);
+  position: relative;
+}
+
+/* Overlay pour effet métallique */
+.card-gradient-gold::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, transparent 0%, rgba(212,160,23,0.1) 50%, transparent 100%);
+  pointer-events: none;
+}
+
+/* ============= HOLOGRAMME EFFECT ============= */
+.card-hologram {
+  background: linear-gradient(
+    45deg,
+    transparent 30%,
+    rgba(255, 255, 255, 0.1) 50%,
+    transparent 70%
+  );
+  background-size: 200% 200%;
+  animation: hologramShine 3s ease-in-out infinite;
+}
+
+@keyframes hologramShine {
+  0%, 100% {
+    background-position: 0% 0%;
+  }
+  50% {
+    background-position: 100% 100%;
+  }
+}
+
+/* ============= TOGGLE SWITCH ============= */
+.toggle-switch {
+  position: relative;
+  display: inline-block;
+  width: 44px;
+  height: 24px;
+}
+
+.toggle-switch input {
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+
+.toggle-slider {
+  position: absolute;
+  cursor: pointer;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: #cbd5e1;
+  transition: 0.3s;
+  border-radius: 24px;
+}
+
+.toggle-slider:before {
+  position: absolute;
+  content: "";
+  height: 18px;
+  width: 18px;
+  left: 3px;
+  bottom: 3px;
+  background-color: white;
+  transition: 0.3s;
+  border-radius: 50%;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+}
+
+.toggle-switch input:checked + .toggle-slider {
+  background-color: #10b981;
+}
+
+.toggle-switch input:checked + .toggle-slider:before {
+  transform: translateX(20px);
+}
+
+/* ============= GLOW EFFECTS ============= */
+.glow-blue {
+  box-shadow: 0 0 20px rgba(37, 99, 235, 0.15), 0 0 40px rgba(37, 99, 235, 0.05);
+}
+
+.glow-gold {
+  box-shadow: 0 0 20px rgba(212, 160, 23, 0.2), 0 0 40px rgba(212, 160, 23, 0.05);
+}
+
+.glow-green {
+  box-shadow: 0 0 20px rgba(16, 185, 129, 0.15), 0 0 40px rgba(16, 185, 129, 0.05);
+}
+
+/* ============= ANIMATIONS ============= */
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-fadeIn {
+  animation: fadeIn 0.3s ease forwards;
+}
+
+/* ============= RESPONSIVE ============= */
+@media (max-width: 768px) {
+  .card-3d {
+    height: 200px;
+  }
+
+  .card-3d:hover {
+    transform: none; /* Désactiver hover 3D sur mobile */
+  }
+}
+
+/* ============= SKELETON LOADERS ============= */
+.skeleton {
+  background: linear-gradient(90deg, #e2e8f0 25%, #f1f5f9 50%, #e2e8f0 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.5s infinite;
+  border-radius: 0.75rem;
+}
+
+@keyframes shimmer {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+/* ============= GRADIENT GOLD BUTTON ============= */
+.gradient-gold {
+  background: linear-gradient(135deg, #D4A017, #FACC15, #D4A017);
+  background-size: 200% 200%;
+  transition: all 0.3s ease;
+}
+
+.gradient-gold:hover {
+  background-position: right center;
+  box-shadow: 0 8px 20px rgba(212, 160, 23, 0.3);
+}

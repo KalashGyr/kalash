@@ -1,0 +1,2167 @@
+<!DOCTYPE html>
+<html lang="fr" id="html-root">
+<head>
+    <meta charset="UTF-8">
+  <meta name="robots" content="noindex, nofollow, noarchive">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GGF Banking - Connexion Client</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: var(--gradient-primary);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            position: relative;
+        }
+
+        body::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url('data:image/svg+xml,%3Csvg width="60" height="60" viewBox="0 0 60 60" xmlns="http://www.w3.org/2000/svg"%3E%3Cg fill="none" fill-rule="evenodd"%3E%3Cg fill="%23D4A017" fill-opacity="0.05"%3E%3Cpath d="M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z"/%3E%3C/g%3E%3C/g%3E%3C/svg%3E');
+            opacity: 0.4;
+            pointer-events: none;
+        }
+
+        .auth-container {
+            background: white;
+            border-radius: 24px;
+            padding: 40px 30px;
+            max-width: 400px;
+            width: 100%;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            animation: slideUp 0.5s ease-out;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .logo {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .logo-icon {
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(135deg, #D4A017 0%, #FACC15 50%, #D4A017 100%);
+            border-radius: 20px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 36px;
+            color: #0A2F5C;
+            margin-bottom: 15px;
+            box-shadow: 0 10px 30px rgba(212, 160, 23, 0.5);
+        }
+
+        .logo h1 {
+            font-size: 28px;
+            color: #1a202c;
+            margin-bottom: 5px;
+        }
+
+        .logo p {
+            color: #718096;
+            font-size: 14px;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 30px;
+            background: #f7fafc;
+            padding: 5px;
+            border-radius: 12px;
+        }
+
+        .tab {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            background: transparent;
+            color: #718096;
+            font-size: 15px;
+            font-weight: 600;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .tab.active {
+            background: white;
+            color: #0A2F5C;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .form-container {
+            display: none;
+        }
+
+        .form-container.active {
+            display: block;
+            animation: fadeIn 0.3s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+            to {
+                opacity: 1;
+            }
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+        }
+
+        .input-group label {
+            display: block;
+            color: #4a5568;
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .input-wrapper {
+            position: relative;
+        }
+
+        .input-icon {
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #a0aec0;
+            font-size: 18px;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 15px 15px 15px 45px;
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
+            font-size: 15px;
+            transition: all 0.3s ease;
+            background: #f7fafc;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: #0A2F5C;
+            background: white;
+            box-shadow: 0 0 0 3px rgba(10, 47, 92, 0.1);
+        }
+
+        .password-toggle {
+            position: absolute;
+            right: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            color: #a0aec0;
+            cursor: pointer;
+            font-size: 18px;
+        }
+
+        .btn-primary {
+            width: 100%;
+            padding: 16px;
+            background: linear-gradient(135deg, #D4A017 0%, #FACC15 50%, #D4A017 100%);
+            color: #0A2F5C;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(212, 160, 23, 0.4);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(212, 160, 23, 0.6);
+            opacity: 0.95;
+        }
+
+        .btn-primary:active {
+            transform: translateY(0);
+        }
+
+        .btn-primary:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .btn-primary:disabled:hover {
+            transform: none;
+            box-shadow: none;
+        }
+
+        .checkbox-container {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            margin: 20px 0;
+            padding: 15px;
+            background: #f7fafc;
+            border-radius: 12px;
+            border: 2px solid #e2e8f0;
+        }
+
+        .checkbox-container input[type="checkbox"] {
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+            margin-top: 2px;
+            flex-shrink: 0;
+        }
+
+        .checkbox-label {
+            font-size: 13px;
+            color: #4a5568;
+            line-height: 1.6;
+        }
+
+        .checkbox-label a {
+            color: #D4A017;
+            text-decoration: underline;
+            font-weight: 600;
+        }
+
+        .checkbox-label a:hover {
+            color: #FACC15;
+        }
+
+        .forgot-password {
+            text-align: center;
+            margin-top: 15px;
+        }
+
+        .forgot-password a {
+            color: #FACC15;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .forgot-password a:hover {
+            color: #D4A017;
+        }
+
+        .divider {
+            display: flex;
+            align-items: center;
+            margin: 25px 0;
+            color: #a0aec0;
+            font-size: 13px;
+        }
+
+        .divider::before,
+        .divider::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: #e2e8f0;
+        }
+
+        .divider span {
+            padding: 0 15px;
+        }
+
+        .social-login {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        .social-login .social-btn:last-child {
+            grid-column: 1 / -1;
+        }
+
+        .social-btn {
+            padding: 12px;
+            border: 2px solid #e2e8f0;
+            background: white;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        .social-btn:hover {
+            border-color: #D4A017;
+            background: #f7fafc;
+            transform: translateY(-2px);
+        }
+
+        .alert {
+            padding: 12px 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            display: none;
+            font-size: 14px;
+        }
+
+        .alert.error {
+            background: #fed7d7;
+            color: #c53030;
+            border-left: 4px solid #c53030;
+        }
+
+        .alert.success {
+            background: #c6f6d5;
+            color: #22543d;
+            border-left: 4px solid #22543d;
+        }
+
+        .terms {
+            margin-top: 20px;
+            text-align: center;
+            font-size: 12px;
+            color: #718096;
+        }
+
+        .terms a {
+            color: #FACC15;
+            text-decoration: none;
+            font-weight: 500;
+        }
+
+        .terms a:hover {
+            color: #D4A017;
+            text-decoration: underline;
+        }
+
+        @media (max-width: 480px) {
+            .auth-container {
+                padding: 30px 20px;
+            }
+
+            .logo h1 {
+                font-size: 24px;
+            }
+
+            .social-login {
+                grid-template-columns: 1fr;
+            }
+        }
+    
+        /* ═══════════════════════════════════════════════════════
+           BLOC PARRAINAGE — charte GGF (bleu marine + or)
+        ══════════════════════════════════════════════════════════ */
+        /* ═══════════════════════════════════════════════════════
+           BLOC PARRAINAGE — design blanc, checkbox moderne
+        ════════════════════════════════════════════════════════ */
+        .ref-field-wrap {
+            margin: 10px 0 6px;
+        }
+
+        /* Carte blanche checkbox */
+        .ref-card {
+            background: #ffffff;
+            border: 1.5px solid #e2e8f0;
+            border-radius: 14px;
+            padding: 13px 16px;
+            cursor: pointer;
+            transition: border-color .2s, box-shadow .2s;
+            user-select: none;
+        }
+        .ref-card:hover {
+            border-color: #D4A017;
+            box-shadow: 0 2px 10px rgba(212,160,23,.12);
+        }
+        .ref-card.checked {
+            border-color: #D4A017;
+            border-bottom-left-radius: 0;
+            border-bottom-right-radius: 0;
+            box-shadow: 0 2px 8px rgba(212,160,23,.15);
+        }
+
+        /* Ligne checkbox + texte */
+        .ref-card-row {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        /* Checkbox personnalisée ronde */
+        .ref-checkbox-wrap {
+            position: relative;
+            flex-shrink: 0;
+        }
+        .ref-checkbox-input {
+            position: absolute;
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+        .ref-checkbox-box {
+            width: 22px;
+            height: 22px;
+            border: 2px solid #d1d5db;
+            border-radius: 6px;
+            background: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all .2s;
+            flex-shrink: 0;
+        }
+        .ref-checkbox-input:checked + .ref-checkbox-box {
+            background: linear-gradient(135deg, #D4A017, #FACC15);
+            border-color: #D4A017;
+        }
+        .ref-checkbox-box::after {
+            content: '';
+            width: 6px;
+            height: 10px;
+            border: 2px solid white;
+            border-top: none;
+            border-left: none;
+            transform: rotate(45deg) translateY(-1px);
+            opacity: 0;
+            transition: opacity .15s;
+        }
+        .ref-checkbox-input:checked + .ref-checkbox-box::after {
+            opacity: 1;
+        }
+
+        /* Icône cadeau */
+        .ref-card-icon {
+            width: 34px;
+            height: 34px;
+            background: linear-gradient(135deg, #fef3c7, #fde68a);
+            border-radius: 9px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+        .ref-card-icon i { color: #D4A017; font-size: 14px; }
+
+        /* Texte */
+        .ref-card-text { flex: 1; min-width: 0; }
+        .ref-card-title {
+            font-size: 13px;
+            font-weight: 700;
+            color: #1e293b;
+            line-height: 1.3;
+        }
+        .ref-card-sub {
+            font-size: 11px;
+            color: #94a3b8;
+            margin-top: 1px;
+        }
+
+        /* Badge -10% */
+        .ref-card-badge {
+            background: linear-gradient(135deg, #D4A017, #FACC15);
+            color: #1e293b;
+            font-size: 10px;
+            font-weight: 800;
+            padding: 3px 8px;
+            border-radius: 20px;
+            flex-shrink: 0;
+            letter-spacing: .02em;
+        }
+
+        /* Panneau dépliable (sous la carte) */
+        .ref-panel {
+            background: #ffffff;
+            border: 1.5px solid #D4A017;
+            border-top: none;
+            border-radius: 0 0 14px 14px;
+            padding: 14px 16px 16px;
+            overflow: hidden;
+        }
+        .ref-panel[aria-hidden="true"] {
+            display: none;
+        }
+
+        /* Champ code + bouton valider */
+        .ref-input-row {
+            display: flex;
+            gap: 8px;
+            align-items: stretch;
+        }
+        .ref-input-wrap {
+            position: relative;
+            flex: 1;
+        }
+        .ref-input {
+            width: 100%;
+            padding: 12px 42px 12px 14px;
+            border: 1.5px solid #e2e8f0;
+            border-radius: 10px;
+            font-size: 17px;
+            font-weight: 800;
+            font-family: 'Courier New', monospace;
+            letter-spacing: 0.3em;
+            text-transform: uppercase;
+            background: #f8fafc;
+            color: #0A2F5C;
+            transition: border-color .2s, box-shadow .2s, background .2s;
+            outline: none;
+            box-sizing: border-box;
+        }
+        .ref-input::placeholder { color: #cbd5e1; letter-spacing: .2em; font-weight: 400; }
+        .ref-input:focus {
+            border-color: #D4A017;
+            background: #fff;
+            box-shadow: 0 0 0 3px rgba(212,160,23,.13);
+        }
+        .ref-input.valid {
+            border-color: #22c55e;
+            background: #f0fdf4;
+            box-shadow: 0 0 0 3px rgba(34,197,94,.1);
+        }
+        .ref-input.invalid {
+            border-color: #ef4444;
+            background: #fff5f5;
+            box-shadow: 0 0 0 3px rgba(239,68,68,.1);
+        }
+
+        /* Icône statut dans l'input */
+        .ref-input-status {
+            position: absolute;
+            right: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 16px;
+            pointer-events: none;
+            line-height: 1;
+        }
+
+        /* Bouton Valider */
+        .ref-validate-btn {
+            flex-shrink: 0;
+            background: linear-gradient(135deg, #0A2F5C, #1a4a8a);
+            color: #fff;
+            border: none;
+            border-radius: 10px;
+            padding: 0 16px;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: opacity .2s, transform .15s;
+            white-space: nowrap;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .ref-validate-btn:hover { opacity: .88; transform: translateY(-1px); }
+        .ref-validate-btn:active { transform: translateY(0); }
+        .ref-validate-btn:disabled { opacity: .45; cursor: not-allowed; transform: none; }
+
+        /* Feedback + barre */
+        .ref-progress-wrap {
+            height: 3px;
+            background: #f1f5f9;
+            border-radius: 10px;
+            margin-top: 8px;
+            overflow: hidden;
+        }
+        .ref-progress-bar {
+            height: 100%;
+            width: 0;
+            background: linear-gradient(90deg, #D4A017, #FACC15);
+            border-radius: 10px;
+            transition: width .2s, background .3s;
+        }
+        .ref-progress-bar.full    { background: linear-gradient(90deg, #22c55e, #4ade80); }
+        .ref-progress-bar.invalid { background: linear-gradient(90deg, #ef4444, #f87171); }
+
+        .ref-char-count {
+            font-size: 10.5px;
+            color: #94a3b8;
+            text-align: right;
+            margin-top: 4px;
+        }
+        .ref-feedback {
+            min-height: 18px;
+            font-size: 12px;
+            margin-top: 7px;
+            padding: 0 2px;
+            transition: all .2s;
+        }
+        .ref-feedback.valid   { color: #16a34a; font-weight: 600; }
+        .ref-feedback.invalid { color: #dc2626; font-weight: 600; }
+        .ref-feedback.loading { color: #94a3b8; }
+
+        /* Bloc avantages */
+        .ref-benefits {
+            margin-top: 10px;
+            background: linear-gradient(135deg, #fffbeb 0%, #fef9c3 100%);
+            border: 1.5px solid rgba(212,160,23,.4);
+            border-radius: 10px;
+            padding: 10px 12px;
+            animation: refBenefitsIn .3s ease-out;
+        }
+        @keyframes refBenefitsIn {
+            from { opacity:0; transform:translateY(-5px); }
+            to   { opacity:1; transform:translateY(0); }
+        }
+        .ref-benefits-header {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 11.5px;
+            font-weight: 800;
+            color: #92400e;
+            margin-bottom: 7px;
+        }
+        .ref-benefits-header i { color: #D4A017; font-size: 11px; }
+        .ref-benefits-list {
+            list-style: none;
+            padding: 0; margin: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+        .ref-benefits-list li {
+            font-size: 11.5px;
+            color: #78350f;
+            display: flex;
+            align-items: flex-start;
+            gap: 7px;
+            line-height: 1.4;
+        }
+        .ref-benefits-list li::before {
+            content: '✓';
+            color: #D4A017;
+            font-weight: 800;
+            flex-shrink: 0;
+            margin-top: 1px;
+        }
+        /* ═══════════════════════════════════════════════════════ */
+
+        /* Sélecteur de langue */
+        .lang-selector-wrap {
+            margin-top: 20px;
+            text-align: center;
+        }
+        .lang-selector-wrap label {
+            font-size: .75rem;
+            color: #94a3b8;
+            margin-bottom: 6px;
+            display: block;
+        }
+        .lang-selector {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            justify-content: center;
+        }
+        .lang-btn {
+            background: #f8fafc;
+            border: 1.5px solid #e2e8f0;
+            border-radius: 8px;
+            padding: 4px 10px;
+            font-size: .72rem;
+            font-weight: 600;
+            color: #475569;
+            cursor: pointer;
+            transition: all .15s;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+        .lang-btn:hover, .lang-btn.active {
+            background: #6366f1;
+            border-color: #6366f1;
+            color: #fff;
+        }
+
+        /* ═══════════════════════════ OFFER SELECTION CARDS ═══════════════════════════ */
+        .offer-selection-wrap {
+            margin-bottom: 24px;
+        }
+        .offer-selection-title {
+            text-align: center;
+            font-size: 15px;
+            font-weight: 700;
+            color: #1a202c;
+            margin-bottom: 6px;
+        }
+        .offer-selection-sub {
+            text-align: center;
+            font-size: 12px;
+            color: #718096;
+            margin-bottom: 14px;
+        }
+        .offer-cards-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 8px;
+        }
+        .offer-card-item {
+            border: 2px solid #e2e8f0;
+            border-radius: 14px;
+            padding: 12px 8px;
+            cursor: pointer;
+            transition: all 0.25s ease;
+            text-align: center;
+            position: relative;
+            background: #f7fafc;
+            user-select: none;
+        }
+        .offer-card-item:hover {
+            border-color: #0A2F5C;
+            background: #eef2ff;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 16px rgba(10,47,92,0.10);
+        }
+        .offer-card-item.selected {
+            border-color: #D4A017;
+            background: linear-gradient(135deg, #fffbeb 0%, #fef9c3 100%);
+            box-shadow: 0 4px 20px rgba(212,160,23,0.25);
+            transform: translateY(-3px);
+        }
+        .offer-card-item.selected .offer-card-name {
+            color: #92400e;
+        }
+        .offer-card-item.offer-business.selected {
+            border-color: #0A2F5C;
+            background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%);
+            box-shadow: 0 4px 20px rgba(10,47,92,0.20);
+        }
+        .offer-card-item.offer-business.selected .offer-card-name {
+            color: #1e3a5f;
+        }
+        .offer-card-badge-popular {
+            position: absolute;
+            top: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: linear-gradient(135deg, #D4A017, #FACC15);
+            color: #0A2F5C;
+            font-size: 9px;
+            font-weight: 800;
+            padding: 2px 8px;
+            border-radius: 20px;
+            white-space: nowrap;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .offer-card-icon {
+            font-size: 24px;
+            margin-bottom: 4px;
+            display: block;
+        }
+        .offer-card-name {
+            font-size: 12px;
+            font-weight: 800;
+            color: #1a202c;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 3px;
+        }
+        .offer-card-price {
+            font-size: 16px;
+            font-weight: 800;
+            color: #0A2F5C;
+            margin-bottom: 2px;
+        }
+        .offer-card-price span {
+            font-size: 10px;
+            font-weight: 500;
+            color: #718096;
+        }
+        .offer-card-features {
+            font-size: 10px;
+            color: #4a5568;
+            line-height: 1.4;
+            margin-top: 4px;
+        }
+        .offer-card-check {
+            display: none;
+            position: absolute;
+            top: 6px;
+            right: 6px;
+            width: 18px;
+            height: 18px;
+            background: #D4A017;
+            border-radius: 50%;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 10px;
+        }
+        .offer-card-item.selected .offer-card-check {
+            display: flex;
+        }
+        .offer-card-item.offer-business.selected .offer-card-check {
+            background: #0A2F5C;
+        }
+        /* ══════════════════════════════════════════════════════════════════════════════ */
+
+    </style>
+
+    <!-- ═══ DICTIONNAIRE AUTH INLINE (indépendant du réseau) + TRADUCTION IMMÉDIATE ═══ -->
+    <!-- NOTE: i18n.js n'est PAS chargé ici pour éviter qu'il écrase les traductions -->
+    <script>
+    // Langues supportées + détection navigateur (copie légère, sans dépendance externe)
+    function ggfDetectBrowserLang() {
+        var supported = ['fr','en','es','pt','de','it','nl','pl','ro','el','sv','da','no','fi','hu','cs','bg','hr','sk','sl','lt','lv','et','tr','ar','ru','uk'];
+        var nav = ((navigator.language || navigator.userLanguage || 'fr').toLowerCase().split('-')[0]);
+        return supported.indexOf(nav) !== -1 ? nav : 'fr';
+    }
+    function ggfGetLang() {
+        return localStorage.getItem('ggf_client_lang') || localStorage.getItem('ggf_lang') || null;
+    }
+    function ggfActiveLang() { return ggfGetLang() || ggfDetectBrowserLang(); }
+
+    // Dictionnaire complet pour cette page — inline, aucune dépendance réseau
+const GGF_AUTH_T = {
+  'auth.welcome':{'fr':'Bienvenue sur votre espace client','en':'Welcome to your client area','es':'Bienvenido a su área de cliente','pt':'Bem-vindo à sua área de cliente','de':'Willkommen in Ihrem Kundenbereich','it':'Benvenuto nella tua area cliente','nl':'Welkom in uw klantgebied','pl':'Witamy w Twoim obszarze klienta','ro':'Bun venit în zona de client','el':'Καλωσήρθατε στην περιοχή σας','sv':'Välkommen till ditt kundområde','da':'Velkommen til dit kundeområde','no':'Velkommen til ditt kundeområde','fi':'Tervetuloa asiakasalueellesi','hu':'Üdvözöljük az ügyfélterületén','cs':'Vítejte ve svém klientském prostoru','bg':'Добре дошли в клиентската зона','hr':'Dobrodošli u vaše korisničko područje','tr':'Müşteri alanınıza hoş geldiniz','ru':'Добро пожаловать в личный кабинет','ar':'مرحباً بك في منطقة العميل','uk':'Ласкаво просимо до вашої клієнтської зони'},
+  'auth.tab_login':{'fr':'Connexion','en':'Login','es':'Iniciar sesión','pt':'Entrar','de':'Anmelden','it':'Accedi','nl':'Inloggen','pl':'Zaloguj','ro':'Conectare','el':'Σύνδεση','sv':'Logga in','da':'Log ind','no':'Logg inn','fi':'Kirjaudu','hu':'Bejelentkezés','cs':'Přihlásit','bg':'Вход','hr':'Prijava','tr':'Giriş','ru':'Вход','ar':'تسجيل الدخول','uk':'Вхід'},
+  'auth.tab_register':{'fr':'Inscription','en':'Sign up','es':'Registrarse','pt':'Registrar','de':'Registrieren','it':'Registrati','nl':'Registreren','pl':'Rejestracja','ro':'Înregistrare','el':'Εγγραφή','sv':'Registrera','da':'Tilmeld','no':'Registrer','fi':'Rekisteröidy','hu':'Regisztráció','cs':'Registrace','bg':'Регистрация','hr':'Registracija','tr':'Kayıt','ru':'Регистрация','ar':'التسجيل','uk':'Реєстрація'},
+  'auth.invited':{'fr':'Vous avez été invité !','en':'You have been invited!','es':'¡Ha sido invitado!','pt':'Você foi convidado!','de':'Sie wurden eingeladen!','it':'Sei stato invitato!','nl':'U bent uitgenodigd!','pl':'Zostałeś zaproszony!','ro':'Ați fost invitat!','el':'Έχετε προσκληθεί!','sv':'Du har blivit inbjuden!','da':'Du er blevet inviteret!','no':'Du har blitt invitert!','fi':'Sinut on kutsuttu!','hu':'Meghívtak!','cs':'Byli jste pozváni!','bg':'Поканени сте!','hr':'Pozvani ste!','tr':'Davet edildiniz!','ru':'Вас пригласили!','ar':'لقد تمت دعوتك!','uk':'Вас запросили!'},
+  'auth.banner_discount':{'fr':'Ouvrez votre compte avec ce lien de parrainage et bénéficiez de 10% de réduction sur les frais de dossier de votre premier crédit.','en':'Open your account with this referral link and get a 10% discount on the processing fees of your first credit.','es':'Abra su cuenta con este enlace de referido y obtenga un 10% de descuento en las comisiones de su primer crédito.','pt':'Abra sua conta com este link de indicação e obtenha 10% de desconto nas taxas do seu primeiro crédito.','de':'Eröffnen Sie Ihr Konto mit diesem Empfehlungslink und erhalten Sie 10% Rabatt auf die Bearbeitungsgebühren Ihres ersten Kredits.','it':'Apri il tuo conto con questo link referral e ottieni uno sconto del 10% sulle spese di istruttoria del tuo primo credito.','nl':'Open uw rekening met deze verwijzingslink en krijg 10% korting op de dossierkosten van uw eerste krediet.','pl':'Otwórz konto z tym linkiem polecającym i uzyskaj 10% zniżki na opłaty za swój pierwszy kredyt.','ro':'Deschideți contul cu acest link de recomandare și obțineți o reducere de 10% la taxele de dosar.','sv':'Öppna ditt konto med denna remisslänk och få 10% rabatt på handläggningsavgifterna för ditt första lån.','da':'Åbn din konto med dette henvisningslink og få 10% rabat på behandlingsgebyrerne.','no':'Åpne kontoen din med denne vervningslenken og få 10% rabatt på behandlingsgebyrene.','fi':'Avaa tili tällä suosittelulinkillä ja saat 10% alennuksen ensimmäisen lainasi käsittelymaksuista.','hu':'Nyissa meg fiókját ezzel az ajánlói linkkel, és kapjon 10% kedvezményt az első hitel feldolgozási díjából.','cs':'Otevřete účet s tímto referenčním odkazem a získejte 10% slevu na poplatky za zpracování prvního úvěru.','bg':'Отворете сметка с тази препоръчителна връзка и получете 10% отстъпка от таксите за обработка.','hr':'Otvorite račun ovim referalnim linkom i dobijte 10% popusta na naknade za obradu prvog kredita.','el':'Ανοίξτε τον λογαριασμό σας με αυτόν τον σύνδεσμο και αποκτήστε 10% έκπτωση στα έξοδα επεξεργασίας.','tr':'Bu referans bağlantısıyla hesabınızı açın ve ilk kredinizin işlem ücretlerinde %10 indirim alın.','ru':'Откройте счёт по этой реферальной ссылке и получите 10% скидку на комиссию за обработку.','ar':'افتح حسابك بهذا الرابط التحويلي واحصل على خصم 10% على رسوم معالجة أول قرض لك.','uk':'Відкрийте рахунок за цим реферальним посиланням і отримайте знижку 10% на комісію за обробку.'},
+  'auth.email_or_phone':{'fr':'Email ou Numéro de téléphone','en':'Email or Phone number','es':'Email o número de teléfono','pt':'Email ou número de telefone','de':'E-Mail oder Telefonnummer','it':'Email o numero di telefono','nl':'E-mail of telefoonnummer','pl':'Email lub numer telefonu','ro':'Email sau număr de telefon','el':'Email ή αριθμός τηλεφώνου','sv':'E-post eller telefonnummer','da':'E-mail eller telefonnummer','no':'E-post eller telefonnummer','fi':'Sähköposti tai puhelinnumero','hu':'E-mail vagy telefonszám','cs':'E-mail nebo telefon','bg':'Имейл или телефон','hr':'E-mail ili telefon','tr':'E-posta veya telefon','ru':'Email или телефон','ar':'البريد الإلكتروني أو الهاتف','uk':'Email або телефон'},
+  'auth.password':{'fr':'Mot de passe','en':'Password','es':'Contraseña','pt':'Senha','de':'Passwort','it':'Password','nl':'Wachtwoord','pl':'Hasło','ro':'Parolă','el':'Κωδικός','sv':'Lösenord','da':'Adgangskode','no':'Passord','fi':'Salasana','hu':'Jelszó','cs':'Heslo','bg':'Парола','hr':'Lozinka','tr':'Şifre','ru':'Пароль','ar':'كلمة المرور','uk':'Пароль'},
+  'auth.login_btn':{'fr':'Se connecter','en':'Sign in','es':'Iniciar sesión','pt':'Entrar','de':'Anmelden','it':'Accedi','nl':'Inloggen','pl':'Zaloguj się','ro':'Conectare','el':'Σύνδεση','sv':'Logga in','da':'Log ind','no':'Logg inn','fi':'Kirjaudu sisään','hu':'Bejelentkezés','cs':'Přihlásit se','bg':'Влезте','hr':'Prijavite se','tr':'Giriş yap','ru':'Войти','ar':'تسجيل الدخول','uk':'Увійти'},
+  'auth.forgot_password':{'fr':'Mot de passe oublié ?','en':'Forgot password?','es':'¿Olvidó su contraseña?','pt':'Esqueceu a senha?','de':'Passwort vergessen?','it':'Password dimenticata?','nl':'Wachtwoord vergeten?','pl':'Zapomniałeś hasła?','ro':'Ați uitat parola?','el':'Ξεχάσατε τον κωδικό;','sv':'Glömt lösenordet?','da':'Glemt adgangskode?','no':'Glemt passord?','fi':'Unohditko salasanan?','hu':'Elfelejtette a jelszavát?','cs':'Zapomněli jste heslo?','bg':'Забравена парола?','hr':'Zaboravili ste lozinku?','tr':'Şifrenizi mi unuttunuz?','ru':'Забыли пароль?','ar':'نسيت كلمة المرور؟','uk':'Забули пароль?'},
+  'auth.choose_lang':{'fr':'🌐 Choisissez votre langue / Choose your language','en':'🌐 Choose your language','es':'🌐 Elija su idioma','pt':'🌐 Escolha o seu idioma','de':'🌐 Wählen Sie Ihre Sprache','it':'🌐 Scegli la tua lingua','nl':'🌐 Kies uw taal','pl':'🌐 Wybierz język','ro':'🌐 Alegeți limba','el':'🌐 Επιλέξτε γλώσσα','sv':'🌐 Välj ditt språk','da':'🌐 Vælg dit sprog','no':'🌐 Velg ditt språk','fi':'🌐 Valitse kielesi','hu':'🌐 Válassza meg a nyelvét','cs':'🌐 Zvolte jazyk','bg':'🌐 Изберете език','hr':'🌐 Odaberite jezik','tr':'🌐 Dilinizi seçin','ru':'🌐 Выберите язык','ar':'🌐 اختر لغتك','uk':'🌐 Оберіть мову'},
+  'auth.or_continue':{'fr':'ou continuer avec','en':'or continue with','es':'o continuar con','pt':'ou continuar com','de':'oder weiter mit','it':'o continua con','nl':'of doorgaan met','pl':'lub kontynuuj z','ro':'sau continuați cu','sv':'eller fortsätt med','da':'eller fortsæt med','no':'eller fortsett med','fi':'tai jatka','hu':'vagy folytasd','cs':'nebo pokračovat s','bg':'или продължете с','el':'ή συνέχεια με','hr':'ili nastavi sa','tr':'veya devam et','ru':'или продолжить через','ar':'أو تابع مع','uk':'або продовжити через'},
+  'auth.full_name':{'fr':'Nom complet','en':'Full name','es':'Nombre completo','pt':'Nome completo','de':'Vollständiger Name','it':'Nome completo','nl':'Volledige naam','pl':'Pełne imię i nazwisko','ro':'Nume complet','sv':'Fullständigt namn','da':'Fuldt navn','no':'Fullt navn','fi':'Koko nimi','hu':'Teljes név','cs':'Celé jméno','bg':'Пълно име','el':'Πλήρες όνομα','hr':'Puno ime','tr':'Tam ad','ru':'Полное имя','ar':'الاسم الكامل','uk':'Повне ім\'я'},
+  'auth.phone':{'fr':'Téléphone','en':'Phone number','es':'Teléfono','pt':'Telefone','de':'Telefon','it':'Telefono','nl':'Telefoonnummer','pl':'Telefon','ro':'Telefon','el':'Τηλέφωνο','sv':'Telefonnummer','da':'Telefonnummer','no':'Telefonnummer','fi':'Puhelinnumero','hu':'Telefonszám','cs':'Telefon','bg':'Телефон','hr':'Telefon','tr':'Telefon','ru':'Телефон','ar':'الهاتف','uk':'Телефон'},
+  'auth.email':{'fr':'Adresse e-mail','en':'Email address','es':'Correo electronico','pt':'Endereco de e-mail','de':'E-Mail-Adresse','it':'Indirizzo e-mail','nl':'E-mailadres','pl':'Adres e-mail','ro':'Adresa de e-mail','el':'Email','sv':'E-postadress','da':'E-mailadresse','no':'E-postadresse','fi':'Sahkopostiosoite','hu':'E-mail cim','cs':'E-mailova adresa','bg':'Imeil adres','hr':'E-mail adresa','tr':'E-posta adresi','ru':'Адрес электронной почты','ar':'عنوان البريد الإلكتروني','uk':'Адреса електронної пошти'},
+  'auth.confirm_password':{'fr':'Confirmer le mot de passe','en':'Confirm password','es':'Confirmar contraseña','pt':'Confirmar senha','de':'Passwort bestätigen','it':'Conferma password','nl':'Wachtwoord bevestigen','pl':'Potwierdź hasło','ro':'Confirmați parola','el':'Επιβεβαίωση κωδικού','sv':'Bekräfta lösenord','da':'Bekræft adgangskode','no':'Bekreft passord','fi':'Vahvista salasana','hu':'Jelszó megerősítése','cs':'Potvrdit heslo','bg':'Потвърдете паролата','hr':'Potvrdi lozinku','tr':'Şifreyi onayla','ru':'Подтвердите пароль','ar':'تأكيد كلمة المرور','uk':'Підтвердіть пароль'},
+  'ref.has_code':{'fr':'J\'ai un code de parrainage','en':'I have a referral code','es':'Tengo un código de referido','pt':'Tenho um código de indicação','de':'Ich habe einen Empfehlungscode','it':'Ho un codice referral','nl':'Ik heb een verwijzingscode','pl':'Mam kod polecający','ro':'Am un cod de recomandare','el':'Έχω κωδικό παραπομπής','sv':'Jag har en remisskod','da':'Jeg har en henvisningskode','no':'Jeg har en vervekode','fi':'Minulla on suosittelukoodi','hu':'Van ajánlókódom','cs':'Mám referral kód','bg':'Имам реферален код','hr':'Imam referalni kod','tr':'Referans kodum var','ru':'У меня есть реферальный код','ar':'لدي رمز إحالة','uk':'У мене є реферальний код'},
+  'ref.optional':{'fr':'Optionnel · Réductions & avantages exclusifs','en':'Optional · Discounts & exclusive benefits','es':'Opcional · Descuentos y beneficios exclusivos','pt':'Opcional · Descontos e benefícios exclusivos','de':'Optional · Rabatte & exklusive Vorteile','it':'Opzionale · Sconti e vantaggi esclusivi','nl':'Optioneel · Kortingen & exclusieve voordelen','pl':'Opcjonalne · Zniżki i wyłączne korzyści','ro':'Opțional · Reduceri și beneficii exclusive','el':'Προαιρετικό · Εκπτώσεις & αποκλειστικά πλεονεκτήματα','sv':'Valfritt · Rabatter och exklusiva förmåner','da':'Valgfrit · Rabatter og eksklusive fordele','no':'Valgfritt · Rabatter og eksklusive fordeler','fi':'Valinnainen · Alennukset ja eksklusiiviset edut','hu':'Opcionális · Kedvezmények és kizárólagos előnyök','cs':'Volitelné · Slevy a exkluzivní výhody','bg':'По желание · Отстъпки и ексклузивни предимства','hr':'Neobavezno · Popusti i ekskluzivne pogodnosti','tr':'İsteğe bağlı · İndirimler ve ayrıcalıklar','ru':'Необязательно · Скидки и эксклюзивные преимущества','ar':'اختياري · خصومات ومزايا حصرية','uk':'Необов\'язково · Знижки та ексклюзивні переваги'},
+  'ref.validate':{'fr':'Valider','en':'Validate','es':'Validar','pt':'Validar','de':'Bestätigen','it':'Convalida','nl':'Valideren','pl':'Zatwierdź','ro':'Validați','sv':'Validera','da':'Valider','no':'Valider','fi':'Vahvista','hu':'Érvényesít','cs':'Ověřit','bg':'Потвърди','el':'Επικύρωση','hr':'Potvrdi','tr':'Doğrula','ru':'Подтвердить','ar':'التحقق','uk':'Підтвердити'},
+  'ref.chars_count':{'fr':'caractères','en':'characters','es':'caracteres','pt':'caracteres','de':'Zeichen','it':'caratteri','nl':'tekens','pl':'znaki','ro':'caractere','sv':'tecken','da':'tegn','no':'tegn','fi':'merkkiä','hu':'karakter','cs':'znaků','bg':'символа','el':'χαρακτήρες','hr':'znakova','tr':'karakter','ru':'символов','ar':'أحرف','uk':'символів'},
+  'ref.benefits':{'fr':'Avantages du parrainage','en':'Referral benefits','es':'Beneficios del referido','pt':'Benefícios da indicação','de':'Empfehlungsvorteile','it':'Vantaggi referral','nl':'Verwijzingsvoordelen','pl':'Korzyści z polecenia','ro':'Beneficii de recomandare','sv':'Remissförmåner','da':'Henvisningsfordele','no':'Vervningsfordeler','fi':'Suosittelun edut','hu':'Ajánlási előnyök','cs':'Výhody doporučení','bg':'Предимства при препоръка','el':'Οφέλη παραπομπής','hr':'Prednosti preporuke','tr':'Referans avantajları','ru':'Преимущества реферала','ar':'فوائد الإحالة','uk':'Переваги реферала'},
+  'auth.terms_accept':{'fr':'En créant un compte, j\'accepte les ','en':'By creating an account, I accept the ','es':'Al crear una cuenta, acepto los ','pt':'Ao criar uma conta, aceito os ','de':'Mit der Kontoeröffnung akzeptiere ich die ','it':'Creando un account, accetto i ','nl':'Door een account te maken, accepteer ik de ','pl':'Tworząc konto, akceptuję ','ro':'Prin crearea unui cont, accept ','sv':'Genom att skapa ett konto godkänner jag ','da':'Ved at oprette en konto accepterer jeg ','no':'Ved å opprette en konto godtar jeg ','fi':'Luomalla tilin hyväksyn ','hu':'Fiók létrehozásával elfogadom a ','cs':'Vytvořením účtu přijímám ','bg':'Създавайки акаунт, приемам ','el':'Δημιουργώντας λογαριασμό, αποδέχομαι τους ','hr':'Stvaranjem računa prihvaćam ','tr':'Hesap oluşturarak kabul ediyorum ','ru':'Создавая аккаунт, я принимаю ','ar':'بإنشاء حساب، أوافق على ','uk':'Створюючи акаунт, я приймаю '},
+  'auth.terms_cgu':{'fr':'Conditions Générales d\'Utilisation','en':'Terms and Conditions','es':'Términos y Condiciones','pt':'Termos e Condições','de':'Allgemeine Geschäftsbedingungen','it':'Termini e Condizioni','nl':'Algemene Voorwaarden','pl':'Regulamin','ro':'Termeni și Condiții','sv':'Allmänna villkor','da':'Vilkår og betingelser','no':'Vilkår og betingelser','fi':'Käyttöehdot','hu':'Általános feltételek','cs':'Obchodní podmínky','bg':'Общи условия','el':'Όροι και Προϋποθέσεις','hr':'Uvjeti korištenja','tr':'Şartlar ve Koşullar','ru':'Условия использования','ar':'الشروط والأحكام','uk':'Загальні умови'},
+  'auth.terms_of':{'fr':' et la ','en':' and the ','es':' y la ','pt':' e a ','de':' und die ','it':' e l\'','nl':' en het ','pl':' i ','ro':' și ','sv':' och ','da':' og ','no':' og ','fi':' ja ','hu':' és az ','cs':' a ','bg':' и ','el':' και την ','hr':' i ','tr':' ve ','ru':' и ','ar':' و ','uk':' та '},
+  'auth.terms_privacy':{'fr':'Politique de confidentialité','en':'Privacy Policy','es':'Política de privacidad','pt':'Política de privacidade','de':'Datenschutzrichtlinie','it':'Informativa sulla privacy','nl':'Privacybeleid','pl':'Polityka prywatności','ro':'Politica de confidențialitate','sv':'Integritetspolicy','da':'Privatlivspolitik','no':'Personvernpolicy','fi':'Tietosuojakäytäntö','hu':'Adatvédelmi irányelv','cs':'Zásady ochrany osobních údajů','bg':'Политика за поверителност','el':'Πολιτική Απορρήτου','hr':'Politika privatnosti','tr':'Gizlilik Politikası','ru':'Политика конфиденциальности','ar':'سياسة الخصوصية','uk':'Політика конфіденційності'},
+  'auth.register_btn':{'fr':'Créer mon compte','en':'Create my account','es':'Crear mi cuenta','pt':'Criar minha conta','de':'Mein Konto erstellen','it':'Crea il mio account','nl':'Mijn account aanmaken','pl':'Utwórz moje konto','ro':'Creați contul meu','el':'Δημιουργία λογαριασμού','sv':'Skapa mitt konto','da':'Opret min konto','no':'Opprett min konto','fi':'Luo tilini','hu':'Fiókom létrehozása','cs':'Vytvořit účet','bg':'Създай акаунт','hr':'Kreiraj moj račun','tr':'Hesabımı oluştur','ru':'Создать аккаунт','ar':'إنشاء حسابي','uk':'Створити акаунт'},
+  'auth.email_or_phone_placeholder':{'fr':'Saisir votre email ou numéro','en':'Enter your email or number','es':'Ingrese su email o número','pt':'Digite seu email ou número','de':'E-Mail oder Telefonnummer eingeben','it':'Inserisci email o numero','nl':'E-mail of nummer invoeren','pl':'Wpisz email lub numer','ro':'Introduceți emailul sau numărul','el':'Εισάγετε email ή αριθμό','sv':'Ange e-post eller nummer','da':'Angiv email eller nummer','no':'Skriv inn e-post eller nummer','fi':'Syötä sähköposti tai numero','hu':'Adja meg az e-mailt vagy a számot','cs':'Zadejte e-mail nebo číslo','bg':'Въведете имейл или номер','hr':'Unesite email ili broj','tr':'E-posta veya numara girin','ru':'Введите email или номер','ar':'أدخل البريد أو الرقم','uk':'Введіть email або номер'},
+  'auth.password_placeholder':{'fr':'Saisir votre mot de passe','en':'Enter your password','es':'Ingrese su contraseña','pt':'Digite sua senha','de':'Passwort eingeben','it':'Inserisci la password','nl':'Wachtwoord invoeren','pl':'Wpisz hasło','ro':'Introduceți parola','el':'Εισάγετε τον κωδικό σας','sv':'Ange ditt lösenord','da':'Angiv adgangskode','no':'Skriv inn passord','fi':'Syötä salasana','hu':'Adja meg a jelszavát','cs':'Zadejte heslo','bg':'Въведете парола','hr':'Unesite lozinku','tr':'Şifrenizi girin','ru':'Введите пароль','ar':'أدخل كلمة المرور','uk':'Введіть пароль'},
+  'auth.full_name_placeholder':{'fr':'Prénom et nom','en':'First and last name','es':'Nombre y apellido','pt':'Nome e sobrenome','de':'Vor- und Nachname','it':'Nome e cognome','nl':'Voor- en achternaam','pl':'Imię i nazwisko','ro':'Prenume și nume','sv':'Förnamn och efternamn','da':'Fornavn og efternavn','no':'Fornavn og etternavn','fi':'Etunimi ja sukunimi','hu':'Kereszt- és vezetéknév','cs':'Jméno a příjmení','bg':'Ime i familiya','el':'Όνομα και επώνυμο','hr':'Ime i prezime','tr':'Ad ve soyad','ru':'Имя и фамилия','ar':'الاسم الأول والأخير','uk':'Ім\'я та прізвище'},
+  'auth.phone_placeholder':{'fr':'+33 6 12 34 56 78','en':'+1 234 567 8900','es':'+34 612 345 678','pt':'+351 912 345 678','de':'+49 151 12345678','it':'+39 333 1234567','nl':'+31 6 12345678','pl':'+48 123 456 789','ro':'+40 712 345 678','el':'+30 69 1234 5678','sv':'+46 70 123 45 67','da':'+45 12 34 56 78','no':'+47 123 45 678','fi':'+358 40 1234567','hu':'+36 30 123 4567','cs':'+420 123 456 789','bg':'+359 88 123 4567','hr':'+385 91 234 5678','tr':'+90 532 123 45 67','ru':'+7 900 123-45-67','ar':'+966 50 123 4567','uk':'+380 50 123 4567'},
+  'auth.password_min_placeholder':{'fr':'Minimum 8 caractères','en':'Minimum 8 characters','es':'Mínimo 8 caracteres','pt':'Mínimo 8 caracteres','de':'Mindestens 8 Zeichen','it':'Minimo 8 caratteri','nl':'Minimaal 8 tekens','pl':'Minimum 8 znaków','ro':'Minimum 8 caractere','sv':'Minst 8 tecken','da':'Mindst 8 tegn','no':'Minst 8 tegn','fi':'Vähintään 8 merkkiä','hu':'Minimum 8 karakter','cs':'Minimálně 8 znaků','bg':'Минимум 8 символа','el':'Τουλάχιστον 8 χαρακτήρες','hr':'Najmanje 8 znakova','tr':'En az 8 karakter','ru':'Минимум 8 символов','ar':'8 أحرف على الأقل','uk':'Мінімум 8 символів'},
+  'auth.confirm_password_placeholder':{'fr':'Retapez votre mot de passe','en':'Re-enter your password','es':'Vuelva a ingresar su contraseña','pt':'Redigite sua senha','de':'Passwort wiederholen','it':'Reinserisci la password','nl':'Herhaal uw wachtwoord','pl':'Wpisz ponownie hasło','ro':'Reintroduceți parola','sv':'Upprepa lösenordet','da':'Gentag adgangskode','no':'Gjenta passord','fi':'Toista salasana','hu':'Jelszó ismét','cs':'Zopakujte heslo','bg':'Повторете паролата','el':'Επαναλάβετε τον κωδικό σας','hr':'Ponovi lozinku','tr':'Şifreyi tekrar girin','ru':'Повторите пароль','ar':'أعد إدخال كلمة المرور','uk':'Повторіть пароль'},
+  'auth.title_page':{'fr':'GGF Banking — Connexion Client','en':'GGF Banking — Client Login','es':'GGF Banking — Inicio de sesión','pt':'GGF Banking — Login do cliente','de':'GGF Banking — Kundenanmeldung','it':'GGF Banking — Accesso cliente','nl':'GGF Banking — Klantlogin','pl':'GGF Banking — Logowanie klienta','ro':'GGF Banking — Autentificare client','sv':'GGF Banking — Kundinloggning','da':'GGF Banking — Kundelogin','no':'GGF Banking — Kundeinnlogging','fi':'GGF Banking — Asiakaskirjautuminen','hu':'GGF Banking — Ügyfélbejelentkezés','cs':'GGF Banking — Přihlášení klienta','bg':'GGF Banking — Вход на клиент','el':'GGF Banking — Σύνδεση Πελάτη','hr':'GGF Banking — Prijava klijenta','tr':'GGF Banking — Müşteri Girişi','ru':'GGF Banking — Вход клиента','ar':'GGF Banking — تسجيل دخول العميل','uk':'GGF Banking — Вхід клієнта'},
+  'msg.login_success':{'fr':'Connexion réussie ! Redirection...','en':'Login successful! Redirecting...','es':'¡Inicio de sesión exitoso! Redirigiendo...','pt':'Login bem-sucedido! Redirecionando...','de':'Anmeldung erfolgreich! Weiterleitung...','it':'Accesso riuscito! Reindirizzamento...','nl':'Succesvol ingelogd! Doorsturen...','pl':'Logowanie pomyślne! Przekierowanie...','ro':'Autentificare reușită! Redirecționare...','sv':'Inloggning lyckades! Omdirigerar...','da':'Login lykkedes! Omdirigerer...','no':'Innlogging vellykket! Omdirigerer...','fi':'Kirjautuminen onnistui! Ohjataan...','hu':'Sikeres bejelentkezés! Átirányítás...','cs':'Přihlášení úspěšné! Přesměrování...','bg':'Успешен вход! Пренасочване...','el':'Επιτυχής σύνδεση! Ανακατεύθυνση...','hr':'Prijava uspješna! Preusmjeravanje...','tr':'Giriş başarılı! Yönlendiriliyor...','ru':'Вход выполнен! Перенаправление...','ar':'تم تسجيل الدخول! جارٍ التوجيه...','uk':'Вхід успішний! Перенаправлення...'},
+  'msg.wrong_credentials':{'fr':'Identifiants incorrects','en':'Invalid credentials','es':'Credenciales incorrectas','pt':'Credenciais inválidas','de':'Ungültige Anmeldedaten','it':'Credenziali non valide','nl':'Ongeldige inloggegevens','pl':'Nieprawidłowe dane logowania','ro':'Date de autentificare incorecte','sv':'Felaktiga inloggningsuppgifter','da':'Forkerte loginoplysninger','no':'Feil påloggingsopplysninger','fi':'Virheelliset kirjautumistiedot','hu':'Helytelen bejelentkezési adatok','cs':'Nesprávné přihlašovací údaje','bg':'Грешни данни за вход','el':'Λανθασμένα στοιχεία σύνδεσης','hr':'Pogrešni podaci za prijavu','tr':'Yanlış kimlik bilgileri','ru':'Неверные учётные данные','ar':'بيانات الاعتماد غير صالحة','uk':'Невірні облікові дані'},
+  'msg.register_success':{'fr':'Compte créé avec succès ! Redirection...','en':'Account created successfully! Redirecting...','es':'¡Cuenta creada con éxito! Redirigiendo...','pt':'Conta criada com sucesso! Redirecionando...','de':'Konto erfolgreich erstellt! Weiterleitung...','it':'Account creato con successo! Reindirizzamento...','nl':'Account succesvol aangemaakt! Doorsturen...','pl':'Konto utworzone pomyślnie! Przekierowanie...','ro':'Cont creat cu succes! Redirecționare...','sv':'Konto skapat! Omdirigerar...','da':'Konto oprettet! Omdirigerer...','no':'Konto opprettet! Omdirigerer...','fi':'Tili luotu onnistuneesti! Ohjataan...','hu':'Fiók sikeresen létrehozva! Átirányítás...','cs':'Účet úspěšně vytvořen! Přesměrování...','bg':'Акаунтът е създаден успешно! Пренасочване...','el':'Ο λογαριασμός δημιουργήθηκε! Ανακατεύθυνση...','hr':'Račun uspješno stvoren! Preusmjeravanje...','tr':'Hesap başarıyla oluşturuldu! Yönlendiriliyor...','ru':'Аккаунт успешно создан! Перенаправление...','ar':'تم إنشاء الحساب! جارٍ التوجيه...','uk':'Акаунт створено успішно! Перенаправлення...'},
+  'auth.passwords_match':{'fr':'Les mots de passe correspondent','en':'Passwords match','es':'Las contraseñas coinciden','pt':'As senhas coincidem','de':'Passwörter stimmen überein','it':'Le password corrispondono','nl':'Wachtwoorden komen overeen','pl':'Hasła są zgodne','ro':'Parolele se potrivesc','sv':'Lösenorden stämmer','da':'Adgangskoderne matcher','no':'Passordene stemmer','fi':'Salasanat täsmäävät','hu':'A jelszavak egyeznek','cs':'Hesla se shodují','bg':'Паролите съвпадат','el':'Οι κωδικοί ταιριάζουν','hr':'Lozinke se podudaraju','tr':'Şifreler eşleşiyor','ru':'Пароли совпадают','ar':'كلمات المرور متطابقة','uk':'Паролі збігаються'},
+  'auth.passwords_no_match':{'fr':'Les mots de passe ne correspondent pas','en':'Passwords do not match','es':'Las contraseñas no coinciden','pt':'As senhas não coincidem','de':'Passwörter stimmen nicht überein','it':'Le password non corrispondono','nl':'Wachtwoorden komen niet overeen','pl':'Hasła nie są zgodne','ro':'Parolele nu se potrivesc','sv':'Lösenorden stämmer inte','da':'Adgangskoderne matcher ikke','no':'Passordene stemmer ikke','fi':'Salasanat eivät täsmää','hu':'A jelszavak nem egyeznek','cs':'Hesla se neshodují','bg':'Паролите не съвпадат','el':'Οι κωδικοί δεν ταιριάζουν','hr':'Lozinke se ne podudaraju','tr':'Şifreler eşleşmiyor','ru':'Пароли не совпадают','ar':'كلمات المرور غير متطابقة','uk':'Паролі не збігаються'},
+  'auth.country_placeholder':{'fr':'Sélectionnez votre pays','en':'Select your country','es':'Seleccione su país','pt':'Selecione seu país','de':'Wählen Sie Ihr Land','it':'Seleziona il tuo paese','nl':'Selecteer uw land','pl':'Wybierz swój kraj','ro':'Selectați țara dvs.','el':'Επιλέξτε τη χώρα σας','sv':'Välj ditt land','da':'Vælg dit land','no':'Velg landet ditt','fi':'Valitse maasi','hu':'Válassza ki országát','cs':'Vyberte svou zemi','bg':'Изберете вашата държава','hr':'Odaberite svoju zemlju','tr':'Ülkenizi seçin','ru':'Выберите вашу страну','ar':'حدد بلدك','uk':'Виберіть вашу країну'},
+  'auth.country_not_covered':{'fr':'Ce pays n\'est pas encore couvert par GGF Banking. Seuls 80 pays sont acceptés.','en':'This country is not yet covered by GGF Banking. Only 80 countries are accepted.','es':'Este país aún no está cubierto por GGF Banking. Solo se aceptan 80 países.','pt':'Este país ainda não é coberto pelo GGF Banking. Apenas 80 países são aceitos.','de':'Dieses Land wird noch nicht von GGF Banking abgedeckt. Nur 80 Länder werden akzeptiert.','it':'Questo paese non è ancora coperto da GGF Banking. Solo 80 paesi sono accettati.','nl':'Dit land wordt nog niet gedekt door GGF Banking. Slechts 80 landen worden geaccepteerd.','pl':'Ten kraj nie jest jeszcze objęty GGF Banking. Tylko 80 krajów jest akceptowanych.','ro':'Această țară nu este încă acoperită de GGF Banking. Doar 80 de țări sunt acceptate.','el':'Αυτή η χώρα δεν καλύπτεται ακόμα από την GGF Banking. Μόνο 80 χώρες γίνονται δεκτές.','sv':'Detta land täcks ännu inte av GGF Banking. Endast 80 länder accepteras.','da':'Dette land er ikke dækket af GGF Banking endnu. Kun 80 lande accepteres.','no':'Dette landet er ennå ikke dekket av GGF Banking. Bare 80 land aksepteres.','fi':'Tätä maata ei vielä kata GGF Banking. Vain 80 maata hyväksytään.','hu':'Ezt az országot még nem fedi le a GGF Banking. Csak 80 ország elfogadott.','cs':'Tato země ještě není pokryta GGF Banking. Je akceptováno pouze 80 zemí.','bg':'Тази държава все още не се покрива от GGF Banking. Приемат се само 80 държави.','hr':'Ova zemlja još nije pokrivena GGF Banking. Samo 80 zemalja je prihvaćeno.','tr':'Bu ülke henüz GGF Banking tarafından kapsanmamaktadır. Yalnızca 80 ülke kabul edilmektedir.','ru':'Эта страна пока не покрывается GGF Banking. Принимаются только 80 стран.','ar':'هذا البلد غير مشمول بعد من قبل GGF Banking. يتم قبول 80 دولة فقط.','uk':'Ця країна ще не охоплена GGF Banking. Лише 80 країн приймаються.'},
+  'offer.choose_title':{'fr':'Choisissez votre offre','en':'Choose your offer','es':'Elige tu oferta','pt':'Escolha sua oferta','de':'Wählen Sie Ihr Angebot','it':'Scegli la tua offerta','nl':'Kies uw aanbieding','pl':'Wybierz swoją ofertę','ro':'Alegeți oferta dvs.','el':'Επιλέξτε την προσφορά σας','sv':'Välj ditt erbjudande','da':'Vælg dit tilbud','no':'Velg tilbudet ditt','fi':'Valitse tarjouksesi','hu':'Válassza ki ajánlatát','cs':'Vyberte svoji nabídku','bg':'Изберете офертата си','hr':'Odaberite svoju ponudu','tr':'Teklifinizi seçin','ru':'Выберите предложение','ar':'اختر عرضك','uk':'Оберіть пропозицію'},
+  'offer.choose_sub':{'fr':'Sélectionnez le compte adapté à vos besoins','en':'Select the account that suits your needs','es':'Seleccione la cuenta que se adapte a sus necesidades','pt':'Selecione a conta que melhor atende às suas necessidades','de':'Wählen Sie das Konto, das Ihren Bedürfnissen entspricht','it':'Seleziona il conto adatto alle tue esigenze','nl':'Selecteer de rekening die bij uw behoeften past','pl':'Wybierz konto dopasowane do Twoich potrzeb','ro':'Selectați contul potrivit nevoilor dvs.','el':'Επιλέξτε τον λογαριασμό που ταιριάζει στις ανάγκες σας','sv':'Välj kontot som passar dina behov','da':'Vælg den konto, der passer til dine behov','no':'Velg kontoen som passer dine behov','fi':'Valitse tiliisi sopiva tili','hu':'Válassza az igényeinek megfelelő fiókot','cs':'Vyberte účet odpovídající vašim potřebám','bg':'Изберете сметка, подходяща за вашите нужди','hr':'Odaberite račun koji odgovara vašim potrebama','tr':'İhtiyaçlarınıza uygun hesabı seçin','ru':'Выберите счёт, подходящий для ваших нужд','ar':'اختر الحساب المناسب لاحتياجاتك','uk':'Оберіть рахунок, що відповідає вашим потребам'},
+  'offer.popular':{'fr':'Populaire','en':'Popular','es':'Popular','pt':'Popular','de':'Beliebt','it':'Popolare','nl':'Populair','pl':'Popularny','ro':'Popular','el':'Δημοφιλής','sv':'Populär','da':'Populær','no':'Populær','fi':'Suosittu','hu':'Népszerű','cs':'Oblíbený','bg':'Популярен','hr':'Popularno','tr':'Popüler','ru':'Популярный','ar':'شائع','uk':'Популярний'},
+  'offer.essentiel_features':{'fr':'Compte courant\nCarte Visa Classic\nVirements SEPA','en':'Checking account\nVisa Classic card\nSEPA transfers','es':'Cuenta corriente\nTarjeta Visa Classic\nTransferencias SEPA','pt':'Conta corrente\nCartão Visa Classic\nTransferências SEPA','de':'Girokonto\nVisa Classic Karte\nSEPA-Überweisungen','it':'Conto corrente\nCarta Visa Classic\nBonifico SEPA','nl':'Betaalrekening\nVisa Classic kaart\nSEPA-overboekingen','pl':'Konto bieżące\nKarta Visa Classic\nPrzelewy SEPA','ro':'Cont curent\nCard Visa Classic\nTransferuri SEPA','el':'Τρεχούμενος λογαριασμός\nΚάρτα Visa Classic\nΜεταφορές SEPA','sv':'Betalkonto\nVisa Classic-kort\nSEPA-överföringar','da':'Checkingkonto\nVisa Classic-kort\nSEPA-overførsler','no':'Brukskonto\nVisa Classic-kort\nSEPA-overføringer','fi':'Käyttötili\nVisa Classic -kortti\nSEPA-siirrot','hu':'Folyószámla\nVisa Classic kártya\nSEPA-átutalások','cs':'Běžný účet\nKarta Visa Classic\nPřevody SEPA','bg':'Разплащателна сметка\nКарта Visa Classic\nSEPA преводи','hr':'Tekući račun\nVisa Classic kartica\nSEPA transferi','tr':'Çek hesabı\nVisa Classic kartı\nSEPA transferleri','ru':'Расчётный счёт\nКарта Visa Classic\nПереводы SEPA','ar':'حساب جاري\nبطاقة فيزا كلاسيك\nتحويلات سيبا','uk':'Поточний рахунок\nКарта Visa Classic\nПерекази SEPA'},
+  'offer.premium_features':{'fr':'Compte courant + épargne\nCarte Gold Mastercard\nVirements + plafond élevé','en':'Checking + savings\nGold Mastercard\nTransfers + high limit','es':'Cuenta + ahorro\nMastercard Gold\nTransferencias + límite alto','pt':'Conta + poupança\nMastercard Gold\nTransferências + limite alto','de':'Konto + Ersparnisse\nGold Mastercard\nÜberweisungen + hohes Limit','it':'Conto + risparmio\nMastercard Gold\nBonicifi + limite alto','nl':'Rekening + sparen\nGold Mastercard\nOverboekingen + hoog limiet','pl':'Konto + oszczędności\nGold Mastercard\nPrzelewy + wysoki limit','ro':'Cont + economii\nMastercard Gold\nTransferuri + limită mare','el':'Λογαριασμός + αποταμίευση\nGold Mastercard\nΜεταφορές + υψηλό όριο','sv':'Konto + sparande\nGold Mastercard\nÖverföringar + högt limit','da':'Konto + opsparing\nGold Mastercard\nOverførsler + højt limit','no':'Konto + sparing\nGold Mastercard\nOverføringer + høyt grense','fi':'Tili + säästöt\nGold Mastercard\nSiirrot + korkea raja','hu':'Számla + megtakarítás\nGold Mastercard\nUtalások + magas limit','cs':'Účet + úspory\nGold Mastercard\nPřevody + vysoký limit','bg':'Сметка + спестявания\nGold Mastercard\nПреводи + висок лимит','hr':'Račun + štednja\nGold Mastercard\nTransferi + visoki limit','tr':'Hesap + tasarruf\nGold Mastercard\nTransferler + yüksek limit','ru':'Счёт + сбережения\nGold Mastercard\nПереводы + высокий лимит','ar':'حساب + مدخرات\nماستركارد جولد\nتحويلات + حد مرتفع','uk':'Рахунок + заощадження\nGold Mastercard\nПерекази + високий ліміт'},
+  'offer.business_features':{'fr':'3 comptes pro\nMastercard Business\nOutils entreprise','en':'3 pro accounts\nBusiness Mastercard\nBusiness tools','es':'3 cuentas pro\nMastercard Business\nHerramientas empresa','pt':'3 contas pro\nMastercard Business\nFerramentas empresariais','de':'3 Geschäftskonten\nBusiness Mastercard\nUnternehmenstools','it':'3 conti pro\nMastercard Business\nStrumenti aziendali','nl':'3 zakelijke rekeningen\nBusiness Mastercard\nZakelijke tools','pl':'3 konta firmowe\nBusiness Mastercard\nNarzędzia biznesowe','ro':'3 conturi pro\nBusiness Mastercard\nInstrumente afaceri','el':'3 επαγγελματικοί λογαριασμοί\nBusiness Mastercard\nΕπαγγελματικά εργαλεία','sv':'3 proffskonton\nBusiness Mastercard\nFöretagsverktyg','da':'3 pro konti\nBusiness Mastercard\nForretningsværktøjer','no':'3 prokontoer\nBusiness Mastercard\nForretningsverktøy','fi':'3 yritystiliä\nBusiness Mastercard\nYritystyökalut','hu':'3 üzleti számla\nBusiness Mastercard\nÜzleti eszközök','cs':'3 firemní účty\nBusiness Mastercard\nObchodní nástroje','bg':'3 бизнес сметки\nBusiness Mastercard\nБизнес инструменти','hr':'3 poslovna računa\nBusiness Mastercard\nPoslovni alati','tr':'3 profesyonel hesap\nBusiness Mastercard\nİş araçları','ru':'3 бизнес-счёта\nBusiness Mastercard\nБизнес-инструменты','ar':'3 حسابات مهنية\nBusiness Mastercard\nأدوات الأعمال','uk':'3 бізнес-рахунки\nBusiness Mastercard\nБізнес-інструменти'},
+  'offer.per_month':{'fr':'/mois','en':'/mo','es':'/mes','pt':'/mês','de':'/Monat','it':'/mese','nl':'/maand','pl':'/mies.','ro':'/lună','el':'/μήνα','sv':'/mån','da':'/md','no':'/mnd','fi':'/kk','hu':'/hó','cs':'/měs.','bg':'/мес.','hr':'/mjes.','tr':'/ay','ru':'/мес.','ar':'/شهر','uk':'/міс.'}
+};
+
+    // ─── Fin du dictionnaire inline ───
+
+    // Fonction globale de traduction — utilise GGF_AUTH_T (disponible immédiatement, sans dépendance réseau)
+    function GGF_applyLang(code) {
+        var T = GGF_AUTH_T;
+        var lang = code || localStorage.getItem('ggf_client_lang') || localStorage.getItem('ggf_lang') || 'fr';
+        // Persister
+        localStorage.setItem('ggf_client_lang', lang);
+        localStorage.setItem('ggf_lang', lang);
+        // RTL
+        document.documentElement.setAttribute('dir', lang === 'ar' ? 'rtl' : 'ltr');
+        document.documentElement.setAttribute('lang', lang);
+        // Traduire data-i18n
+        document.querySelectorAll('[data-i18n]').forEach(function(el) {
+            if (el.dataset.i18nProtect || el.dataset.referrerSet) return;
+            var entry = T[el.getAttribute('data-i18n')];
+            var val = entry && (entry[lang] || entry['en'] || entry['fr']);
+            if (!val) return;
+            if (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA') {
+                if (el.hasAttribute('placeholder')) el.placeholder = val; else el.value = val;
+            } else { el.textContent = val; }
+        });
+        // data-i18n-placeholder
+        document.querySelectorAll('[data-i18n-placeholder]').forEach(function(el) {
+            var entry = T[el.getAttribute('data-i18n-placeholder')];
+            var val = entry && (entry[lang] || entry['en'] || entry['fr']);
+            if (val) el.placeholder = val;
+        });
+        // data-i18n-html
+        document.querySelectorAll('[data-i18n-html]').forEach(function(el) {
+            if (el.dataset.i18nProtect || el.dataset.referrerSet) return;
+            var entry = T[el.getAttribute('data-i18n-html')];
+            var val = entry && (entry[lang] || entry['en'] || entry['fr']);
+            if (val) el.innerHTML = val;
+        });
+        // Titre
+        var te = T['auth.title_page'];
+        if (te) document.title = te[lang] || te['en'] || te['fr'] || document.title;
+        // Bannière
+        var ban = document.getElementById('ref-banner-text');
+        if (ban && !ban.dataset.referrerSet) {
+            var be = T['auth.banner_discount'];
+            if (be) ban.textContent = be[lang] || be['en'] || be['fr'] || ban.textContent;
+        }
+        // Bouton actif
+        document.querySelectorAll('.lang-btn').forEach(function(b) { b.classList.remove('active'); });
+        var ab = document.getElementById('lb-' + lang);
+        if (ab) ab.classList.add('active');
+        // <select>
+        var sel = document.getElementById('auth-lang-select');
+        if (sel) sel.value = lang;
+    }
+
+    // Exécuter IMMÉDIATEMENT (GGF_AUTH_T est déjà disponible)
+    if (document.readyState !== 'loading') { GGF_applyLang(); }
+    else { document.addEventListener('DOMContentLoaded', GGF_applyLang, true); }
+    </script>
+
+    <!-- GGF i18n: pages-i18n + auto-translate -->
+    <script src="/static/pages-i18n.js"></script>
+    <script src="/static/ggf-auto-translate.js"></script>
+    <link rel="stylesheet" href="/static/ggf-unified.css">
+    <script src="/static/csrf.js"></script>
+</head>
+<body>
+  <div id="google_translate_element" style="position:absolute;left:-9999px;top:-9999px;width:0;height:0;overflow:hidden;opacity:0;pointer-events:none;" aria-hidden="true"></div>
+<!-- Disclaimer footer uniquement (Option D) -->
+    <div class="auth-container">
+        <!-- Logo -->
+        <div class="logo">
+            <div class="logo-icon">
+                <img src="/static/img/logo-ggf.png" alt="GGF" style="width: 50px; height: 50px; object-fit: cover; border-radius: 12px;">
+            </div>
+            <h1>GGF Banking</h1>
+            <p data-i18n="auth.welcome">Bienvenue sur votre espace client</p>
+        </div>
+
+        
+        <!-- Sélecteur de langue — discret en haut du formulaire -->
+        <div id="auth-lang-switcher" style="text-align:right; margin-bottom:8px; margin-top:-8px;">
+          <select id="auth-lang-select" onchange="clientSetLang(this.value)"
+            style="border:1px solid #e2e8f0; border-radius:8px; padding:4px 8px; font-size:12px; color:#64748b; background:#f8fafc; cursor:pointer; outline:none;">
+          </select>
+        </div>
+<!-- Tabs -->
+        <div class="tabs">
+            <button class="tab active" onclick="switchTab('login')" data-i18n="auth.tab_login">Connexion</button>
+            <button class="tab" onclick="switchTab('register')" data-i18n="auth.tab_register">Inscription</button>
+        </div>
+
+        <!-- Bannière parrainage (cachée par défaut, affichée si ?ref= dans URL) -->
+        <div id="ref-banner" style="display:none;align-items:center;gap:10px;background:linear-gradient(135deg,#1e1b4b,#312e81);border:1px solid rgba(99,102,241,0.4);border-radius:12px;padding:12px 14px;margin-bottom:12px">
+            <div style="width:36px;height:36px;background:linear-gradient(135deg,#f59e0b,#d97706);border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0">
+                <i class="fas fa-gift" style="color:white;font-size:14px"></i>
+            </div>
+            <div>
+                <div style="font-weight:700;color:white;font-size:13px" data-i18n="auth.invited">Vous avez été invité !</div>
+                <div id="ref-banner-text" style="font-size:11px;color:rgba(165,180,252,0.9)" data-i18n="auth.banner_discount">Profitez d'une réduction de 10% sur vos frais de dossier crédit</div>
+            </div>
+        </div>
+
+        <!-- Alerts -->
+        <div id="alert" class="alert"></div>
+
+        <!-- Login Form -->
+        <div id="login-form" class="form-container active">
+            <form onsubmit="handleLogin(event)">
+                <div class="input-group">
+                    <label for="login-email" data-i18n="auth.email_or_phone">Email ou Numéro de téléphone</label>
+                    <div class="input-wrapper">
+                        <span class="input-icon">📧</span>
+                        <input 
+                            type="text" 
+                            id="login-email" 
+                            class="form-input" 
+                            placeholder="Saisir votre email ou numéro"
+                            data-i18n-placeholder="auth.email_or_phone_placeholder"
+                            required
+                        >
+                    </div>
+                </div>
+
+                <div class="input-group">
+                    <label for="login-password" data-i18n="auth.password">Mot de passe</label>
+                    <div class="input-wrapper">
+                        <span class="input-icon">🔒</span>
+                        <input 
+                            type="password" 
+                            id="login-password" 
+                            class="form-input" 
+                            placeholder="Saisir votre mot de passe"
+                            data-i18n-placeholder="auth.password_placeholder"
+                            required
+                        >
+                        <button type="button" class="password-toggle" onclick="togglePassword('login-password')">
+                            👁️
+                        </button>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn-primary" id="login-btn" data-i18n="auth.login_btn">Se Connecter</button>
+            </form>
+
+            <div class="forgot-password">
+                <a href="#" onclick="handleForgotPassword(event)" data-i18n="auth.forgot_password">Mot de passe oublié ?</a>
+            </div>
+
+            
+            <!-- Sélecteur de langue visible -->
+            <div class="lang-selector-wrap">
+                <label id="lang-selector-label" data-i18n="auth.choose_lang">🌐 Choisissez votre langue / Choose your language</label>
+                <div class="lang-selector" id="lang-selector-btns">
+                    <button class="lang-btn active" onclick="clientSetLang('fr')" id="lb-fr">🇫🇷 FR</button>
+                    <button class="lang-btn" onclick="clientSetLang('en')" id="lb-en">🇬🇧 EN</button>
+                    <button class="lang-btn" onclick="clientSetLang('es')" id="lb-es">🇪🇸 ES</button>
+                    <button class="lang-btn" onclick="clientSetLang('pt')" id="lb-pt">🇵🇹 PT</button>
+                    <button class="lang-btn" onclick="clientSetLang('de')" id="lb-de">🇩🇪 DE</button>
+                    <button class="lang-btn" onclick="clientSetLang('it')" id="lb-it">🇮🇹 IT</button>
+                    <button class="lang-btn" onclick="clientSetLang('nl')" id="lb-nl">🇳🇱 NL</button>
+                    <button class="lang-btn" onclick="clientSetLang('pl')" id="lb-pl">🇵🇱 PL</button>
+                    <button class="lang-btn" onclick="clientSetLang('ro')" id="lb-ro">🇷🇴 RO</button>
+                    <button class="lang-btn" onclick="clientSetLang('ar')" id="lb-ar">🇸🇦 AR</button>
+                    <button class="lang-btn" onclick="clientSetLang('ru')" id="lb-ru">🇷🇺 RU</button>
+                    <button class="lang-btn" onclick="clientSetLang('tr')" id="lb-tr">🇹🇷 TR</button>
+                    <button class="lang-btn" onclick="clientSetLang('uk')" id="lb-uk">🇺🇦 UK</button>
+                    <button class="lang-btn" onclick="clientSetLang('sv')" id="lb-sv">🇸🇪 SV</button>
+                    <button class="lang-btn" onclick="clientSetLang('da')" id="lb-da">🇩🇰 DA</button>
+                    <button class="lang-btn" onclick="clientSetLang('cs')" id="lb-cs">🇨🇿 CS</button>
+                    <button class="lang-btn" onclick="clientSetLang('hu')" id="lb-hu">🇭🇺 HU</button>
+                    <button class="lang-btn" onclick="clientSetLang('el')" id="lb-el">🇬🇷 EL</button>
+                    <button class="lang-btn" onclick="clientSetLang('fi')" id="lb-fi">🇫🇮 FI</button>
+                    <button class="lang-btn" onclick="clientSetLang('no')" id="lb-no">🇳🇴 NO</button>
+                    <button class="lang-btn" onclick="clientSetLang('bg')" id="lb-bg">🇧🇬 BG</button>
+                    <button class="lang-btn" onclick="clientSetLang('hr')" id="lb-hr">🇭🇷 HR</button>
+                    <button class="lang-btn" onclick="clientSetLang('sk')" id="lb-sk">🇸🇰 SK</button>
+                    <button class="lang-btn" onclick="clientSetLang('sl')" id="lb-sl">🇸🇮 SL</button>
+                    <button class="lang-btn" onclick="clientSetLang('lt')" id="lb-lt">🇱🇹 LT</button>
+                    <button class="lang-btn" onclick="clientSetLang('lv')" id="lb-lv">🇱🇻 LV</button>
+                    <button class="lang-btn" onclick="clientSetLang('et')" id="lb-et">🇪🇪 ET</button>
+                </div>
+            </div>
+
+<div class="divider">
+                <span data-i18n="auth.or_continue">ou continuer avec</span>
+            </div>
+
+            <div class="social-login">
+                <button class="social-btn" onclick="signInWithGoogle()">
+                    <img src="https://upload.wikimedia.org/wikipedia/commons/c/c1/Google_%22G%22_logo.svg" alt="Google" style="width: 20px; height: 20px;">
+                    Google
+                </button>
+                <button class="social-btn" onclick="signInWithFacebook()">
+                    <img src="https://upload.wikimedia.org/wikipedia/commons/b/b9/2023_Facebook_icon.svg" alt="Facebook" style="width: 20px; height: 20px;">
+                    Facebook
+                </button>
+                <button class="social-btn" onclick="signInWithApple()">
+                    <img src="https://upload.wikimedia.org/wikipedia/commons/f/fa/Apple_logo_black.svg" alt="Apple" style="width: 20px; height: 20px;">
+                    Apple
+                </button>
+            </div>
+        </div>
+
+        <!-- Register Form -->
+        <div id="register-form" class="form-container">
+
+            <!-- ═══════════════════════ SÉLECTION DE L'OFFRE ═══════════════════════ -->
+            <div class="offer-selection-wrap">
+                <div class="offer-selection-title" data-i18n="offer.choose_title">Choisissez votre offre</div>
+                <div class="offer-selection-sub" data-i18n="offer.choose_sub">Sélectionnez le compte adapté à vos besoins</div>
+                <div class="offer-cards-grid">
+
+                    <!-- ESSENTIEL -->
+                    <div class="offer-card-item offer-essentiel" onclick="selectOffer('essentiel')" id="offer-card-essentiel">
+                        <div class="offer-card-check">✓</div>
+                        <span class="offer-card-icon">🏦</span>
+                        <div class="offer-card-name">Essentiel</div>
+                        <div class="offer-card-price">9,99€<span data-i18n="offer.per_month">/mois</span></div>
+                        <div class="offer-card-features" data-i18n="offer.essentiel_features">Compte courant
+Carte Visa Classic
+Virements SEPA</div>
+                    </div>
+
+                    <!-- PREMIUM (sélectionné par défaut) -->
+                    <div class="offer-card-item offer-premium selected" onclick="selectOffer('premium')" id="offer-card-premium">
+                        <div class="offer-card-badge-popular" data-i18n="offer.popular">Populaire</div>
+                        <div class="offer-card-check">✓</div>
+                        <span class="offer-card-icon">⭐</span>
+                        <div class="offer-card-name">Premium</div>
+                        <div class="offer-card-price">14,99€<span data-i18n="offer.per_month">/mois</span></div>
+                        <div class="offer-card-features" data-i18n="offer.premium_features">Compte courant + épargne
+Carte Gold Mastercard
+Virements + plafond élevé</div>
+                    </div>
+
+                    <!-- BUSINESS -->
+                    <div class="offer-card-item offer-business" onclick="selectOffer('business')" id="offer-card-business">
+                        <div class="offer-card-check">✓</div>
+                        <span class="offer-card-icon">💼</span>
+                        <div class="offer-card-name">Business</div>
+                        <div class="offer-card-price">29,99€<span data-i18n="offer.per_month">/mois</span></div>
+                        <div class="offer-card-features" data-i18n="offer.business_features">3 comptes pro
+Mastercard Business
+Outils entreprise</div>
+                    </div>
+
+                </div>
+            </div>
+            <!-- ══════════════════════════════════════════════════════════════════════ -->
+
+            <form onsubmit="handleRegister(event)">
+                <div class="input-group">
+                    <label for="register-name" data-i18n="auth.full_name">Nom complet</label>
+                    <div class="input-wrapper">
+                        <span class="input-icon">👤</span>
+                        <input 
+                            type="text" 
+                            id="register-name" 
+                            class="form-input" 
+                            placeholder="Prénom et nom"
+                            data-i18n-placeholder="auth.full_name_placeholder"
+                            required
+                        >
+                    </div>
+                </div>
+
+                <div class="input-group">
+                    <label for="register-phone" data-i18n="auth.phone">Numéro de téléphone</label>
+                    <div class="input-wrapper">
+                        <span class="input-icon">📱</span>
+                        <input 
+                            type="tel" 
+                            id="register-phone" 
+                            class="form-input"
+                            data-i18n-placeholder="auth.phone_placeholder" 
+                            placeholder="+33 6 12 34 56 78"
+                            required
+                        >
+                    </div>
+                </div>
+
+                <div class="input-group">
+                    <label for="register-email" data-i18n="auth.email">Email</label>
+                    <div class="input-wrapper">
+                        <span class="input-icon">📧</span>
+                        <input 
+                            type="email" 
+                            id="register-email" 
+                            class="form-input" 
+                            placeholder="votre@email.com"
+                            required
+                        >
+                    </div>
+                </div>
+
+                <div class="input-group">
+                    <label for="register-password" data-i18n="auth.password">Mot de passe</label>
+                    <div class="input-wrapper">
+                        <span class="input-icon">🔒</span>
+                        <input 
+                            type="password" 
+                            id="register-password" 
+                            class="form-input" 
+                            placeholder="Minimum 8 caractères"
+                            data-i18n-placeholder="auth.password_min_placeholder"
+                            required
+                            minlength="8"
+                        >
+                        <button type="button" class="password-toggle" onclick="togglePassword('register-password')">
+                            👁️
+                        </button>
+                    </div>
+                </div>
+
+                <div class="input-group">
+                    <label for="register-password-confirm" data-i18n="auth.confirm_password">Confirmer le mot de passe</label>
+                    <div class="input-wrapper">
+                        <span class="input-icon">🔒</span>
+                        <input 
+                            type="password" 
+                            id="register-password-confirm" 
+                            class="form-input" 
+                            placeholder="Retapez votre mot de passe"
+                            data-i18n-placeholder="auth.confirm_password_placeholder"
+                            required
+                            minlength="8"
+                            oninput="checkPasswordMatch()"
+                        >
+                        <button type="button" class="password-toggle" onclick="togglePassword('register-password-confirm')">
+                            👁️
+                        </button>
+                    </div>
+                    <div id="password-match-feedback" style="font-size:11px;margin-top:4px;min-height:16px"></div>
+                </div>
+
+                <!-- ═══════════════════════════════════════════════════════════
+                     CODE DE PARRAINAGE — optionnel, après confirmation mdp
+                ════════════════════════════════════════════════════════════════ -->
+                <div id="referral-code-field" class="ref-field-wrap">
+
+                    <!-- ── Carte blanche avec checkbox ── -->
+                    <label class="ref-card" id="ref-card-label" for="ref-toggle-checkbox">
+                        <div class="ref-card-row">
+
+                            <!-- Checkbox -->
+                            <div class="ref-checkbox-wrap">
+                                <input type="checkbox"
+                                       id="ref-toggle-checkbox"
+                                       class="ref-checkbox-input"
+                                       onchange="toggleReferralField(this.checked)">
+                                <div class="ref-checkbox-box"></div>
+                            </div>
+
+                            <!-- Icône cadeau -->
+                            <div class="ref-card-icon">
+                                <i class="fas fa-gift"></i>
+                            </div>
+
+                            <!-- Texte -->
+                            <div class="ref-card-text">
+                                <div class="ref-card-title" data-i18n="ref.has_code">J'ai un code de parrainage</div>
+                                <div class="ref-card-sub" data-i18n="ref.optional">Optionnel · Réductions &amp; avantages exclusifs</div>
+                            </div>
+
+                            <!-- Badge -10% -->
+                            <span class="ref-card-badge">-10%</span>
+                        </div>
+                    </label>
+
+                    <!-- ── Panneau dépliable ── -->
+                    <div id="referral-code-input-wrap" class="ref-panel" aria-hidden="true">
+
+                        <!-- Champ code + bouton Valider -->
+                        <div class="ref-input-row">
+                            <div class="ref-input-wrap">
+                                <input
+                                    type="text"
+                                    id="referral-code-input"
+                                    class="ref-input"
+                                    placeholder="GGF · · · · ·"
+                                    maxlength="8"
+                                    autocomplete="off"
+                                    spellcheck="false"
+                                    oninput="this.value=this.value.toUpperCase().replace(/[^A-Z0-9]/g,'');validateReferralCode(this.value)"
+                                />
+                                <span class="ref-input-status" id="ref-code-status-icon"></span>
+                            </div>
+                            <button type="button"
+                                    class="ref-validate-btn"
+                                    id="ref-validate-btn"
+                                    onclick="validateReferralCode(document.getElementById('referral-code-input').value, true)"
+                                    disabled>
+                                <i class="fas fa-check"></i> <span data-i18n="ref.validate">Valider</span>
+                            </button>
+                        </div>
+
+                        <!-- Barre de progression -->
+                        <div class="ref-progress-wrap">
+                            <div class="ref-progress-bar" id="ref-progress-bar"></div>
+                        </div>
+                        <p class="ref-char-count" id="ref-char-count">0 / 8 <span data-i18n="ref.chars_count">caractères</span></p>
+
+                        <!-- Feedback message -->
+                        <div id="referral-code-feedback" class="ref-feedback"></div>
+
+                        <!-- Avantages (affiché si code valide) -->
+                        <div id="ref-benefits-box" class="ref-benefits" style="display:none">
+                            <div class="ref-benefits-header">
+                                <i class="fas fa-star"></i>
+                                <span data-i18n="ref.benefits">Vos avantages de parrainage</span>
+                            </div>
+                            <ul id="ref-benefits-list" class="ref-benefits-list"></ul>
+                        </div>
+
+                    </div><!-- /ref-panel -->
+                </div>
+                <!-- ════════════════════════════════════════════════════════════ -->
+
+                <!-- ═══════════════════════ PAYS DE RÉSIDENCE ═══════════════════════ -->
+                <div class="input-group" id="country-field-wrap">
+                    <label for="register-country" data-i18n="auth.country">Pays de résidence</label>
+                    <div class="input-wrapper" style="position:relative">
+                        <span class="input-icon" id="country-flag-icon" style="font-size:1.2em">🌍</span>
+                        <select
+                            id="register-country"
+                            class="form-input"
+                            style="appearance:none;-webkit-appearance:none;padding-left:2.5rem;cursor:pointer"
+                            onchange="onCountryChange(this.value)"
+                            required
+                        >
+                            <option value="" disabled selected data-i18n="auth.country_placeholder">Sélectionnez votre pays</option>
+                            <optgroup label="🌍 Europe (31)">
+                                <option value="FR">🇫🇷 France</option>
+                                <option value="DE">🇩🇪 Allemagne</option>
+                                <option value="ES">🇪🇸 Espagne</option>
+                                <option value="IT">🇮🇹 Italie</option>
+                                <option value="PT">🇵🇹 Portugal</option>
+                                <option value="NL">🇳🇱 Pays-Bas</option>
+                                <option value="BE">🇧🇪 Belgique</option>
+                                <option value="AT">🇦🇹 Autriche</option>
+                                <option value="CH">🇨🇭 Suisse</option>
+                                <option value="GB">🇬🇧 Royaume-Uni</option>
+                                <option value="IE">🇮🇪 Irlande</option>
+                                <option value="LU">🇱🇺 Luxembourg</option>
+                                <option value="GR">🇬🇷 Grèce</option>
+                                <option value="PL">🇵🇱 Pologne</option>
+                                <option value="CZ">🇨🇿 République tchèque</option>
+                                <option value="RO">🇷🇴 Roumanie</option>
+                                <option value="BG">🇧🇬 Bulgarie</option>
+                                <option value="HR">🇭🇷 Croatie</option>
+                                <option value="HU">🇭🇺 Hongrie</option>
+                                <option value="SE">🇸🇪 Suède</option>
+                                <option value="DK">🇩🇰 Danemark</option>
+                                <option value="FI">🇫🇮 Finlande</option>
+                                <option value="NO">🇳🇴 Norvège</option>
+                                <option value="SK">🇸🇰 Slovaquie</option>
+                                <option value="SI">🇸🇮 Slovénie</option>
+                                <option value="EE">🇪🇪 Estonie</option>
+                                <option value="LV">🇱🇻 Lettonie</option>
+                                <option value="LT">🇱🇹 Lituanie</option>
+                                <option value="MT">🇲🇹 Malte</option>
+                                <option value="CY">🇨🇾 Chypre</option>
+                                <option value="IS">🇮🇸 Islande</option>
+                            </optgroup>
+                            <optgroup label="🌎 Amérique du Nord (2)">
+                                <option value="US">🇺🇸 États-Unis</option>
+                                <option value="CA">🇨🇦 Canada</option>
+                            </optgroup>
+                            <optgroup label="🌎 Amérique Centrale (8)">
+                                <option value="MX">🇲🇽 Mexique</option>
+                                <option value="GT">🇬🇹 Guatemala</option>
+                                <option value="HN">🇭🇳 Honduras</option>
+                                <option value="SV">🇸🇻 El Salvador</option>
+                                <option value="NI">🇳🇮 Nicaragua</option>
+                                <option value="CR">🇨🇷 Costa Rica</option>
+                                <option value="PA">🇵🇦 Panama</option>
+                                <option value="BZ">🇧🇿 Belize</option>
+                            </optgroup>
+                            <optgroup label="🌎 Amérique du Sud &amp; Caraïbes (17)">
+                                <option value="BR">🇧🇷 Brésil</option>
+                                <option value="AR">🇦🇷 Argentine</option>
+                                <option value="CO">🇨🇴 Colombie</option>
+                                <option value="CL">🇨🇱 Chili</option>
+                                <option value="PE">🇵🇪 Pérou</option>
+                                <option value="EC">🇪🇨 Équateur</option>
+                                <option value="VE">🇻🇪 Venezuela</option>
+                                <option value="UY">🇺🇾 Uruguay</option>
+                                <option value="PY">🇵🇾 Paraguay</option>
+                                <option value="BO">🇧🇴 Bolivie</option>
+                                <option value="DO">🇩🇴 Rép. Dominicaine</option>
+                                <option value="CU">🇨🇺 Cuba</option>
+                                <option value="PR">🇵🇷 Porto Rico</option>
+                                <option value="JM">🇯🇲 Jamaïque</option>
+                                <option value="TT">🇹🇹 Trinité-et-Tobago</option>
+                                <option value="BB">🇧🇧 Barbade</option>
+                                <option value="HT">🇭🇹 Haïti</option>
+                            </optgroup>
+                            <optgroup label="🌍 Afrique du Nord (7)">
+                                <option value="MA">🇲🇦 Maroc</option>
+                                <option value="DZ">🇩🇿 Algérie</option>
+                                <option value="TN">🇹🇳 Tunisie</option>
+                                <option value="LY">🇱🇾 Libye</option>
+                                <option value="EG">🇪🇬 Égypte</option>
+                                <option value="MR">🇲🇷 Mauritanie</option>
+                                <option value="SD">🇸🇩 Soudan</option>
+                            </optgroup>
+                            <optgroup label="🌍 Moyen-Orient (7)">
+                                <option value="AE">🇦🇪 Émirats arabes unis</option>
+                                <option value="QA">🇶🇦 Qatar</option>
+                                <option value="SA">🇸🇦 Arabie saoudite</option>
+                                <option value="KW">🇰🇼 Koweït</option>
+                                <option value="BH">🇧🇭 Bahreïn</option>
+                                <option value="OM">🇴🇲 Oman</option>
+                                <option value="JO">🇯🇴 Jordanie</option>
+                            </optgroup>
+                            <optgroup label="🌍 Afrique Subsaharienne (5)">
+                                <option value="SN">🇸🇳 Sénégal</option>
+                                <option value="CI">🇨🇮 Côte d'Ivoire</option>
+                                <option value="CM">🇨🇲 Cameroun</option>
+                                <option value="GH">🇬🇭 Ghana</option>
+                                <option value="NG">🇳🇬 Nigeria</option>
+                            </optgroup>
+                            <optgroup label="🌏 Asie &amp; Océanie (3)">
+                                <option value="JP">🇯🇵 Japon</option>
+                                <option value="AU">🇦🇺 Australie</option>
+                                <option value="NZ">🇳🇿 Nouvelle-Zélande</option>
+                            </optgroup>
+                        </select>
+                    </div>
+                    <!-- Alerte pays non couvert -->
+                    <div id="country-not-allowed-msg" style="display:none;margin-top:6px;padding:8px 12px;background:#fff3cd;border:1px solid #ffc107;border-radius:6px;font-size:12px;color:#856404">
+                        ⚠️ <span data-i18n="auth.country_not_covered">Ce pays n'est pas encore couvert par GGF Banking. Seuls 80 pays sont acceptés.</span>
+                    </div>
+                </div>
+
+                <!-- ═══════════════════════ DOCUMENTS KYC REQUIS ═══════════════════════ -->
+                <div id="kyc-docs-field" style="display:none;margin-bottom:1rem">
+                    <div style="background:linear-gradient(135deg,#f0f7ff,#e8f4fd);border:1px solid #bee3f8;border-radius:10px;padding:14px 16px">
+                        <div style="font-size:12px;font-weight:600;color:#2b6cb0;margin-bottom:10px;display:flex;align-items:center;gap:6px">
+                            <span>🪪</span>
+                            <span data-i18n="kyc.docs_required_for">Documents d'identité acceptés pour ce pays</span>
+                        </div>
+                        <div id="kyc-docs-list" style="display:flex;flex-wrap:wrap;gap:6px"></div>
+                        <p style="font-size:11px;color:#4a90d9;margin:8px 0 0;line-height:1.4" data-i18n="kyc.docs_note">
+                            Vous devrez soumettre l'un de ces documents lors de la vérification KYC après votre inscription.
+                        </p>
+                    </div>
+                </div>
+                <!-- ════════════════════════════════════════════════════════════ -->
+
+                <!-- Case à cocher CGU -->
+                <div class="checkbox-container">
+                    <input 
+                        type="checkbox" 
+                        id="accept-terms" 
+                        onchange="toggleRegisterButton()"
+                        required
+                    >
+                    <label for="accept-terms" class="checkbox-label" id="terms-label">
+                        <span data-i18n="auth.terms_accept">En créant un compte, j'accepte les </span><a href="/legal-cgu" target="_blank" data-i18n="auth.terms_cgu">Conditions Générales d'Utilisation</a><span data-i18n="auth.terms_of"> et la </span><a href="/legal-confidentialite" target="_blank" data-i18n="auth.terms_privacy">Politique de confidentialité</a> de GGF Banking.
+                    </label>
+                </div>
+
+                <button type="submit" class="btn-primary" id="register-btn" disabled data-i18n="auth.register_btn">Créer mon compte</button>
+            </form>
+
+            <!-- Liens sociaux restent en dehors du formulaire -->
+            <div class="divider">
+                <span data-i18n="auth.or_continue">OU</span>
+            </div>
+
+            <div class="social-login">
+                <button class="social-btn" onclick="signInWithGoogle()">
+                    <img src="https://upload.wikimedia.org/wikipedia/commons/c/c1/Google_%22G%22_logo.svg" alt="Google" width="20" height="20">
+                    <span>Google</span>
+                </button>
+                <button class="social-btn" onclick="signInWithFacebook()">
+                    <img src="https://upload.wikimedia.org/wikipedia/commons/b/b9/2023_Facebook_icon.svg" alt="Facebook" width="20" height="20">
+                    <span>Facebook</span>
+                </button>
+                <button class="social-btn" onclick="signInWithApple()">
+                    <img src="https://upload.wikimedia.org/wikipedia/commons/f/fa/Apple_logo_black.svg" alt="Apple" width="20" height="20">
+                    <span>Apple</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Social Authentication SDK -->
+    <script src="/static/social-auth.js"></script>
+
+    <script>
+        // Switch between login and register tabs
+        function switchTab(tab) {
+            const loginTab = document.querySelector('.tab:first-child');
+            const registerTab = document.querySelector('.tab:last-child');
+            const loginForm = document.getElementById('login-form');
+            const registerForm = document.getElementById('register-form');
+            const alert = document.getElementById('alert');
+
+            // Hide alert when switching tabs
+            alert.style.display = 'none';
+
+            if (tab === 'login') {
+                loginTab.classList.add('active');
+                registerTab.classList.remove('active');
+                loginForm.classList.add('active');
+                registerForm.classList.remove('active');
+            } else {
+                registerTab.classList.add('active');
+                loginTab.classList.remove('active');
+                registerForm.classList.add('active');
+                loginForm.classList.remove('active');
+            }
+        }
+
+        // Toggle password visibility
+        function togglePassword(inputId) {
+            const input = document.getElementById(inputId);
+            const button = input.parentElement.querySelector('.password-toggle');
+            
+            if (input.type === 'password') {
+                input.type = 'text';
+                button.textContent = '🙈';
+            } else {
+                input.type = 'password';
+                button.textContent = '👁️';
+            }
+        }
+
+        // Toggle register button based on checkbox
+        function toggleRegisterButton() {
+            const checkbox = document.getElementById('accept-terms');
+            const registerBtn = document.getElementById('register-btn');
+            
+            if (checkbox.checked) {
+                registerBtn.disabled = false;
+                registerBtn.style.opacity = '1';
+                registerBtn.style.cursor = 'pointer';
+            } else {
+                registerBtn.disabled = true;
+                registerBtn.style.opacity = '0.5';
+                registerBtn.style.cursor = 'not-allowed';
+            }
+        }
+
+        // Vérification correspondance des mots de passe en temps réel
+        function checkPasswordMatch() {
+            const pwd  = document.getElementById('register-password')?.value || '';
+            const conf = document.getElementById('register-password-confirm')?.value || '';
+            const fb   = document.getElementById('password-match-feedback');
+            if (!fb || !conf) return;
+            if (conf.length === 0) { fb.textContent = ''; return; }
+            const matchTxt = typeof t === 'function' ? t('auth.passwords_match') : 'Les mots de passe correspondent';
+            const noMatchTxt = typeof t === 'function' ? t('auth.passwords_no_match') : 'Les mots de passe ne correspondent pas';
+            if (pwd === conf) {
+                fb.innerHTML = `<span style="color:#10b981;font-weight:600"><i class="fas fa-check-circle"></i> ${matchTxt}</span>`;
+            } else {
+                fb.innerHTML = `<span style="color:#ef4444;font-weight:600"><i class="fas fa-times-circle"></i> ${noMatchTxt}</span>`;
+            }
+        }
+
+        // ═══════════════════════════════════════════════════════════
+        //  BLOC PARRAINAGE — fonctions JS
+        // ═══════════════════════════════════════════════════════════
+
+        /* ── Toggle via checkbox ── */
+        function toggleReferralField(checked) {
+            const panel = document.getElementById('referral-code-input-wrap');
+            const card  = document.getElementById('ref-card-label');
+            if (!panel) return;
+            if (checked) {
+                panel.setAttribute('aria-hidden', 'false');
+                if (card) card.classList.add('checked');
+                setTimeout(() => document.getElementById('referral-code-input')?.focus(), 160);
+            } else {
+                panel.setAttribute('aria-hidden', 'true');
+                if (card) card.classList.remove('checked');
+                _refResetUI();
+                const input = document.getElementById('referral-code-input');
+                if (input) { input.value = ''; input.className = 'ref-input'; }
+            }
+        }
+
+        /* ── Effacer le code ── */
+        function clearReferralCode() {
+            const input = document.getElementById('referral-code-input');
+            if (input) { input.value = ''; input.className = 'ref-input'; input.focus(); }
+            const vbtn = document.getElementById('ref-validate-btn');
+            if (vbtn) vbtn.disabled = true;
+            _refResetUI();
+        }
+
+        /* ── Réinitialiser l'UI feedback ── */
+        function _refResetUI() {
+            const si  = document.getElementById('ref-code-status-icon');
+            const fb  = document.getElementById('referral-code-feedback');
+            const bb  = document.getElementById('ref-benefits-box');
+            const bar = document.getElementById('ref-progress-bar');
+            const cnt = document.getElementById('ref-char-count');
+            const bn  = document.getElementById('ref-banner');
+            if (si)  { si.textContent = ''; }
+            if (fb)  { fb.textContent = ''; fb.className = 'ref-feedback'; }
+            if (bb)  { bb.style.display = 'none'; }
+            if (bar) { bar.style.width = '0'; bar.className = 'ref-progress-bar'; }
+            if (cnt) { cnt.innerHTML = '0 / 8 <span data-i18n="ref.chars_count">' + (typeof t === 'function' ? t('ref.chars_count') : 'caractères') + '</span>'; }
+            if (bn)  { bn.style.display = 'none'; }
+        }
+
+        /* ── Validation en temps réel ── */
+        let _refTimeout;
+        async function validateReferralCode(code, forceNow = false) {
+            const input = document.getElementById('referral-code-input');
+            const si    = document.getElementById('ref-code-status-icon');
+            const fb    = document.getElementById('referral-code-feedback');
+            const bb    = document.getElementById('ref-benefits-box');
+            const bl    = document.getElementById('ref-benefits-list');
+            const bar   = document.getElementById('ref-progress-bar');
+            const cnt   = document.getElementById('ref-char-count');
+            const bn    = document.getElementById('ref-banner');
+            const bnT   = document.getElementById('ref-banner-text');
+            const vbtn  = document.getElementById('ref-validate-btn');
+            const len   = code ? code.length : 0;
+
+            // ── Barre de progression + compteur ──
+            if (bar) {
+                bar.style.width = (len / 8 * 100) + '%';
+                bar.className   = len === 8 ? 'ref-progress-bar full' : 'ref-progress-bar';
+            }
+            if (cnt) cnt.innerHTML = len + ' / 8 <span>' + (typeof t === 'function' ? t('ref.chars_count') : 'caractères') + '</span>';
+
+            // ── Activer/désactiver bouton Valider ──
+            if (vbtn) vbtn.disabled = (len < 8);
+
+            // ── Pas encore 8 chars : reset état ──
+            if (len < 8) {
+                if (input) input.className = 'ref-input';
+                if (si)    si.textContent  = '';
+                if (fb)    { fb.textContent = ''; fb.className = 'ref-feedback'; }
+                if (bb)    bb.style.display = 'none';
+                if (bn)    bn.style.display = 'none';
+                clearTimeout(_refTimeout);
+                return;
+            }
+
+            // ── 8 chars : lancer la vérification ──
+            if (si) si.textContent = '⏳';
+            if (fb) { fb.innerHTML = '<i class="fas fa-circle-notch fa-spin"></i> ' + (typeof t === 'function' ? t('ref.verifying') : 'Vérification en cours…'); fb.className = 'ref-feedback loading'; }
+            if (input) input.className = 'ref-input';
+
+            clearTimeout(_refTimeout);
+            const delay = forceNow ? 0 : 480;
+            _refTimeout = setTimeout(async () => {
+                try {
+                    const res  = await fetch('/api/referral/validate-code', {
+                        method:  'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body:    JSON.stringify({ code })
+                    });
+                    const data = await res.json();
+
+                    if (data.valid) {
+                        // ✅ Valide
+                        if (input) input.className = 'ref-input valid';
+                        if (bar)   { bar.style.width = '100%'; bar.className = 'ref-progress-bar full'; }
+                        if (si)    si.textContent = '✅';
+                        if (vbtn)  { vbtn.disabled = false; vbtn.style.background = 'linear-gradient(135deg,#22c55e,#16a34a)'; }
+                        if (fb) {
+                            fb.className = 'ref-feedback valid';
+                            fb.innerHTML = `<i class="fas fa-check-circle"></i>&nbsp;${typeof t === 'function' ? t('ref.valid') : 'Code valide — Parrainé par'} <strong>${data.referrerName}</strong>`;
+                        }
+                        // Bannière invitation
+                        if (bn)  { bn.style.display = 'flex'; }
+                        if (bnT) {
+                            bnT.innerHTML = `${typeof t === 'function' ? t('ref.referred_by') : 'Parrainé par'} <strong>${data.referrerName}</strong> · ${data.benefits?.[0] || (typeof t === 'function' ? t('ref.fee_discount') : 'Réduction 10% sur les frais de dossier')}`;
+                            bnT.dataset.referrerSet = 'true'; // Protège contre updateAuthI18n
+                        }
+                        // Avantages
+                        if (bb && bl && data.benefits?.length) {
+                            bl.innerHTML = data.benefits.map(b => `<li>${b}</li>`).join('');
+                            bb.style.display = 'block';
+                        }
+                    } else {
+                        // ❌ Invalide
+                        if (input) input.className = 'ref-input invalid';
+                        if (bar)   { bar.style.width = '100%'; bar.className = 'ref-progress-bar invalid'; }
+                        if (si)    si.textContent = '❌';
+                        if (vbtn)  { vbtn.disabled = false; vbtn.style.background = ''; }
+                        if (fb) {
+                            fb.className = 'ref-feedback invalid';
+                            fb.innerHTML = `<i class="fas fa-times-circle"></i>&nbsp;${data.message || (typeof t === 'function' ? t('ref.invalid') : 'Code invalide ou désactivé')}`;
+                        }
+                        if (bb) bb.style.display = 'none';
+                        if (bn) bn.style.display = 'none';
+                    }
+                } catch(e) {
+                    if (si) si.textContent = '';
+                    if (fb) { fb.textContent = ''; fb.className = 'ref-feedback'; }
+                }
+            }, delay);
+        }
+
+        /* ── Auto-fill depuis ?ref=CODE dans l'URL ── */
+        function applyRefFromURL() {
+            const params   = new URLSearchParams(window.location.search);
+            const raw      = params.get('ref') || params.get('referral') || params.get('code');
+            if (!raw) return;
+            const cleanRef = raw.toUpperCase().replace(/[^A-Z0-9]/g,'').substring(0, 8);
+
+            // Basculer sur l'onglet inscription
+            switchTab('register');
+
+            const input    = document.getElementById('referral-code-input');
+            const checkbox = document.getElementById('ref-toggle-checkbox');
+            const panel    = document.getElementById('referral-code-input-wrap');
+            const card     = document.getElementById('ref-card-label');
+            const bn       = document.getElementById('ref-banner');
+
+            // Cocher la checkbox + ouvrir le panneau
+            if (checkbox) checkbox.checked = true;
+            if (panel)    panel.setAttribute('aria-hidden', 'false');
+            if (card)     card.classList.add('checked');
+            if (input)    input.value = cleanRef;
+            if (bn)       bn.style.display = 'flex';
+
+            // Déclencher la validation
+            setTimeout(() => validateReferralCode(cleanRef), 700);
+        }
+
+        // Exécuter après le DOM
+        document.addEventListener('DOMContentLoaded', applyRefFromURL);
+        // ═══════════════════════════════════════════════════════════
+
+        // Show alert
+        function showAlert(message, type = 'error') {
+            const alert = document.getElementById('alert');
+            alert.className = `alert ${type}`;
+            alert.textContent = message;
+            alert.style.display = 'block';
+
+            // Auto-hide after 5 seconds
+            setTimeout(() => {
+                alert.style.display = 'none';
+            }, 5000);
+        }
+
+        /* Compatibilité */
+        function updateAuthI18n() { GGF_applyLang(); }
+
+        document.addEventListener('DOMContentLoaded', function() {
+            GGF_applyLang();
+            window.addEventListener('langChanged', function(e) {
+                GGF_applyLang(e.detail && e.detail.lang);
+            });
+        });
+
+        // Handle login
+        async function handleLogin(event) {
+            event.preventDefault();
+            
+            const email = document.getElementById('login-email').value;
+            const password = document.getElementById('login-password').value;
+
+            try {
+                const response = await fetch('/api/auth/login', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ email, password })
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    // Stocker le token et les infos utilisateur
+                    localStorage.setItem('ggf_token', data.token);
+                    localStorage.setItem('ggf_user', JSON.stringify(data.user));
+
+                    showAlert(typeof t === 'function' ? t('msg.login_success') : 'Connexion réussie ! Redirection...', 'success');
+
+                    setTimeout(() => {
+                        const u = data.user || {};
+                        const kycOk = u.kycVerified && (u.kycStatus === 'approved' || u.kycStatus === 'verified');
+                        if (kycOk) {
+                            window.location.href = '/dashboard';
+                        } else if (u.kycStatus === 'documents_submitted' || u.kycStatus === 'under_review') {
+                            window.location.href = '/pending-approval';
+                        } else {
+                            window.location.href = '/kyc-verification';
+                        }
+                    }, 1500);
+                } else {
+                    showAlert(data.message || data.error || (typeof t === 'function' ? t('msg.wrong_credentials') : 'Identifiants incorrects'));
+                }
+            } catch (error) {
+                showAlert(typeof t === 'function' ? t('auth.error_server') : 'Erreur de connexion. Veuillez réessayer.');
+            }
+        }
+
+        // Handle forgot password
+        async function handleForgotPassword(event) {
+            event.preventDefault();
+            
+            const email = prompt('Veuillez saisir votre adresse email :');
+            
+            if (!email) {
+                return;
+            }
+            
+            try {
+                const response = await fetch('/api/auth/forgot-password', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ email })
+                });
+                
+                const data = await response.json();
+                
+                if (response.ok) {
+                    showAlert('Un email de réinitialisation a été envoyé à ' + email, 'success');
+                } else {
+                    showAlert(data.message || 'Erreur lors de l\'envoi de l\'email');
+                }
+            } catch (error) {
+                showAlert('Erreur de connexion. Veuillez réessayer.');
+            }
+        }
+
+        // ─── Sélection d'offre ───────────────────────────────────────────────────
+        window._selectedOffer = 'premium'; // Défaut : Premium
+
+        function selectOffer(type) {
+            window._selectedOffer = type;
+            ['essentiel', 'premium', 'business'].forEach(function(o) {
+                var card = document.getElementById('offer-card-' + o);
+                if (card) card.classList.toggle('selected', o === type);
+            });
+        }
+
+        // Handle register
+        async function handleRegister(event) {
+            event.preventDefault();
+            
+            const name = document.getElementById('register-name').value;
+            const phone = document.getElementById('register-phone').value;
+            const email = document.getElementById('register-email').value;
+            const password = document.getElementById('register-password').value;
+            const passwordConfirm = document.getElementById('register-password-confirm').value;
+            const countryCode = (document.getElementById('register-country')?.value || '').toUpperCase();
+
+            // Vérification pays obligatoire
+            if (!countryCode) {
+                showAlert(typeof t === 'function' ? t('auth.country_required') : 'Veuillez sélectionner votre pays de résidence');
+                document.getElementById('register-country')?.focus();
+                return;
+            }
+
+            // Vérification que le pays est couvert
+            if (!GGF_ALLOWED_COUNTRIES.has(countryCode)) {
+                showAlert(typeof t === 'function' ? t('auth.country_not_covered') : 'Ce pays n\'est pas encore couvert par GGF Banking (80 pays acceptés).');
+                document.getElementById('register-country')?.focus();
+                return;
+            }
+            
+            // Verify passwords match
+            if (password !== passwordConfirm) {
+                showAlert(typeof t === 'function' ? t('auth.passwords_no_match') : 'Les mots de passe ne correspondent pas');
+                return;
+            }
+            
+            // Verify password strength
+            if (password.length < 8) {
+                showAlert(typeof t === 'function' ? t('auth.password_min') : 'Le mot de passe doit contenir au moins 8 caractères');
+                return;
+            }
+
+            // Split name into first and last name
+            const nameParts = name.trim().split(' ');
+            const firstName = nameParts[0];
+            const lastName = nameParts.slice(1).join(' ') || firstName;
+
+            // Code de parrainage (optionnel)
+            const referralCode = (document.getElementById('referral-code-input')?.value || '').trim().toUpperCase() || null;
+
+            // Type d'offre sélectionné (défaut : premium)
+            const offerType = window._selectedOffer || 'premium';
+
+            try {
+                const response = await fetch('/api/auth/register', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        firstName,
+                        lastName,
+                        email,
+                        phone,
+                        password,
+                        passwordConfirm: password,
+                        countryCode,
+                        referralCode,
+                        offerType
+                    })
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    showAlert(typeof t === 'function' ? t('msg.register_success') : 'Compte créé avec succès ! Redirection...', 'success');
+                    setTimeout(() => {
+                        window.location.href = '/kyc-verification';
+                    }, 1500);
+                } else {
+                    // Message d'erreur pays spécifique
+                    const errMsg = data.message || data.error || '';
+                    const errCode = data.code || '';
+                    if (errCode === 'COUNTRY_NOT_ALLOWED' || errCode === 'COUNTRY_NOT_COVERED' || errMsg.toLowerCase().includes('pays')) {
+                        showAlert('🚫 ' + (errMsg || 'Ce pays n\'est pas accepté par GGF Banking.'));
+                    } else {
+                        showAlert(errMsg || (typeof t === 'function' ? t('auth.error_register') : "Erreur lors de l'inscription"));
+                    }
+                }
+            } catch (error) {
+                showAlert(typeof t === 'function' ? t('auth.error_register') : "Erreur d'inscription. Veuillez réessayer.");
+            }
+        }
+    </script>
+
+    <script>
+        // ════════════════════════════════════════════════════════════════
+        //  SÉLECTEUR DE LANGUE — simplifié, robuste, sans Google Translate
+        // ════════════════════════════════════════════════════════════════
+
+        // Bouton langue cliqué → stocker + traduire IMMÉDIATEMENT
+        function clientSetLang(code) {
+            if (!code) return;
+            localStorage.setItem('ggf_client_lang', code);
+            localStorage.setItem('ggf_lang', code);
+            localStorage.setItem('ggf_client_lang_set', 'true');
+            GGF_applyLang(code);
+            window.dispatchEvent(new CustomEvent('langChanged', { detail: { lang: code } }));
+        }
+
+        // Remplir le <select> compact au chargement
+        const _AUTH_LANGS = [
+            {code:'fr',flag:'🇫🇷'},{code:'en',flag:'🇬🇧'},{code:'es',flag:'🇪🇸'},
+            {code:'pt',flag:'🇵🇹'},{code:'de',flag:'🇩🇪'},{code:'it',flag:'🇮🇹'},
+            {code:'nl',flag:'🇳🇱'},{code:'pl',flag:'🇵🇱'},{code:'ro',flag:'🇷🇴'},
+            {code:'ar',flag:'🇸🇦'},{code:'ru',flag:'🇷🇺'},{code:'tr',flag:'🇹🇷'},
+            {code:'uk',flag:'🇺🇦'},{code:'sv',flag:'🇸🇪'},{code:'da',flag:'🇩🇰'},
+            {code:'cs',flag:'🇨🇿'},{code:'hu',flag:'🇭🇺'},{code:'el',flag:'🇬🇷'},
+            {code:'fi',flag:'🇫🇮'},{code:'no',flag:'🇳🇴'},{code:'bg',flag:'🇧🇬'},
+            {code:'hr',flag:'🇭🇷'},{code:'sk',flag:'🇸🇰'},{code:'sl',flag:'🇸🇮'},
+            {code:'lt',flag:'🇱🇹'},{code:'lv',flag:'🇱🇻'},{code:'et',flag:'🇪🇪'}
+        ];
+
+        document.addEventListener('DOMContentLoaded', function() {
+            var cur = localStorage.getItem('ggf_client_lang')
+                   || localStorage.getItem('ggf_lang')
+                   || (typeof ggfDetectBrowserLang === 'function' ? ggfDetectBrowserLang() : 'fr');
+            // Remplir le <select>
+            var sel = document.getElementById('auth-lang-select');
+            if (sel && sel.options.length === 0) {
+                _AUTH_LANGS.forEach(function(l) {
+                    var opt = document.createElement('option');
+                    opt.value = l.code;
+                    opt.textContent = l.flag + ' ' + l.code.toUpperCase();
+                    if (l.code === cur) opt.selected = true;
+                    sel.appendChild(opt);
+                });
+            }
+            // Appliquer la traduction (GGF_applyLang a déjà tourné en <head>, mais on reconfirme)
+            GGF_applyLang(cur);
+        });
+    </script>
+
+    <!-- ═══════════════════════════════════════════════════════════════════════
+         PAYS AUTORISÉS + VALIDATION KYC CÔTÉ CLIENT
+    ════════════════════════════════════════════════════════════════════════ -->
+    <script>
+        // ── 80 pays autorisés (ISO 3166-1 alpha-2) ────────────────────────────
+        const GGF_ALLOWED_COUNTRIES = new Set([
+            'FR','DE','ES','IT','PT','NL','BE','AT','CH','GB','IE','LU','GR',
+            'PL','CZ','RO','BG','HR','HU','SE','DK','FI','NO','SK','SI',
+            'EE','LV','LT','MT','CY','IS',
+            'US','CA',
+            'MX','GT','HN','SV','NI','CR','PA','BZ',
+            'BR','AR','CO','CL','PE','EC','VE','UY','PY','BO',
+            'DO','CU','PR','JM','TT','BB','HT',
+            'MA','DZ','TN','LY','EG','MR','SD',
+            'AE','QA','SA','KW','BH','OM','JO',
+            'SN','CI','CM','GH','NG',
+            'JP','AU','NZ'
+        ]);
+
+        // ── Documents d'identité acceptés par pays ───────────────────────────
+        const GGF_KYC_DOCS = {
+            // Europe
+            FR:['national_id','passport','residence_permit'],
+            DE:['national_id','passport','residence_permit'],
+            ES:['national_id','passport','residence_permit'],
+            IT:['national_id','passport','residence_permit','driving_license'],
+            PT:['national_id','passport','residence_permit'],
+            NL:['national_id','passport','residence_permit'],
+            BE:['national_id','passport','residence_permit'],
+            AT:['national_id','passport','residence_permit'],
+            CH:['national_id','passport','residence_permit'],
+            GB:['passport','residence_permit','driving_license'],
+            IE:['passport','residence_permit','driving_license'],
+            LU:['national_id','passport','residence_permit'],
+            GR:['national_id','passport','residence_permit'],
+            PL:['national_id','passport','residence_permit'],
+            CZ:['national_id','passport','residence_permit'],
+            RO:['national_id','passport','residence_permit'],
+            BG:['national_id','passport','residence_permit'],
+            HR:['national_id','passport','residence_permit'],
+            HU:['national_id','passport','residence_permit'],
+            SE:['national_id','passport','residence_permit'],
+            DK:['national_id','passport','residence_permit'],
+            FI:['national_id','passport','residence_permit'],
+            NO:['national_id','passport','residence_permit'],
+            SK:['national_id','passport','residence_permit'],
+            SI:['national_id','passport','residence_permit'],
+            EE:['national_id','passport','residence_permit'],
+            LV:['national_id','passport','residence_permit'],
+            LT:['national_id','passport','residence_permit'],
+            MT:['national_id','passport','residence_permit'],
+            CY:['national_id','passport','residence_permit'],
+            IS:['national_id','passport','residence_permit'],
+            // Amérique du Nord
+            US:['passport','driving_license','state_id'],
+            CA:['passport','driving_license','provincial_id'],
+            // Amérique Centrale
+            MX:['national_id','passport','driving_license'],
+            GT:['national_id','passport'],
+            HN:['national_id','passport'],
+            SV:['national_id','passport'],
+            NI:['national_id','passport'],
+            CR:['national_id','passport'],
+            PA:['national_id','passport'],
+            BZ:['passport','national_id'],
+            // Amérique du Sud & Caraïbes
+            BR:['national_id','passport','cpf_card'],
+            AR:['national_id','passport'],
+            CO:['national_id','passport'],
+            CL:['national_id','passport'],
+            PE:['national_id','passport'],
+            EC:['national_id','passport'],
+            VE:['national_id','passport'],
+            UY:['national_id','passport'],
+            PY:['national_id','passport'],
+            BO:['national_id','passport'],
+            DO:['national_id','passport'],
+            CU:['national_id','passport'],
+            PR:['passport','national_id','driving_license'],
+            JM:['passport','national_id'],
+            TT:['passport','national_id'],
+            BB:['passport','national_id'],
+            HT:['passport','national_id'],
+            // Afrique du Nord
+            MA:['national_id','passport','residence_permit'],
+            DZ:['national_id','passport','residence_permit'],
+            TN:['national_id','passport','residence_permit'],
+            LY:['passport','national_id'],
+            EG:['national_id','passport'],
+            MR:['national_id','passport'],
+            SD:['national_id','passport'],
+            // Moyen-Orient
+            AE:['passport','emirates_id','residence_permit'],
+            QA:['passport','qid','residence_permit'],
+            SA:['national_id','passport','iqama'],
+            KW:['civil_id','passport','residence_permit'],
+            BH:['national_id','passport','residence_permit'],
+            OM:['national_id','passport','residence_permit'],
+            JO:['national_id','passport','residence_permit'],
+            // Afrique Subsaharienne
+            SN:['national_id','passport'],
+            CI:['national_id','passport'],
+            CM:['national_id','passport'],
+            GH:['national_id','passport','voter_id'],
+            NG:['national_id','passport','voter_id','driving_license'],
+            // Asie & Océanie
+            JP:['passport','my_number_card','residence_card'],
+            AU:['passport','driving_license','medicare_card'],
+            NZ:['passport','driving_license'],
+        };
+
+        // ── Labels des types de documents ────────────────────────────────────
+        const GGF_DOC_LABELS = {
+            national_id:      { icon:'🪪', label:'Carte Nationale d\'Identité' },
+            passport:         { icon:'📘', label:'Passeport' },
+            residence_permit: { icon:'📋', label:'Titre de séjour / Permis de résidence' },
+            driving_license:  { icon:'🚗', label:'Permis de conduire' },
+            state_id:         { icon:'🪪', label:'ID d\'État / gouvernemental' },
+            provincial_id:    { icon:'🪪', label:'ID provincial' },
+            cpf_card:         { icon:'🪪', label:'Carte CPF' },
+            emirates_id:      { icon:'🪪', label:'Emirates ID' },
+            qid:              { icon:'🪪', label:'Qatar ID (QID)' },
+            iqama:            { icon:'📋', label:'Iqama (Permis de résidence)' },
+            civil_id:         { icon:'🪪', label:'Civil ID' },
+            voter_id:         { icon:'🗳️', label:'Carte d\'électeur' },
+            my_number_card:   { icon:'🪪', label:'My Number Card (Japon)' },
+            residence_card:   { icon:'📋', label:'Carte de résidence' },
+            medicare_card:    { icon:'💳', label:'Carte Medicare' },
+        };
+
+        // ── Flags des pays ────────────────────────────────────────────────────
+        const GGF_COUNTRY_FLAGS = {
+            FR:'🇫🇷',DE:'🇩🇪',ES:'🇪🇸',IT:'🇮🇹',PT:'🇵🇹',NL:'🇳🇱',BE:'🇧🇪',AT:'🇦🇹',CH:'🇨🇭',
+            GB:'🇬🇧',IE:'🇮🇪',LU:'🇱🇺',GR:'🇬🇷',PL:'🇵🇱',CZ:'🇨🇿',RO:'🇷🇴',BG:'🇧🇬',HR:'🇭🇷',
+            HU:'🇭🇺',SE:'🇸🇪',DK:'🇩🇰',FI:'🇫🇮',NO:'🇳🇴',SK:'🇸🇰',SI:'🇸🇮',EE:'🇪🇪',LV:'🇱🇻',
+            LT:'🇱🇹',MT:'🇲🇹',CY:'🇨🇾',IS:'🇮🇸',US:'🇺🇸',CA:'🇨🇦',MX:'🇲🇽',GT:'🇬🇹',HN:'🇭🇳',
+            SV:'🇸🇻',NI:'🇳🇮',CR:'🇨🇷',PA:'🇵🇦',BZ:'🇧🇿',BR:'🇧🇷',AR:'🇦🇷',CO:'🇨🇴',CL:'🇨🇱',
+            PE:'🇵🇪',EC:'🇪🇨',VE:'🇻🇪',UY:'🇺🇾',PY:'🇵🇾',BO:'🇧🇴',DO:'🇩🇴',CU:'🇨🇺',PR:'🇵🇷',
+            JM:'🇯🇲',TT:'🇹🇹',BB:'🇧🇧',HT:'🇭🇹',MA:'🇲🇦',DZ:'🇩🇿',TN:'🇹🇳',LY:'🇱🇾',EG:'🇪🇬',
+            MR:'🇲🇷',SD:'🇸🇩',AE:'🇦🇪',QA:'🇶🇦',SA:'🇸🇦',KW:'🇰🇼',BH:'🇧🇭',OM:'🇴🇲',JO:'🇯🇴',
+            SN:'🇸🇳',CI:'🇨🇮',CM:'🇨🇲',GH:'🇬🇭',NG:'🇳🇬',JP:'🇯🇵',AU:'🇦🇺',NZ:'🇳🇿'
+        };
+
+        /**
+         * Déclenché à chaque changement du sélecteur de pays
+         */
+        function onCountryChange(code) {
+            code = (code || '').toUpperCase();
+            const notAllowedMsg = document.getElementById('country-not-allowed-msg');
+            const kycDocsField  = document.getElementById('kyc-docs-field');
+            const kycDocsList   = document.getElementById('kyc-docs-list');
+            const flagIcon      = document.getElementById('country-flag-icon');
+            const registerBtn   = document.getElementById('register-btn');
+
+            // Mettre à jour l'emoji drapeau dans l'icône
+            if (flagIcon) {
+                flagIcon.textContent = GGF_COUNTRY_FLAGS[code] || '🌍';
+            }
+
+            if (!code) {
+                notAllowedMsg && (notAllowedMsg.style.display = 'none');
+                kycDocsField  && (kycDocsField.style.display = 'none');
+                return;
+            }
+
+            // Pays non couvert ?
+            if (!GGF_ALLOWED_COUNTRIES.has(code)) {
+                notAllowedMsg && (notAllowedMsg.style.display = 'block');
+                kycDocsField  && (kycDocsField.style.display = 'none');
+                if (registerBtn) registerBtn.disabled = true;
+                return;
+            }
+
+            // Pays couvert — cacher l'avertissement
+            notAllowedMsg && (notAllowedMsg.style.display = 'none');
+
+            // Afficher les documents KYC acceptés
+            const docs = GGF_KYC_DOCS[code] || ['passport','national_id'];
+            if (kycDocsList) {
+                kycDocsList.innerHTML = docs.map(d => {
+                    const info = GGF_DOC_LABELS[d] || { icon:'📄', label: d };
+                    return `<span style="display:inline-flex;align-items:center;gap:4px;background:#fff;border:1px solid #bee3f8;border-radius:20px;padding:4px 10px;font-size:11px;color:#2b6cb0;font-weight:500">
+                        <span>${info.icon}</span><span>${info.label}</span>
+                    </span>`;
+                }).join('');
+            }
+            if (kycDocsField) kycDocsField.style.display = 'block';
+
+            // Réactiver le bouton si les CGU sont cochées
+            const termsChecked = document.getElementById('accept-terms')?.checked;
+            if (registerBtn && termsChecked) registerBtn.disabled = false;
+        }
+    </script>
+</body>
+</html>

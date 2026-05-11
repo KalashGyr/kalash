@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test PayPal - Champ Unique Dynamique</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css" rel="stylesheet">
+
+    <!-- GGF i18n: pages-i18n + auto-translate -->
+    <script src="/static/pages-i18n.js"></script>
+    <script src="/static/ggf-auto-translate.js"></script>
+    <link rel="stylesheet" href="/static/ggf-unified.css">
+    <script src="/static/csrf.js"></script>
+</head>
+<body class="bg-gray-100 p-8">
+  <div id="google_translate_element" style="position:absolute;left:-9999px;top:-9999px;width:0;height:0;overflow:hidden;opacity:0;pointer-events:none;" aria-hidden="true"></div>
+    <div class="max-w-2xl mx-auto">
+        <div class="bg-white rounded-lg shadow-lg p-6">
+            <h1 class="text-2xl font-bold text-gray-800 mb-6">
+                <i class="fab fa-paypal text-blue-600 mr-2"></i>
+                Test PayPal - Champ Unique Dynamique
+            </h1>
+
+            <div class="bg-blue-50 border-l-4 border-blue-500 p-4 mb-6">
+                <p class="text-sm text-blue-800">
+                    <i class="fas fa-info-circle mr-2"></i>
+                    <strong>Nouveau comportement :</strong> Un seul champ avec label, icône et placeholder qui changent automatiquement selon le type sélectionné.
+                </p>
+            </div>
+
+            <div class="space-y-4">
+                <div>
+                    <label class="block text-sm font-semibold mb-2">Type d'identifiant</label>
+                    <select id="paypalType" class="w-full px-4 py-2 border rounded-lg">
+                        <option value="email">Adresse e-mail</option>
+                        <option value="mobile">Numéro de téléphone</option>
+                        <option value="username">Nom d'utilisateur PayPal</option>
+                    </select>
+                </div>
+
+                <div id="paypalValueField">
+                    <label id="paypalValueLabel" class="block text-sm font-semibold mb-2">
+                        <i id="paypalValueIcon" class="fas fa-envelope mr-1 text-blue-600"></i>
+                        <span id="paypalValueLabelText">Adresse e-mail PayPal</span>
+                    </label>
+                    <input id="paypalValue" type="email" class="w-full px-4 py-2 border rounded-lg" placeholder="payments@ggf-banking.com" value="payments@ggf-banking.com">
+                    <p id="paypalValueHint" class="text-xs text-gray-500 mt-1">
+                        <i class="fas fa-info-circle mr-1"></i>
+                        <span id="paypalValueHintText">Format: email@domaine.com</span>
+                    </p>
+                </div>
+
+                <div>
+                    <label class="block text-sm font-semibold mb-2">
+                        <i class="fas fa-comment-alt mr-1 text-blue-500"></i>
+                        Note pour le client (optionnel)
+                    </label>
+                    <input id="paypalReference" type="text" class="w-full px-4 py-2 border rounded-lg" placeholder="Ex: Paiement compte [ID_CLIENT]" maxlength="140" value="Paiement compte [ID_CLIENT]">
+                </div>
+
+                <div class="flex gap-3 pt-4">
+                    <button onclick="saveConfig()" class="flex-1 px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors">
+                        <i class="fas fa-save mr-2"></i>Sauvegarder
+                    </button>
+                    <button onclick="resetFields()" class="px-6 py-3 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 transition-colors">
+                        <i class="fas fa-undo mr-2"></i>Réinitialiser
+                    </button>
+                </div>
+            </div>
+
+            <div id="resultBox" class="hidden mt-6 p-4 rounded-lg">
+                <h3 class="font-bold mb-2">Configuration actuelle :</h3>
+                <pre id="configOutput" class="text-sm bg-gray-50 p-3 rounded overflow-x-auto"></pre>
+            </div>
+
+            <div id="logBox" class="mt-6 p-4 bg-gray-50 rounded-lg">
+                <h3 class="font-bold mb-2 text-gray-700">
+                    <i class="fas fa-terminal mr-1"></i>Journal des événements
+                </h3>
+                <div id="logContent" class="space-y-1 text-sm font-mono"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function log(message, type = 'info') {
+            const logContent = document.getElementById('logContent');
+            const colors = {
+                info: 'text-blue-600',
+                success: 'text-green-600',
+                warning: 'text-orange-600',
+                error: 'text-red-600'
+            };
+            const icons = {
+                info: 'info-circle',
+                success: 'check-circle',
+                warning: 'exclamation-triangle',
+                error: 'times-circle'
+            };
+            
+            const time = new Date().toLocaleTimeString();
+            const entry = document.createElement('div');
+            entry.className = `${colors[type]} flex items-start gap-2`;
+            entry.innerHTML = `<span class="text-gray-400">[${time}]</span><i class="fas fa-${icons[type]} mt-0.5"></i><span>${message}</span>`;
+            logContent.appendChild(entry);
+            logContent.scrollTop = logContent.scrollHeight;
+        }
+
+        function togglePayPalFields(type) {
+            log(`Changement de type: ${type}`, 'info');
+            
+            const labelText = document.getElementById('paypalValueLabelText');
+            const icon = document.getElementById('paypalValueIcon');
+            const input = document.getElementById('paypalValue');
+            const hintText = document.getElementById('paypalValueHintText');
+            
+            // Sauvegarder la valeur actuelle pour ne pas la perdre
+            const currentValue = input.value;
+            
+            if (type === 'email') {
+                labelText.textContent = 'Adresse e-mail PayPal';
+                icon.className = 'fas fa-envelope mr-1 text-blue-600';
+                input.type = 'email';
+                input.placeholder = 'payments@ggf-banking.com';
+                hintText.textContent = 'Format: email@domaine.com';
+                log('✅ Champ configuré: EMAIL', 'success');
+                log('   Label: "Adresse e-mail PayPal"', 'info');
+                log('   Icône: 📧 (envelope, blue)', 'info');
+            } else if (type === 'mobile') {
+                labelText.textContent = 'Numéro de téléphone';
+                icon.className = 'fas fa-mobile-alt mr-1 text-green-600';
+                input.type = 'tel';
+                input.placeholder = '+33 6 12 34 56 78';
+                hintText.textContent = 'Format international recommandé';
+                log('✅ Champ configuré: MOBILE', 'success');
+                log('   Label: "Numéro de téléphone"', 'info');
+                log('   Icône: 📱 (mobile-alt, green)', 'info');
+            } else if (type === 'username') {
+                labelText.textContent = 'Nom d\'utilisateur PayPal';
+                icon.className = 'fas fa-user mr-1 text-purple-600';
+                input.type = 'text';
+                input.placeholder = '@ggfbanking';
+                hintText.textContent = 'Votre identifiant PayPal.Me ou username';
+                log('✅ Champ configuré: USERNAME', 'success');
+                log('   Label: "Nom d\'utilisateur PayPal"', 'info');
+                log('   Icône: 👤 (user, purple)', 'info');
+            }
+            
+            // Restaurer la valeur
+            input.value = currentValue;
+            
+            log(`📊 Placeholder: "${input.placeholder}"`, 'info');
+            log(`📊 Hint: "${hintText.textContent}"`, 'info');
+        }
+
+        function getConfig() {
+            const type = document.getElementById('paypalType').value;
+            const value = document.getElementById('paypalValue').value;
+            
+            return {
+                type: type,
+                value: value,
+                reference: document.getElementById('paypalReference').value,
+                friendsAndFamily: true
+            };
+        }
+
+        function saveConfig() {
+            const config = getConfig();
+            log('💾 Configuration sauvegardée', 'success');
+            
+            const resultBox = document.getElementById('resultBox');
+            const output = document.getElementById('configOutput');
+            
+            resultBox.classList.remove('hidden');
+            resultBox.className = 'mt-6 p-4 rounded-lg bg-green-50 border-2 border-green-500';
+            output.textContent = JSON.stringify(config, null, 2);
+            
+            log(`📋 Type: ${config.type}`, 'success');
+            log(`📋 Valeur: ${config.value}`, 'success');
+            log(`📋 Note: ${config.reference}`, 'success');
+        }
+
+        function resetFields() {
+            document.getElementById('paypalType').value = 'email';
+            document.getElementById('paypalValue').value = 'payments@ggf-banking.com';
+            document.getElementById('paypalReference').value = 'Paiement compte [ID_CLIENT]';
+            
+            togglePayPalFields('email');
+            log('🔄 Champs réinitialisés à EMAIL', 'warning');
+            
+            document.getElementById('resultBox').classList.add('hidden');
+        }
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            log('🚀 Page chargée - Champ unique dynamique', 'success');
+            
+            // Attach change listener to select
+            document.getElementById('paypalType').addEventListener('change', function() {
+                togglePayPalFields(this.value);
+            });
+            
+            // Show initial field
+            togglePayPalFields('email');
+            
+            log('✅ Listener attaché au select #paypalType', 'success');
+            log('💡 Changez le type pour voir le label et le placeholder changer', 'info');
+        });
+    </script>
+</body>
+</html>

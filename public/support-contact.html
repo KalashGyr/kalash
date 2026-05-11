@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="fr" id="html-root">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Contact - GGF Banking</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script>tailwind.config = {theme: {extend: {colors: {'ggf': '#0A2F5C','gold': '#D4A017'}}}}</script>
+    <style>body {background: var(--gradient-primary);}</style>
+
+    <!-- GGF i18n: pages-i18n + auto-translate -->
+    <script src="/static/pages-i18n.js"></script>
+    <script src="/static/ggf-auto-translate.js"></script>
+    <link rel="stylesheet" href="/static/ggf-unified.css">
+    <script src="/static/csrf.js"></script>
+</head>
+<body class="min-h-screen text-white">
+    <nav class="bg-white/10 backdrop-blur-md border-b border-white/20">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <a href="/landing" class="flex items-center gap-3">
+                    <img src="/static/img/logo-ggf.png" alt="GGF" class="h-10 w-10 rounded-xl shadow-lg">
+                    <div><span class="font-bold text-xl text-white">GGF</span>
+                    <span class="text-yellow-300 text-xs block">Global Group Finance</span></div>
+                </a>
+                <div class="flex gap-4">
+                    <a href="/login" class="px-6 py-2 text-white hover:text-yellow-300 transition"><span data-t="nav.login">Connexion</span></a>
+                    <a href="/register" class="px-6 py-2 bg-gradient-to-r from-gold to-yellow-300 text-ggf rounded-lg font-semibold hover:shadow-lg hover:shadow-gold/50 transition"><span data-t="nav.open_account">Ouvrir un compte</span></a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <section class="py-20">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-16">
+                <div class="inline-block p-4 bg-white/10 backdrop-blur-sm rounded-2xl mb-6">
+                    <i class="fas fa-headset text-6xl text-yellow-300"></i>
+                </div>
+                <h1 class="text-5xl font-bold mb-6"><span data-t="contact.title">Contactez-Nous</span></h1>
+                <p class="text-xl text-blue-200 max-w-3xl mx-auto"><span data-t="contact.subtitle">Notre équipe est disponible 24/7 pour répondre à toutes vos questions.</span></p>
+            </div>
+
+            <div class="grid md:grid-cols-2 gap-8 mb-16">
+                <div class="bg-white/10 backdrop-blur-sm rounded-2xl p-8 border border-white/20">
+                    <h2 class="text-2xl font-bold mb-6"><span data-t="contact.form.title">Formulaire de Contact</span></h2>
+                    <form id="contact-form" class="space-y-4">
+                        <div>
+                            <label class="block mb-2 text-sm"><span data-t="contact.form.name">Nom complet *</span></label>
+                            <input type="text" required class="w-full px-4 py-3 rounded-lg bg-white/5 border border-white/20 focus:border-gold focus:outline-none">
+                        </div>
+                        <div>
+                            <label class="block mb-2 text-sm"><span data-t="contact.form.email">Email *</span></label>
+                            <input type="email" required class="w-full px-4 py-3 rounded-lg bg-white/5 border border-white/20 focus:border-gold focus:outline-none">
+                        </div>
+                        <div>
+                            <label class="block mb-2 text-sm"><span data-t="contact.form.phone">Téléphone</span></label>
+                            <input type="tel" class="w-full px-4 py-3 rounded-lg bg-white/5 border border-white/20 focus:border-gold focus:outline-none">
+                        </div>
+                        <div>
+                            <label class="block mb-2 text-sm"><span data-t="contact.form.subject">Sujet *</span></label>
+                            <select required class="w-full px-4 py-3 rounded-lg bg-white/5 border border-white/20 focus:border-gold focus:outline-none text-white" id="contact-subject">
+                                <option value="" data-t-opt="contact.form.select">Sélectionnez un sujet</option>
+                                <option data-t-opt="contact.opt.account">Ouverture de compte</option>
+                                <option data-t-opt="contact.opt.login">Problème de connexion</option>
+                                <option data-t-opt="contact.opt.transfer">Virement bloqué</option>
+                                <option data-t-opt="contact.opt.card">Carte bancaire</option>
+                                <option data-t-opt="contact.opt.claim">Réclamation</option>
+                                <option data-t-opt="contact.opt.other">Autre</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block mb-2 text-sm"><span data-t="contact.form.message">Message *</span></label>
+                            <textarea required rows="5" class="w-full px-4 py-3 rounded-lg bg-white/5 border border-white/20 focus:border-gold focus:outline-none resize-none"></textarea>
+                        </div>
+                        <button type="submit" class="w-full py-4 bg-gradient-to-r from-gold to-yellow-300 text-ggf rounded-lg font-bold hover:shadow-lg hover:shadow-gold/50 transition">
+                            <i class="fas fa-paper-plane mr-2"></i><span data-t="contact.form.send">Envoyer le message</span>
+                        </button>
+                    </form>
+                    <p class="text-blue-200 text-xs mt-4"><span data-t="contact.form.reply">Réponse sous 24h maximum</span></p>
+                </div>
+
+                <div class="space-y-6">
+                    <div class="bg-white/10 backdrop-blur-sm rounded-2xl p-8 border border-white/20">
+                        <i class="fas fa-envelope text-4xl text-yellow-300 mb-4 block"></i>
+                        <h3 class="text-xl font-bold mb-2"><span data-t="contact.email.title">Email</span></h3>
+                        <p class="text-blue-200 mb-2"><span data-t="contact.email.gen">Support général</span></p>
+                        <a href="mailto:support@ggf-group.com" class="text-yellow-300 hover:underline">support@ggf-group.com</a>
+                        <p class="text-blue-200 mb-2 mt-4"><span data-t="contact.email.fraud">Fraude & Sécurité</span></p>
+                        <a href="mailto:fraude@ggf-group.com" class="text-yellow-300 hover:underline">fraude@ggf-group.com</a>
+                    </div>
+
+                    <div class="bg-white/10 backdrop-blur-sm rounded-2xl p-8 border border-white/20">
+                        <i class="fas fa-phone text-4xl text-yellow-300 mb-4 block"></i>
+                        <h3 class="text-xl font-bold mb-2"><span data-t="contact.phone.title">Téléphone</span></h3>
+                        <p class="text-blue-200 mb-2"><span data-t="contact.phone.france">France</span></p>
+                        <a href="tel:+33176634159" class="text-yellow-300 text-2xl font-bold hover:underline">+33 1 76 63 41 59</a>
+                        <p class="text-blue-200 text-sm mt-2"><span data-t="contact.phone.avail">Disponible 24/7</span></p>
+                        <p class="text-blue-200 mb-2 mt-4"><span data-t="contact.phone.intl">International</span></p>
+                        <a href="tel:+33176634159" class="text-yellow-300 text-2xl font-bold hover:underline">+33 1 76 63 41 59</a>
+                    </div>
+
+                    <div class="bg-white/10 backdrop-blur-sm rounded-2xl p-8 border border-white/20">
+                        <i class="fas fa-map-marker-alt text-4xl text-yellow-300 mb-4 block"></i>
+                        <h3 class="text-xl font-bold mb-2"><span data-t="contact.addr.title">Adresse</span></h3>
+                        <p class="text-blue-200">
+                            GGF Banking - Global Group Finance<br>
+                            123 Avenue des Champs-Élysées<br>
+                            75008 Paris, France
+                        </p>
+                    </div>
+
+                    <div class="bg-gradient-to-br from-gold/20 to-yellow-300/20 backdrop-blur-sm rounded-2xl p-8 border border-gold">
+                        <h3 class="text-xl font-bold mb-4"><span data-t="contact.hours.title">Horaires d'ouverture</span></h3>
+                        <div class="space-y-2 text-blue-200">
+                            <div class="flex justify-between"><span data-t="contact.hours.phone">Support téléphonique</span><span class="font-bold text-yellow-300">24/7</span></div>
+                            <div class="flex justify-between"><span data-t="contact.hours.chat">Chat en ligne</span><span class="font-bold text-yellow-300">24/7</span></div>
+                            <div class="flex justify-between"><span data-t="contact.email.title">Email</span><span class="font-bold text-yellow-300">24/7</span></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-white/10 backdrop-blur-sm rounded-2xl p-10 border border-white/20">
+                <h2 class="text-3xl font-bold mb-6 text-center"><span data-t="contact.resp.title">Temps de Réponse Moyens</span></h2>
+                <div class="grid md:grid-cols-4 gap-6">
+                    <div class="text-center">
+                        <div class="text-5xl font-bold text-yellow-300 mb-2">&lt; 2 min</div>
+                        <p class="text-blue-200"><span data-t="contact.resp.chat">Chat en direct</span></p>
+                    </div>
+                    <div class="text-center">
+                        <div class="text-5xl font-bold text-yellow-300 mb-2">&lt; 1h</div>
+                        <p class="text-blue-200"><span data-t="contact.phone.title">Téléphone</span></p>
+                    </div>
+                    <div class="text-center">
+                        <div class="text-5xl font-bold text-yellow-300 mb-2">&lt; 24h</div>
+                        <p class="text-blue-200"><span data-t="contact.email.title">Email</span></p>
+                    </div>
+                    <div class="text-center">
+                        <div class="text-5xl font-bold text-yellow-300 mb-2">24/7</div>
+                        <p class="text-blue-200"><span data-t="contact.resp.avail">Disponibilité</span></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <footer class="bg-ggf/50 backdrop-blur-sm text-white py-12 border-t border-white/20">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+            <p class="text-blue-200"><span data-t="footer.copyright">© 2014–2026 Global Group Finance. Tous droits réservés.</span></p>
+            <div class="mt-4 flex justify-center gap-6">
+                <a href="/landing" class="text-blue-200 hover:text-yellow-300 transition"><span data-t="nav.home">Accueil</span></a>
+                <a href="/support-aide" class="text-blue-200 hover:text-yellow-300 transition"><span data-t="nav.help">Centre d'aide</span></a>
+                <a href="/support-faq" class="text-blue-200 hover:text-yellow-300 transition"><span data-t="nav.faq">FAQ</span></a>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Traduire les options du select
+        function translateSelectOptions() {
+            const lang = (localStorage.getItem('ggf_client_lang') || localStorage.getItem('ggf_lang') || 'fr');
+            document.querySelectorAll('[data-t-opt]').forEach(opt => {
+                const key = opt.getAttribute('data-t-opt');
+                const dict = window.GGF_PAGE_I18N;
+                if (dict && dict[key]) {
+                    const val = dict[key][lang] || dict[key]['fr'] || opt.textContent;
+                    opt.textContent = val;
+                }
+            });
+        }
+        /* GGF i18n v3 — options de select traduites après DOMContentLoaded */
+        document.addEventListener('DOMContentLoaded', function () {
+            translateSelectOptions();
+        });
+        window.addEventListener('ggfLangChanged', translateSelectOptions);
+
+        document.getElementById('contact-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const lang = (localStorage.getItem('ggf_client_lang') || localStorage.getItem('ggf_lang') || 'fr');
+            const msgs = {
+                fr: '✅ Votre message a été envoyé ! Notre équipe vous répondra dans les plus brefs délais.',
+                en: '✅ Your message has been sent! Our team will reply as soon as possible.',
+                de: '✅ Ihre Nachricht wurde gesendet! Unser Team wird sich so bald wie möglich bei Ihnen melden.',
+                es: '✅ ¡Su mensaje ha sido enviado! Nuestro equipo le responderá lo antes posible.',
+                pt: '✅ A sua mensagem foi enviada! A nossa equipa responderá o mais brevemente possível.',
+                it: '✅ Il tuo messaggio è stato inviato! Il nostro team risponderà al più presto.',
+                nl: '✅ Uw bericht is verzonden! Ons team zal zo snel mogelijk antwoorden.',
+                pl: '✅ Twoja wiadomość została wysłana! Nasz zespół odpowie jak najszybciej.',
+                ro: '✅ Mesajul dvs. a fost trimis! Echipa noastră vă va răspunde cât mai curând posibil.',
+                sv: '✅ Ditt meddelande har skickats! Vårt team svarar så snart som möjligt.',
+                da: '✅ Din besked er sendt! Vores team vil svare hurtigst muligt.',
+                ru: '✅ Ваше сообщение отправлено! Наша команда ответит вам в ближайшее время.',
+                uk: '✅ Ваше повідомлення надіслано! Наша команда відповість якнайшвидше.',
+            };
+            alert(msgs[lang] || msgs['fr']);
+            this.reset();
+        });
+    </script>
+</body>
+</html>

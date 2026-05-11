@@ -1,7 +1,9 @@
-.DS_Store
 node_modules/
 dist/
-build/
+.wrangler/
 .env
-.env.*
+.dev.vars
 *.log
+*.tar.gz
+*.zip
+*.backup

@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="fr" id="html-root">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GGF - En attente de validation</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css" rel="stylesheet">
+<script>tailwind.config={theme:{extend:{colors:{ggf:{50:'#eff6ff',100:'#dbeafe',500:'#0A2F5C',600:'#082a52',700:'#062347'},gold:{400:'#FACC15',500:'#D4A017'}}}}}</script>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+body{font-family:'Inter',sans-serif}
+.gradient-hero{background:linear-gradient(135deg,#0A2F5C 0%,#1a4a8a 50%,#0A2F5C 100%)}
+.gradient-gold{background:linear-gradient(135deg,#D4A017,#FACC15,#D4A017)}
+@keyframes pulse-ring{0%{transform:scale(0.8);opacity:1}100%{transform:scale(1.8);opacity:0}}
+.pulse-ring{animation:pulse-ring 2s infinite}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+.float-anim{animation:float 3s ease-in-out infinite}
+.status-dot{width:8px;height:8px;border-radius:50%;display:inline-block}
+.status-dot.pending{background:#eab308;animation:blink 1.5s infinite}
+.status-dot.approved{background:#22c55e}
+.status-dot.rejected{background:#ef4444}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:0.3}}
+</style>
+
+    <!-- GGF i18n: pages-i18n + auto-translate -->
+    <script src="/static/pages-i18n.js"></script>
+    <script src="/static/ggf-auto-translate.js"></script>
+    <link rel="stylesheet" href="/static/ggf-unified.css">
+    <script src="/static/csrf.js"></script>
+</head>
+<body class="gradient-hero min-h-screen flex items-center justify-center p-4">
+  <div id="google_translate_element" style="position:absolute;left:-9999px;top:-9999px;width:0;height:0;overflow:hidden;opacity:0;pointer-events:none;" aria-hidden="true"></div>
+<script src="/static/i18n.js"></script>
+<script src="/static/lang-selector.js"></script>
+
+<div class="w-full max-w-lg">
+  <!-- Logo -->
+  <div class="text-center mb-8">
+    <div class="inline-flex items-center gap-3">
+      <div class="w-12 h-12 rounded-xl gradient-gold flex items-center justify-center">
+        <span class="text-ggf-500 font-black text-2xl">G</span>
+      </div>
+      <div class="text-left">
+        <span class="text-white font-bold text-2xl">GGF</span>
+        <span class="text-blue-300 text-xs block">Global Group Finance</span>
+      </div>
+      <button onclick="changeLangPending()" class="mt-3 inline-flex items-center gap-2 text-blue-300 hover:text-white text-xs bg-white/10 px-3 py-1.5 rounded-full transition" id="lang-switch-btn">
+        <i class="fas fa-globe"></i>
+        <span id="current-lang-name"></span>
+      </button>
+    </div>
+  </div>
+
+  <div class="bg-white rounded-3xl shadow-2xl overflow-hidden">
+    <!-- Animated waiting header -->
+    <div class="bg-gradient-to-r from-yellow-400 via-yellow-500 to-orange-500 p-8 text-center relative overflow-hidden">
+      <div class="absolute inset-0 bg-white/10"></div>
+      <div class="relative">
+        <div class="w-24 h-24 mx-auto mb-4 relative">
+          <div class="absolute inset-0 rounded-full bg-white/30 pulse-ring"></div>
+          <div class="w-24 h-24 rounded-full bg-white flex items-center justify-center float-anim">
+            <i class="fas fa-hourglass-half text-4xl text-yellow-600"></i>
+          </div>
+        </div>
+        <h1 class="text-2xl font-bold text-white mb-1" data-t="pending.title">Verification en cours</h1>
+        <p class="text-white/80 text-sm" data-t="pending.subtitle">Votre dossier est en cours de verification</p>
+      </div>
+    </div>
+    
+    <div class="p-8">
+      <!-- Status info -->
+      <div class="bg-yellow-50 border border-yellow-200 rounded-2xl p-6 mb-6">
+        <div class="flex items-start gap-4">
+          <div class="w-12 h-12 rounded-xl bg-yellow-100 flex items-center justify-center flex-shrink-0">
+            <i class="fas fa-clock text-yellow-600 text-xl"></i>
+          </div>
+          <div>
+            <h2 class="font-bold text-yellow-800 text-lg" data-t="pending.waiting">En attente de validation</h2>
+            <p class="text-sm text-yellow-700 mt-1" data-t="pending.waiting_desc">Nos equipes examinent vos documents d'identite. Cette verification est necessaire pour garantir la securite de votre compte.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Verification steps status -->
+      <div class="space-y-3 mb-6" id="verification-steps">
+        <div class="flex items-center gap-3 p-3 rounded-xl bg-green-50">
+          <div class="w-8 h-8 rounded-full bg-green-100 flex items-center justify-center"><i class="fas fa-check text-green-600 text-sm"></i></div>
+          <span class="text-sm font-medium text-green-800" data-t="pending.step_account">Compte cree</span>
+          <i class="fas fa-check-circle text-green-500 ml-auto"></i>
+        </div>
+        <div class="flex items-center gap-3 p-3 rounded-xl bg-green-50">
+          <div class="w-8 h-8 rounded-full bg-green-100 flex items-center justify-center"><i class="fas fa-check text-green-600 text-sm"></i></div>
+          <span class="text-sm font-medium text-green-800" data-t="pending.step_email">Email verifie</span>
+          <i class="fas fa-check-circle text-green-500 ml-auto"></i>
+        </div>
+        <div class="flex items-center gap-3 p-3 rounded-xl bg-green-50">
+          <div class="w-8 h-8 rounded-full bg-green-100 flex items-center justify-center"><i class="fas fa-check text-green-600 text-sm"></i></div>
+          <span class="text-sm font-medium text-green-800" data-t="pending.step_kyc">Documents KYC soumis</span>
+          <i class="fas fa-check-circle text-green-500 ml-auto"></i>
+        </div>
+        <div class="flex items-center gap-3 p-3 rounded-xl bg-yellow-50 border border-yellow-200">
+          <div class="w-8 h-8 rounded-full bg-yellow-100 flex items-center justify-center"><i class="fas fa-spinner fa-spin text-yellow-600 text-sm"></i></div>
+          <span class="text-sm font-bold text-yellow-800" data-t="pending.step_admin">Validation par un administrateur</span>
+          <span class="status-dot pending ml-auto"></span>
+        </div>
+        <div class="flex items-center gap-3 p-3 rounded-xl bg-gray-50">
+          <div class="w-8 h-8 rounded-full bg-gray-100 flex items-center justify-center"><i class="fas fa-lock text-gray-400 text-sm"></i></div>
+          <span class="text-sm font-medium text-gray-400" data-t="pending.step_dashboard">Acces au tableau de bord</span>
+        </div>
+      </div>
+
+      <!-- Estimated time -->
+      <div class="text-center p-4 bg-blue-50 rounded-xl mb-6">
+        <i class="fas fa-info-circle text-blue-500 mr-1"></i>
+        <span class="text-sm text-blue-700" data-t="pending.estimated_time">D\u00e9lai estim\u00e9\u00a0: moins de 24 heures</span>
+        <p class="text-xs text-blue-500 mt-1" data-t="pending.email_notify">Vous serez notifie par email une fois votre compte valide.</p>
+      </div>
+
+      <!-- Documents status -->
+      <div id="docs-status" class="mb-6 hidden">
+        <h3 class="font-bold text-gray-800 mb-3 text-sm" data-t="pending.docs_submitted">Vos documents soumis :</h3>
+        <div id="docs-list" class="space-y-2"></div>
+      </div>
+
+      <!-- Check status button -->
+      <button onclick="checkStatus()" id="btn-check" class="w-full bg-ggf-500 text-white font-bold py-3.5 rounded-xl hover:bg-ggf-600 transition text-lg mb-3">
+        <i class="fas fa-sync-alt mr-2"></i><span data-t="pending.check_status">Verifier le statut</span>
+      </button>
+      
+      <!-- Logout -->
+      <button onclick="logoutPending()" class="w-full border-2 border-gray-200 text-gray-500 font-semibold py-3 rounded-xl hover:bg-gray-50 transition text-sm">
+        <i class="fas fa-sign-out-alt mr-2"></i><span data-t="pending.logout">Se deconnecter</span>
+      </button>
+    </div>
+  </div>
+  
+  <p class="text-center text-blue-300 text-xs mt-4" data-t="pending.contact">Pour toute question, contactez-nous a support@ggf-bank.com</p>
+</div>
+
+<script>
+let token = localStorage.getItem('ggf_token');
+if (!token) window.location.href = '/login';
+
+async function checkStatus() {
+  const btn = document.getElementById('btn-check');
+  btn.disabled = true;
+  btn.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i>' + t('pending.verification');
+  
+  try {
+    const res = await fetch('/api/kyc/status', {
+      headers: { 'Authorization': 'Bearer ' + token }
+    });
+    const data = await res.json();
+    
+    if (res.status === 401) {
+      window.location.href = '/login';
+      return;
+    }
+    
+    // If approved, redirect to dashboard
+    if (data.kycVerified || data.kycStatus === 'approved') {
+      window.location.href = '/dashboard';
+      return;
+    }
+    
+    // If rejected, show message and allow re-upload
+    if (data.kycStatus === 'rejected') {
+      const stepsEl = document.getElementById('verification-steps');
+      stepsEl.querySelector('.bg-yellow-50.border').innerHTML = `
+        <div class="w-8 h-8 rounded-full bg-red-100 flex items-center justify-center"><i class="fas fa-times text-red-600 text-sm"></i></div>
+        <span class="text-sm font-bold text-red-800">' + t('pending.rejected') + '</span>
+        <span class="status-dot rejected ml-auto"></span>
+      `;
+      stepsEl.querySelector('.bg-yellow-50.border').className = 'flex items-center gap-3 p-3 rounded-xl bg-red-50 border border-red-200';
+      
+      // Show rejection reason if available
+      const docs = data.documents || [];
+      const rejected = docs.find(d => d.status === 'rejected');
+      if (rejected && rejected.rejectionReason) {
+        const reason = document.createElement('div');
+        reason.className = 'bg-red-50 rounded-xl p-4 text-sm text-red-700 mt-4';
+        reason.innerHTML = '<i class="fas fa-exclamation-triangle mr-2"></i><strong>' + t('pending.rejection_reason') + '</strong> ' + rejected.rejectionReason + '<br><a href="/kyc-verification" class="mt-2 inline-block gradient-gold text-ggf-500 font-bold px-6 py-2 rounded-xl hover:opacity-90 transition text-sm">' + t('pending.resubmit') + '</a>';
+        stepsEl.parentNode.insertBefore(reason, stepsEl.nextSibling);
+      }
+    }
+    
+    // Show documents
+    if (data.documents && data.documents.length > 0) {
+      document.getElementById('docs-status').classList.remove('hidden');
+      document.getElementById('docs-list').innerHTML = data.documents.map(doc => `
+        <div class="flex items-center gap-3 p-3 rounded-xl bg-gray-50">
+          <i class="fas ${doc.documentType === 'selfie' ? 'fa-camera' : doc.documentType === 'proof_of_address' ? 'fa-file-invoice' : 'fa-id-card'} text-gray-500"></i>
+          <div class="flex-1 min-w-0">
+            <p class="text-sm font-medium text-gray-800 truncate">${doc.fileName || doc.documentType}</p>
+          </div>
+          <span class="text-xs px-2 py-1 rounded-full ${doc.status === 'approved' ? 'bg-green-100 text-green-600' : doc.status === 'rejected' ? 'bg-red-100 text-red-600' : 'bg-yellow-100 text-yellow-600'}">${doc.status === 'approved' ? t('pending.approved') : doc.status === 'rejected' ? t('pending.refused') : t('pending.status_waiting')}</span>
+        </div>
+      `).join('');
+    }
+    
+    // If still pending (not redirected), inform user
+    if (data.kycStatus !== 'rejected') {
+      // Brief flash to show we checked
+      btn.innerHTML = '<i class="fas fa-clock mr-2"></i>' + t('pending.still_waiting');
+      setTimeout(() => {
+        btn.innerHTML = '<i class="fas fa-sync-alt mr-2"></i>' + t('pending.check_status');
+        btn.disabled = false;
+      }, 2000);
+      return;
+    }
+    
+  } catch(e) {
+    btn.innerHTML = '<i class="fas fa-exclamation-circle mr-2"></i>' + t('pending.connection_error');
+  }
+  
+  setTimeout(() => {
+    btn.innerHTML = '<i class="fas fa-sync-alt mr-2"></i>' + t('pending.check_status');
+    btn.disabled = false;
+  }, 2000);
+}
+
+function logoutPending() {
+  fetch('/api/auth/logout', { method: 'POST', headers: { 'Authorization': 'Bearer ' + token, 'Content-Type': 'application/json' } }).catch(() => {});
+  localStorage.removeItem('ggf_token');
+  localStorage.removeItem('ggf_user');
+  window.location.href = '/login';
+}
+
+
+function applyPendingTranslations() {
+  document.querySelectorAll('[data-t]').forEach(el => {
+    const key = el.getAttribute('data-t');
+    const val = t(key);
+    if (val && val !== key) el.textContent = val;
+  });
+  const lang = ggfGetLang() || 'fr';
+  const langInfo = GGF_LANG_LIST.find(l => l.code === lang);
+  const btn = document.getElementById('current-lang-name');
+  if (btn && langInfo) btn.textContent = langInfo.flag + ' ' + langInfo.name;
+}
+
+function changeLangPending() {
+  localStorage.removeItem('ggf_lang');
+  showLanguageSelector(() => { applyPendingTranslations(); });
+}
+
+showLanguageSelector(() => { applyPendingTranslations(); });
+if (ggfGetLang()) { applyPendingTranslations(); }
+
+// Auto-check on load
+checkStatus();
+
+// Auto-check every 30 seconds
+setInterval(checkStatus, 30000);
+</script>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+      if (window.GGFTranslate) window.GGFTranslate.init();
+    });
+  </script>
+</body></html>

@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test CORS - GGF Banking</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- GGF i18n: pages-i18n + auto-translate -->
+    <script src="/static/pages-i18n.js"></script>
+    <script src="/static/ggf-auto-translate.js"></script>
+    <link rel="stylesheet" href="/static/ggf-unified.css">
+    <script src="/static/csrf.js"></script>
+</head>
+<body class="bg-gray-900 text-white p-8">
+  <div id="google_translate_element" style="position:absolute;left:-9999px;top:-9999px;width:0;height:0;overflow:hidden;opacity:0;pointer-events:none;" aria-hidden="true"></div>
+    <div class="max-w-4xl mx-auto">
+        <h1 class="text-3xl font-bold mb-6">🔍 Test de Résolution CORS</h1>
+        
+        <div class="space-y-4">
+            <!-- Test 1: Page chargée -->
+            <div class="bg-green-900 border border-green-500 rounded p-4">
+                <h2 class="font-bold">✅ Test 1 : Page HTML Chargée</h2>
+                <p>La page se charge sans erreur CORS</p>
+            </div>
+
+            <!-- Test 2: JavaScript inline -->
+            <div id="test2" class="bg-gray-800 border border-gray-600 rounded p-4">
+                <h2 class="font-bold">⏳ Test 2 : JavaScript Inline</h2>
+                <p id="test2-result">En cours...</p>
+            </div>
+
+            <!-- Test 3: Fetch API -->
+            <div id="test3" class="bg-gray-800 border border-gray-600 rounded p-4">
+                <h2 class="font-bold">⏳ Test 3 : Fetch API Health</h2>
+                <p id="test3-result">En cours...</p>
+            </div>
+
+            <!-- Test 4: Script externe -->
+            <div id="test4" class="bg-gray-800 border border-gray-600 rounded p-4">
+                <h2 class="font-bold">⏳ Test 4 : Script Externe Chargé</h2>
+                <p id="test4-result">En cours...</p>
+            </div>
+
+            <!-- Test 5: Headers CORS -->
+            <div id="test5" class="bg-gray-800 border border-gray-600 rounded p-4">
+                <h2 class="font-bold">⏳ Test 5 : Headers CORS</h2>
+                <pre id="test5-result" class="text-xs mt-2">En cours...</pre>
+            </div>
+        </div>
+
+        <div class="mt-8 p-4 bg-blue-900 rounded">
+            <h3 class="font-bold mb-2">📊 Résumé</h3>
+            <p id="summary" class="text-sm">Tests en cours d'exécution...</p>
+        </div>
+    </div>
+
+    <script>
+        let passedTests = 0;
+        let totalTests = 5;
+
+        // Test 2: JavaScript inline
+        try {
+            document.getElementById('test2-result').textContent = 'JavaScript inline fonctionne !';
+            document.getElementById('test2').className = 'bg-green-900 border border-green-500 rounded p-4';
+            document.querySelector('#test2 h2').textContent = '✅ Test 2 : JavaScript Inline';
+            passedTests++;
+        } catch (e) {
+            document.getElementById('test2-result').textContent = 'Erreur: ' + e.message;
+            document.getElementById('test2').className = 'bg-red-900 border border-red-500 rounded p-4';
+            document.querySelector('#test2 h2').textContent = '❌ Test 2 : JavaScript Inline';
+        }
+
+        // Test 3: Fetch API
+        fetch('/health')
+            .then(response => response.json())
+            .then(data => {
+                document.getElementById('test3-result').textContent = 'Health check réussi: ' + JSON.stringify(data);
+                document.getElementById('test3').className = 'bg-green-900 border border-green-500 rounded p-4';
+                document.querySelector('#test3 h2').textContent = '✅ Test 3 : Fetch API Health';
+                passedTests++;
+                updateSummary();
+            })
+            .catch(error => {
+                document.getElementById('test3-result').textContent = 'Erreur: ' + error.message;
+                document.getElementById('test3').className = 'bg-red-900 border border-red-500 rounded p-4';
+                document.querySelector('#test3 h2').textContent = '❌ Test 3 : Fetch API Health';
+                updateSummary();
+            });
+
+        // Test 4: Script externe
+        const scriptLoaded = typeof axios !== 'undefined';
+        if (scriptLoaded) {
+            document.getElementById('test4-result').textContent = 'CDN scripts chargés avec succès';
+            document.getElementById('test4').className = 'bg-green-900 border border-green-500 rounded p-4';
+            document.querySelector('#test4 h2').textContent = '✅ Test 4 : Script Externe Chargé';
+            passedTests++;
+        } else {
+            document.getElementById('test4-result').textContent = 'Attente du chargement...';
+        }
+
+        // Test 5: Headers CORS
+        fetch('/health')
+            .then(response => {
+                const headers = {
+                    'Access-Control-Allow-Origin': response.headers.get('access-control-allow-origin') || 'Non défini',
+                    'Cross-Origin-Resource-Policy': response.headers.get('cross-origin-resource-policy') || 'Non défini',
+                    'Cross-Origin-Opener-Policy': response.headers.get('cross-origin-opener-policy') || 'Non défini',
+                };
+                const headerText = JSON.stringify(headers, null, 2);
+                document.getElementById('test5-result').textContent = headerText;
+                
+                if (headers['Cross-Origin-Resource-Policy'] === 'cross-origin') {
+                    document.getElementById('test5').className = 'bg-green-900 border border-green-500 rounded p-4';
+                    document.querySelector('#test5 h2').textContent = '✅ Test 5 : Headers CORS';
+                    passedTests++;
+                } else {
+                    document.getElementById('test5').className = 'bg-red-900 border border-red-500 rounded p-4';
+                    document.querySelector('#test5 h2').textContent = '❌ Test 5 : Headers CORS';
+                }
+                updateSummary();
+            })
+            .catch(error => {
+                document.getElementById('test5-result').textContent = 'Erreur: ' + error.message;
+                document.getElementById('test5').className = 'bg-red-900 border border-red-500 rounded p-4';
+                document.querySelector('#test5 h2').textContent = '❌ Test 5 : Headers CORS';
+                updateSummary();
+            });
+
+        function updateSummary() {
+            document.getElementById('summary').textContent = 
+                `${passedTests}/${totalTests} tests réussis - ` + 
+                (passedTests === totalTests ? '✅ Tous les tests passent !' : '⚠️ Certains tests ont échoué');
+        }
+
+        setTimeout(updateSummary, 3000);
+    </script>
+</body>
+</html>

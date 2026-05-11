@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="fr" id="html-root">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Virements - GGF Banking</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        ggf: '#1E3A8A',
+                        gold: '#F59E0B'
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .modal { display: none; }
+        .modal.active { display: flex; }
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .slide-in { animation: slideIn 0.4s ease; }
+    </style>
+
+    <!-- GGF i18n: pages-i18n + auto-translate -->
+    <script src="/static/pages-i18n.js"></script>
+    <script src="/static/ggf-auto-translate.js"></script>
+    <link rel="stylesheet" href="/static/ggf-unified.css">
+    <script src="/static/csrf.js"></script>
+</head>
+<body class="bg-gray-50">
+  <div id="google_translate_element" style="position:absolute;left:-9999px;top:-9999px;width:0;height:0;overflow:hidden;opacity:0;pointer-events:none;" aria-hidden="true"></div>
+    <!-- Navigation -->
+    <nav class="bg-white shadow-md sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex items-center space-x-4">
+                    <a href="/dashboard.html" class="flex items-center space-x-2">
+                        <i class="fas fa-university text-ggf text-2xl"></i>
+                        <span class="text-xl font-bold text-ggf">GGF Banking</span>
+                    </a>
+                    <span class="text-gray-400">|</span>
+                    <span class="text-gray-600 font-medium">Virements</span>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <button onclick="refreshData()" class="text-gray-600 hover:text-ggf">
+                        <i class="fas fa-sync-alt"></i>
+                    </button>
+                    <div class="relative">
+                        <button onclick="toggleUserMenu()" class="flex items-center space-x-2 hover:bg-gray-100 px-3 py-2 rounded-lg">
+                            <div class="w-8 h-8 bg-gold rounded-full flex items-center justify-center text-white font-bold">
+                                <span id="userInitial">U</span>
+                            </div>
+                            <span id="userName" class="font-medium text-gray-700">Utilisateur</span>
+                            <i class="fas fa-chevron-down text-gray-400 text-sm"></i>
+                        </button>
+                        <div id="userMenu" class="hidden absolute right-0 mt-2 w-48 bg-white rounded-lg shadow-lg py-2">
+                            <a href="/dashboard.html" class="block px-4 py-2 text-gray-700 hover:bg-gray-100">
+                                <i class="fas fa-home mr-2"></i> Tableau de bord
+                            </a>
+                            <a href="/security.html" class="block px-4 py-2 text-gray-700 hover:bg-gray-100">
+                                <i class="fas fa-shield-alt mr-2"></i> Sécurité
+                            </a>
+                            <hr class="my-2">
+                            <a href="#" onclick="logout()" class="block px-4 py-2 text-red-600 hover:bg-red-50">
+                                <i class="fas fa-sign-out-alt mr-2"></i> Déconnexion
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <!-- Header -->
+        <div class="mb-8">
+            <h1 class="text-3xl font-bold text-gray-900 mb-2">
+                <i class="fas fa-exchange-alt text-ggf mr-2"></i>
+                Virements & Paiements
+            </h1>
+            <p class="text-gray-600">Virements instantanés, paiements partagés et virements programmés</p>
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+            <button onclick="openInstantTransferModal()" class="bg-gradient-to-r from-ggf to-blue-700 text-white p-6 rounded-lg shadow-lg hover:shadow-xl transition-shadow slide-in">
+                <i class="fas fa-bolt text-3xl mb-3"></i>
+                <h3 class="text-xl font-bold mb-2">Virement Instantané</h3>
+                <p class="text-blue-100 text-sm">Moins de 10 secondes - 0.99€</p>
+            </button>
+
+            <button onclick="openSplitPaymentModal()" class="bg-gradient-to-r from-purple-600 to-purple-800 text-white p-6 rounded-lg shadow-lg hover:shadow-xl transition-shadow slide-in" style="animation-delay: 0.1s">
+                <i class="fas fa-users text-3xl mb-3"></i>
+                <h3 class="text-xl font-bold mb-2">Paiement Partagé</h3>
+                <p class="text-purple-100 text-sm">Divisez un paiement entre amis</p>
+            </button>
+
+            <button onclick="openScheduledTransferModal()" class="bg-gradient-to-r from-green-600 to-green-800 text-white p-6 rounded-lg shadow-lg hover:shadow-xl transition-shadow slide-in" style="animation-delay: 0.2s">
+                <i class="fas fa-calendar-alt text-3xl mb-3"></i>
+                <h3 class="text-xl font-bold mb-2">Virement Programmé</h3>
+                <p class="text-green-100 text-sm">Planifiez vos virements récurrents</p>
+            </button>
+        </div>
+
+        <!-- Tabs -->
+        <div class="bg-white rounded-lg shadow mb-6">
+            <div class="flex border-b">
+                <button onclick="switchTab('beneficiaries')" id="tab-beneficiaries" class="tab-button active flex-1 px-6 py-4 text-center font-medium border-b-2 border-ggf text-ggf">
+                    <i class="fas fa-address-book mr-2"></i>
+                    Bénéficiaires
+                </button>
+                <button onclick="switchTab('templates')" id="tab-templates" class="tab-button flex-1 px-6 py-4 text-center font-medium border-b-2 border-transparent text-gray-600 hover:text-ggf">
+                    <i class="fas fa-bookmark mr-2"></i>
+                    Modèles
+                </button>
+                <button onclick="switchTab('scheduled')" id="tab-scheduled" class="tab-button flex-1 px-6 py-4 text-center font-medium border-b-2 border-transparent text-gray-600 hover:text-ggf">
+                    <i class="fas fa-clock mr-2"></i>
+                    Programmés
+                </button>
+                <button onclick="switchTab('history')" id="tab-history" class="tab-button flex-1 px-6 py-4 text-center font-medium border-b-2 border-transparent text-gray-600 hover:text-ggf">
+                    <i class="fas fa-history mr-2"></i>
+                    Historique
+                </button>
+            </div>
+        </div>
+
+        <!-- Tab: Beneficiaries -->
+        <div id="content-beneficiaries" class="tab-content">
+            <div class="mb-6">
+                <button onclick="openAddBeneficiaryModal()" class="bg-ggf hover:bg-blue-800 text-white px-6 py-3 rounded-lg shadow-md flex items-center space-x-2">
+                    <i class="fas fa-plus"></i>
+                    <span>Ajouter un bénéficiaire</span>
+                </button>
+            </div>
+            <div id="beneficiariesList" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <div class="col-span-full text-center py-12 text-gray-500">
+                    <i class="fas fa-spinner fa-spin text-3xl mb-3"></i>
+                    <p>Chargement...</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tab: Templates -->
+        <div id="content-templates" class="tab-content hidden">
+            <div id="templatesList" class="space-y-4">
+                <div class="text-center py-12 text-gray-500">
+                    <i class="fas fa-spinner fa-spin text-3xl mb-3"></i>
+                    <p>Chargement...</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tab: Scheduled -->
+        <div id="content-scheduled" class="tab-content hidden">
+            <div id="scheduledList" class="space-y-4">
+                <div class="text-center py-12 text-gray-500">
+                    <i class="fas fa-spinner fa-spin text-3xl mb-3"></i>
+                    <p>Chargement...</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tab: History -->
+        <div id="content-history" class="tab-content hidden">
+            <div class="bg-white rounded-lg shadow-md">
+                <div class="p-6 border-b">
+                    <h3 class="text-lg font-bold text-gray-800">
+                        <i class="fas fa-history mr-2"></i>
+                        Historique des virements
+                    </h3>
+                </div>
+                <div id="historyList" class="divide-y">
+                    <div class="p-8 text-center text-gray-500">
+                        <i class="fas fa-spinner fa-spin text-3xl mb-3"></i>
+                        <p>Chargement...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal: Instant Transfer -->
+    <div id="instantTransferModal" class="modal fixed inset-0 bg-black bg-opacity-50 items-center justify-center z-50">
+        <div class="bg-white rounded-xl shadow-2xl max-w-md w-full mx-4 slide-in">
+            <div class="bg-ggf text-white px-6 py-4 rounded-t-xl flex justify-between items-center">
+                <h3 class="text-xl font-bold">
+                    <i class="fas fa-bolt mr-2"></i>
+                    Virement Instantané
+                </h3>
+                <button onclick="closeModal('instantTransferModal')" class="text-white hover:text-gray-200">
+                    <i class="fas fa-times text-xl"></i>
+                </button>
+            </div>
+            <form id="instantTransferForm" class="p-6 space-y-4">
+                <div class="p-4 bg-blue-50 border border-blue-200 rounded-lg text-sm">
+                    <i class="fas fa-info-circle text-blue-600 mr-2"></i>
+                    <span class="text-blue-800">Transfert en moins de 10 secondes - Frais: 0.99€</span>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Bénéficiaire</label>
+                    <select name="beneficiary_id" id="instant_beneficiary" class="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-ggf" required>
+                        <option value="">-- Sélectionner --</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Montant (€) *</label>
+                    <input type="number" name="amount" step="0.01" min="0.01" class="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-ggf" placeholder="100.00" required>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Référence</label>
+                    <input type="text" name="reference" class="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-ggf" placeholder="Loyer janvier">
+                </div>
+                <div class="flex justify-end space-x-3 pt-4">
+                    <button type="button" onclick="closeModal('instantTransferModal')" class="px-6 py-2 border border-gray-300 rounded-lg hover:bg-gray-50">
+                        Annuler
+                    </button>
+                    <button type="submit" class="px-6 py-2 bg-ggf hover:bg-blue-800 text-white rounded-lg">
+                        <i class="fas fa-bolt mr-2"></i>
+                        Envoyer
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal: Split Payment -->
+    <div id="splitPaymentModal" class="modal fixed inset-0 bg-black bg-opacity-50 items-center justify-center z-50">
+        <div class="bg-white rounded-xl shadow-2xl max-w-2xl w-full mx-4 slide-in">
+            <div class="bg-purple-600 text-white px-6 py-4 rounded-t-xl flex justify-between items-center">
+                <h3 class="text-xl font-bold">
+                    <i class="fas fa-users mr-2"></i>
+                    Paiement Partagé
+                </h3>
+                <button onclick="closeModal('splitPaymentModal')" class="text-white hover:text-gray-200">
+                    <i class="fas fa-times text-xl"></i>
+                </button>
+            </div>
+            <form id="splitPaymentForm" class="p-6 space-y-4">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Montant total (€) *</label>
+                    <input type="number" name="total_amount" step="0.01" min="0.01" class="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-purple-600" placeholder="150.00" required>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Description *</label>
+                    <input type="text" name="description" class="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-purple-600" placeholder="Restaurant entre amis" required>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Destinataires</label>
+                    <div id="recipientsList" class="space-y-2 mb-2">
+                        <!-- Dynamic recipients -->
+                    </div>
+                    <button type="button" onclick="addRecipient()" class="text-purple-600 hover:text-purple-800 text-sm">
+                        <i class="fas fa-plus mr-1"></i>
+                        Ajouter un destinataire
+                    </button>
+                </div>
+                <div class="flex justify-end space-x-3 pt-4">
+                    <button type="button" onclick="closeModal('splitPaymentModal')" class="px-6 py-2 border border-gray-300 rounded-lg hover:bg-gray-50">
+                        Annuler
+                    </button>
+                    <button type="submit" class="px-6 py-2 bg-purple-600 hover:bg-purple-700 text-white rounded-lg">
+                        <i class="fas fa-check mr-2"></i>
+                        Créer
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal: Scheduled Transfer -->
+    <div id="scheduledTransferModal" class="modal fixed inset-0 bg-black bg-opacity-50 items-center justify-center z-50">
+        <div class="bg-white rounded-xl shadow-2xl max-w-md w-full mx-4 slide-in">
+            <div class="bg-green-600 text-white px-6 py-4 rounded-t-xl flex justify-between items-center">
+                <h3 class="text-xl font-bold">
+                    <i class="fas fa-calendar-alt mr-2"></i>
+                    Virement Programmé
+                </h3>
+                <button onclick="closeModal('scheduledTransferModal')" class="text-white hover:text-gray-200">
+                    <i class="fas fa-times text-xl"></i>
+                </button>
+            </div>
+            <form id="scheduledTransferForm" class="p-6 space-y-4">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Bénéficiaire *</label>
+                    <select name="beneficiary_id" id="scheduled_beneficiary" class="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-green-600" required>
+                        <option value="">-- Sélectionner --</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Montant (€) *</label>
+                    <input type="number" name="amount" step="0.01" min="0.01" class="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-green-600" placeholder="100.00" required>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Fréquence *</label>
+                    <select name="frequency" class="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-green-600" required>
+                        <option value="once">Une fois</option>
+                        <option value="daily">Quotidien</option>
+                        <option value="weekly">Hebdomadaire</option>
+                        <option value="monthly">Mensuel</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Date de début *</label>
+                    <input type="date" name="start_date" class="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-green-600" required>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Date de fin (optionnelle)</label>
+                    <input type="date" name="end_date" class="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-green-600">
+                </div>
+                <div class="flex justify-end space-x-3 pt-4">
+                    <button type="button" onclick="closeModal('scheduledTransferModal')" class="px-6 py-2 border border-gray-300 rounded-lg hover:bg-gray-50">
+                        Annuler
+                    </button>
+                    <button type="submit" class="px-6 py-2 bg-green-600 hover:bg-green-700 text-white rounded-lg">
+                        <i class="fas fa-check mr-2"></i>
+                        Programmer
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal: Add Beneficiary -->
+    <div id="addBeneficiaryModal" class="modal fixed inset-0 bg-black bg-opacity-50 items-center justify-center z-50">
+        <div class="bg-white rounded-xl shadow-2xl max-w-md w-full mx-4 slide-in">
+            <div class="bg-ggf text-white px-6 py-4 rounded-t-xl flex justify-between items-center">
+                <h3 class="text-xl font-bold">
+                    <i class="fas fa-user-plus mr-2"></i>
+                    Nouveau Bénéficiaire
+                </h3>
+                <button onclick="closeModal('addBeneficiaryModal')" class="text-white hover:text-gray-200">
+                    <i class="fas fa-times text-xl"></i>
+                </button>
+            </div>
+            <form id="addBeneficiaryForm" class="p-6 space-y-4">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Nom *</label>
+                    <input type="text" name="name" class="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-ggf" placeholder="Jean Dupont" required>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">IBAN *</label>
+                    <input type="text" name="iban" class="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-ggf" placeholder="FR76 3000 6000 0112 3456 7890 189" required>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">BIC (optionnel)</label>
+                    <input type="text" name="bic" class="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-ggf" placeholder="BNPAFRPP">
+                </div>
+                <div class="flex justify-end space-x-3 pt-4">
+                    <button type="button" onclick="closeModal('addBeneficiaryModal')" class="px-6 py-2 border border-gray-300 rounded-lg hover:bg-gray-50">
+                        Annuler
+                    </button>
+                    <button type="submit" class="px-6 py-2 bg-ggf hover:bg-blue-800 text-white rounded-lg">
+                        <i class="fas fa-check mr-2"></i>
+                        Ajouter
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="/static/transfers.js"></script>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+      if (window.GGFTranslate) window.GGFTranslate.init();
+    });
+  </script>
+</body>
+</html>

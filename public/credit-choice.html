@@ -1,0 +1,624 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Demande de Crédit — GGF Banking</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Inter', sans-serif; }
+
+    .bg-gradient-ggf {
+      background: linear-gradient(135deg, #0c1445 0%, #1a237e 40%, #0d47a1 80%, #0284c7 100%);
+    }
+
+    .card-ggf {
+      background: white;
+      border-radius: 24px;
+      box-shadow: 0 25px 60px rgba(0,0,0,0.12), 0 8px 25px rgba(0,0,0,0.08);
+      transition: all 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+      position: relative;
+      overflow: hidden;
+      border: 2px solid transparent;
+    }
+    .card-ggf::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 4px;
+      background: linear-gradient(90deg, #0284c7, #0ea5e9, #38bdf8);
+    }
+    .card-ggf:hover {
+      transform: translateY(-8px);
+      box-shadow: 0 40px 80px rgba(0,0,0,0.18), 0 15px 40px rgba(2,132,199,0.15);
+      border-color: #0ea5e9;
+    }
+
+    .card-partner {
+      background: white;
+      border-radius: 24px;
+      box-shadow: 0 25px 60px rgba(0,0,0,0.12), 0 8px 25px rgba(0,0,0,0.08);
+      transition: all 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+      position: relative;
+      overflow: hidden;
+      border: 2px solid transparent;
+    }
+    .card-partner::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 4px;
+      background: linear-gradient(90deg, #16a34a, #22c55e, #4ade80);
+    }
+    .card-partner:hover {
+      transform: translateY(-8px);
+      box-shadow: 0 40px 80px rgba(0,0,0,0.18), 0 15px 40px rgba(22,163,74,0.15);
+      border-color: #22c55e;
+    }
+
+    .badge-recommended {
+      background: linear-gradient(135deg, #0284c7, #0ea5e9);
+      color: white;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+      padding: 5px 14px;
+      border-radius: 20px;
+      text-transform: uppercase;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      box-shadow: 0 4px 12px rgba(14,165,233,0.4);
+    }
+
+    .feature-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 0;
+      font-size: 14px;
+      color: #374151;
+    }
+    .feature-check {
+      width: 22px; height: 22px;
+      background: linear-gradient(135deg, #d1fae5, #a7f3d0);
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+    }
+    .feature-check i { font-size: 10px; color: #065f46; }
+    .feature-x {
+      width: 22px; height: 22px;
+      background: #fee2e2;
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+    }
+    .feature-x i { font-size: 10px; color: #991b1b; }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #0284c7 0%, #0ea5e9 100%);
+      color: white;
+      border: none;
+      border-radius: 14px;
+      padding: 16px 32px;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s;
+      display: flex; align-items: center; justify-content: center; gap: 10px;
+      width: 100%;
+      box-shadow: 0 8px 20px rgba(2,132,199,0.35);
+    }
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 30px rgba(2,132,199,0.5);
+    }
+
+    .btn-partner {
+      background: linear-gradient(135deg, #16a34a 0%, #22c55e 100%);
+      color: white;
+      border: none;
+      border-radius: 14px;
+      padding: 16px 32px;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s;
+      display: flex; align-items: center; justify-content: center; gap: 10px;
+      width: 100%;
+      box-shadow: 0 8px 20px rgba(22,163,74,0.35);
+    }
+    .btn-partner:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 30px rgba(22,163,74,0.5);
+    }
+
+    .rate-badge {
+      background: linear-gradient(135deg, #eff6ff, #dbeafe);
+      border: 1px solid #bfdbfe;
+      border-radius: 12px;
+      padding: 12px 20px;
+      text-align: center;
+    }
+    .rate-badge .rate-value {
+      font-size: 32px;
+      font-weight: 900;
+      color: #1d4ed8;
+      line-height: 1;
+    }
+    .rate-badge .rate-label { font-size: 11px; color: #64748b; margin-top: 2px; }
+
+    .step-indicator {
+      display: flex; align-items: center; gap: 8px;
+      font-size: 12px; color: #94a3b8;
+    }
+    .step-dot {
+      width: 8px; height: 8px; border-radius: 50%;
+      background: #cbd5e1;
+    }
+    .step-dot.active { background: #0ea5e9; }
+
+    .floating-trust {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: white;
+      border-radius: 16px;
+      padding: 12px 20px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.12);
+      display: flex; align-items: center; gap: 10px;
+      font-size: 12px;
+      z-index: 100;
+      animation: slideInRight 0.5s ease 1s both;
+    }
+    @keyframes slideInRight {
+      from { transform: translateX(120%); opacity: 0; }
+      to { transform: translateX(0); opacity: 1; }
+    }
+
+    .logo-ggf {
+      font-size: 22px;
+      font-weight: 900;
+      color: white;
+      letter-spacing: -0.5px;
+    }
+    .logo-ggf span { color: #38bdf8; }
+
+    .divider-or {
+      display: flex; align-items: center; gap: 16px;
+      color: #94a3b8; font-size: 13px; font-weight: 600;
+    }
+    .divider-or::before, .divider-or::after {
+      content: ''; flex: 1;
+      height: 1px; background: #e2e8f0;
+    }
+
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(30px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-in-up { animation: fadeInUp 0.6s ease both; }
+    .delay-100 { animation-delay: 0.1s; }
+    .delay-200 { animation-delay: 0.2s; }
+    .delay-300 { animation-delay: 0.3s; }
+
+    .comparison-tag {
+      position: absolute;
+      top: -14px;
+      left: 50%;
+      transform: translateX(-50%);
+      white-space: nowrap;
+    }
+  </style>
+    <!-- GGF i18n: pages-i18n + auto-translate -->
+    <script src="/static/pages-i18n.js"></script>
+    <script src="/static/ggf-auto-translate.js"></script>
+    <link rel="stylesheet" href="/static/ggf-unified.css">
+    <script src="/static/csrf.js"></script>
+</head>
+<body class="bg-gradient-ggf min-h-screen">
+  <div id="google_translate_element" style="position:absolute;left:-9999px;top:-9999px;width:0;height:0;overflow:hidden;opacity:0;pointer-events:none;" aria-hidden="true"></div>
+
+  <!-- Header -->
+  <header class="px-6 py-5 flex items-center justify-between max-w-6xl mx-auto">
+    <a href="/landing" class="logo-ggf">GGF<span>.</span>BANKING</a>
+    <div class="flex items-center gap-4">
+      <a href="/app/dashboard" class="text-blue-200 hover:text-white text-sm font-medium transition-colors">
+        <i class="fas fa-arrow-left mr-1"></i> Mon espace
+      </a>
+      <a href="/support-aide" class="text-blue-200 hover:text-white text-sm font-medium transition-colors hidden sm:block">
+        <i class="fas fa-question-circle mr-1"></i> Aide
+      </a>
+    </div>
+  </header>
+
+  <!-- Hero -->
+  <section class="text-center px-6 pt-10 pb-16 max-w-2xl mx-auto animate-fade-in-up">
+    <div class="inline-flex items-center gap-2 bg-blue-900/40 text-blue-200 px-4 py-2 rounded-full text-sm mb-6">
+      <i class="fas fa-hand-holding-usd"></i>
+      <span>Demande de crédit — Choisissez votre solution</span>
+    </div>
+    <h1 class="text-3xl sm:text-4xl font-black text-white leading-tight mb-4">
+      Obtenez votre crédit<br>
+      <span style="color:#38bdf8">rapidement et simplement</span>
+    </h1>
+    <p class="text-blue-200 text-base leading-relaxed">
+      Deux options s'offrent à vous. Notre solution interne offre les meilleures conditions,
+      ou faites confiance à notre partenaire agréé.
+    </p>
+  </section>
+
+  <!-- Cards -->
+  <section class="px-4 pb-24 max-w-5xl mx-auto">
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 lg:gap-8">
+
+      <!-- Option 1 : GGF Banking (Recommandée) -->
+      <div class="card-ggf p-8 animate-fade-in-up delay-100">
+        <!-- Badge recommandé -->
+        <div class="flex items-center justify-between mb-6">
+          <span class="badge-recommended">
+            <i class="fas fa-star text-yellow-300"></i>
+            Recommandé
+          </span>
+          <div class="step-indicator">
+            <div class="step-dot active"></div>
+            <div class="step-dot active"></div>
+            <div class="step-dot active"></div>
+            <span>Option 1</span>
+          </div>
+        </div>
+
+        <!-- Logo/Titre -->
+        <div class="flex items-center gap-4 mb-6">
+          <div class="w-16 h-16 rounded-2xl flex items-center justify-center text-white font-black text-xl"
+               style="background: linear-gradient(135deg, #0284c7, #0ea5e9)">
+            GGF
+          </div>
+          <div>
+            <h2 class="text-xl font-black text-gray-800">Crédit GGF Banking</h2>
+            <p class="text-sm text-gray-500">Établissement de crédit agréé</p>
+          </div>
+        </div>
+
+        <!-- Taux -->
+        <div class="rate-badge mb-6">
+          <div class="rate-value">3,5%</div>
+          <div class="rate-label">Taux annuel fixe (TAEG indicatif)</div>
+        </div>
+
+        <!-- Chiffres clés -->
+        <div class="grid grid-cols-3 gap-3 mb-6">
+          <div class="text-center bg-sky-50 rounded-xl p-3">
+            <div class="text-lg font-black text-sky-700">2 500 €</div>
+            <div class="text-xs text-gray-500">Minimum</div>
+          </div>
+          <div class="text-center bg-sky-50 rounded-xl p-3">
+            <div class="text-lg font-black text-sky-700">200 000 €</div>
+            <div class="text-xs text-gray-500">Maximum</div>
+          </div>
+          <div class="text-center bg-sky-50 rounded-xl p-3">
+            <div class="text-lg font-black text-sky-700">120 mois</div>
+            <div class="text-xs text-gray-500">Max. durée</div>
+          </div>
+        </div>
+
+        <!-- Features -->
+        <div class="mb-8 space-y-1">
+          <div class="feature-item">
+            <div class="feature-check"><i class="fas fa-check"></i></div>
+            <span>Réponse de principe sous <strong>24h ouvrées</strong></span>
+          </div>
+          <div class="feature-item">
+            <div class="feature-check"><i class="fas fa-check"></i></div>
+            <span>Suivi en temps réel dans votre espace client</span>
+          </div>
+          <div class="feature-item">
+            <div class="feature-check"><i class="fas fa-check"></i></div>
+            <span>Taux préférentiel client GGF fidèle</span>
+          </div>
+          <div class="feature-item">
+            <div class="feature-check"><i class="fas fa-check"></i></div>
+            <span>Pas de pénalité de remboursement anticipé</span>
+          </div>
+          <div class="feature-item">
+            <div class="feature-check"><i class="fas fa-check"></i></div>
+            <span>Accompagnement personnalisé</span>
+          </div>
+          <div class="feature-item">
+            <div class="feature-check"><i class="fas fa-check"></i></div>
+            <span>Simulation instantanée sans impact crédit</span>
+          </div>
+        </div>
+
+        <!-- Étapes -->
+        <div class="bg-gradient-to-r from-sky-50 to-blue-50 rounded-xl p-4 mb-6">
+          <div class="text-xs font-bold text-sky-700 uppercase mb-3 tracking-wide">Procédure simplifiée</div>
+          <div class="space-y-2">
+            <div class="flex items-center gap-3">
+              <span class="w-6 h-6 bg-sky-500 text-white rounded-full flex items-center justify-center text-xs font-bold flex-shrink-0">1</span>
+              <span class="text-sm text-gray-700">Remplissez le formulaire en ligne (5 min)</span>
+            </div>
+            <div class="flex items-center gap-3">
+              <span class="w-6 h-6 bg-sky-500 text-white rounded-full flex items-center justify-center text-xs font-bold flex-shrink-0">2</span>
+              <span class="text-sm text-gray-700">Téléchargez vos justificatifs</span>
+            </div>
+            <div class="flex items-center gap-3">
+              <span class="w-6 h-6 bg-sky-500 text-white rounded-full flex items-center justify-center text-xs font-bold flex-shrink-0">3</span>
+              <span class="text-sm text-gray-700">Analyse de dossier sous 24–48h</span>
+            </div>
+            <div class="flex items-center gap-3">
+              <span class="w-6 h-6 bg-emerald-500 text-white rounded-full flex items-center justify-center text-xs font-bold flex-shrink-0">4</span>
+              <span class="text-sm text-gray-700">Fonds virés sur votre compte GGF</span>
+            </div>
+          </div>
+        </div>
+
+        <button onclick="goToGGFCredit()" class="btn-primary">
+          <i class="fas fa-hand-holding-usd"></i>
+          Faire ma demande GGF
+          <i class="fas fa-arrow-right"></i>
+        </button>
+        <p class="text-center text-xs text-gray-400 mt-3">
+          <i class="fas fa-shield-alt text-green-400 mr-1"></i>
+          Simulation gratuite et sans engagement
+        </p>
+      </div>
+
+      <!-- Option 2 : Credit Rapide2001 (Partenaire) -->
+      <div class="card-partner p-8 animate-fade-in-up delay-200">
+        <!-- Label -->
+        <div class="flex items-center justify-between mb-6">
+          <span class="inline-flex items-center gap-1.5 bg-emerald-50 text-emerald-700 border border-emerald-200 px-3 py-1.5 rounded-full text-xs font-bold">
+            <i class="fas fa-handshake"></i>
+            Partenaire agréé
+          </span>
+          <div class="step-indicator">
+            <div class="step-dot active"></div>
+            <div class="step-dot active"></div>
+            <div class="step-dot"></div>
+            <span>Option 2</span>
+          </div>
+        </div>
+
+        <!-- Logo/Titre -->
+        <div class="flex items-center gap-4 mb-6">
+          <div class="w-16 h-16 rounded-2xl flex items-center justify-center text-white font-black text-sm"
+               style="background: linear-gradient(135deg, #16a34a, #22c55e)">
+            CR<br><span style="font-size:8px">2001</span>
+          </div>
+          <div>
+            <h2 class="text-xl font-black text-gray-800">Credit Rapide 2001</h2>
+            <p class="text-sm text-gray-500">Partenaire officiel GGF Banking</p>
+          </div>
+        </div>
+
+        <!-- Taux -->
+        <div class="bg-gradient-to-r from-green-50 to-emerald-50 border border-green-100 rounded-xl p-4 mb-6 text-center">
+          <div class="text-3xl font-black text-green-700">Variable</div>
+          <div class="text-xs text-gray-500 mt-1">Selon votre profil de risque</div>
+        </div>
+
+        <!-- Chiffres clés -->
+        <div class="grid grid-cols-3 gap-3 mb-6">
+          <div class="text-center bg-green-50 rounded-xl p-3">
+            <div class="text-lg font-black text-green-700">5 000 €</div>
+            <div class="text-xs text-gray-500">Minimum</div>
+          </div>
+          <div class="text-center bg-green-50 rounded-xl p-3">
+            <div class="text-lg font-black text-green-700">150 000 €</div>
+            <div class="text-xs text-gray-500">Maximum</div>
+          </div>
+          <div class="text-center bg-green-50 rounded-xl p-3">
+            <div class="text-lg font-black text-green-700">84 mois</div>
+            <div class="text-xs text-gray-500">Max. durée</div>
+          </div>
+        </div>
+
+        <!-- Features -->
+        <div class="mb-8 space-y-1">
+          <div class="feature-item">
+            <div class="feature-check"><i class="fas fa-check"></i></div>
+            <span>Réponse rapide sous <strong>48–72h</strong></span>
+          </div>
+          <div class="feature-item">
+            <div class="feature-check"><i class="fas fa-check"></i></div>
+            <span>Offres personnalisées pour profils divers</span>
+          </div>
+          <div class="feature-item">
+            <div class="feature-check"><i class="fas fa-check"></i></div>
+            <span>Montants supérieurs disponibles</span>
+          </div>
+          <div class="feature-item">
+            <div class="feature-check"><i class="fas fa-check"></i></div>
+            <span>Durées de remboursement flexibles</span>
+          </div>
+          <div class="feature-item">
+            <div class="feature-x"><i class="fas fa-times"></i></div>
+            <span class="text-gray-400">Pas de suivi dans l'espace GGF</span>
+          </div>
+          <div class="feature-item">
+            <div class="feature-x"><i class="fas fa-times"></i></div>
+            <span class="text-gray-400">Taux potentiellement plus élevé</span>
+          </div>
+        </div>
+
+        <!-- Note partenaire -->
+        <div class="bg-amber-50 border border-amber-200 rounded-xl p-4 mb-6">
+          <div class="flex items-start gap-2">
+            <i class="fas fa-info-circle text-amber-500 mt-0.5 flex-shrink-0"></i>
+            <p class="text-xs text-amber-800 leading-relaxed">
+              Vous serez redirigé vers le site de notre partenaire agréé.
+              GGF Banking ne peut être tenu responsable des conditions proposées par Credit Rapide2001.
+            </p>
+          </div>
+        </div>
+
+        <button onclick="goToPartnerCredit()" class="btn-partner">
+          <i class="fas fa-external-link-alt"></i>
+          Demander via Credit Rapide2001
+          <i class="fas fa-arrow-right"></i>
+        </button>
+        <p class="text-center text-xs text-gray-400 mt-3">
+          <i class="fas fa-lock text-amber-400 mr-1"></i>
+          Site partenaire — Redirection externe sécurisée
+        </p>
+      </div>
+    </div>
+
+    <!-- Divider -->
+    <div class="divider-or my-10 animate-fade-in-up delay-300">
+      <span>Vous hésitez ? Consultez notre comparatif détaillé</span>
+    </div>
+
+    <!-- Comparatif rapide -->
+    <div class="bg-white/10 backdrop-blur-sm rounded-2xl p-6 animate-fade-in-up delay-300">
+      <h3 class="text-white font-bold text-lg mb-4 text-center">
+        <i class="fas fa-balance-scale mr-2 text-blue-300"></i>
+        Comparatif rapide
+      </h3>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm">
+          <thead>
+            <tr>
+              <th class="text-left text-blue-200 pb-3 font-semibold">Critère</th>
+              <th class="text-center text-white pb-3 font-bold">
+                <span class="bg-sky-500 px-2 py-1 rounded-lg text-xs">GGF ⭐</span>
+              </th>
+              <th class="text-center text-white pb-3 font-bold">
+                <span class="bg-green-600 px-2 py-1 rounded-lg text-xs">CR2001</span>
+              </th>
+            </tr>
+          </thead>
+          <tbody class="text-white/80">
+            <tr class="border-t border-white/10">
+              <td class="py-2.5 pr-4">Taux d'intérêt</td>
+              <td class="text-center py-2.5 text-sky-300 font-bold">3,5% fixe</td>
+              <td class="text-center py-2.5 text-gray-300">Variable</td>
+            </tr>
+            <tr class="border-t border-white/10">
+              <td class="py-2.5 pr-4">Délai de réponse</td>
+              <td class="text-center py-2.5 text-sky-300 font-bold">24h</td>
+              <td class="text-center py-2.5 text-gray-300">48–72h</td>
+            </tr>
+            <tr class="border-t border-white/10">
+              <td class="py-2.5 pr-4">Montant min.</td>
+              <td class="text-center py-2.5 text-sky-300 font-bold">2 500 €</td>
+              <td class="text-center py-2.5 text-gray-300">5 000 €</td>
+            </tr>
+            <tr class="border-t border-white/10">
+              <td class="py-2.5 pr-4">Montant max.</td>
+              <td class="text-center py-2.5 text-sky-300 font-bold">200 000 €</td>
+              <td class="text-center py-2.5 text-gray-300">150 000 €</td>
+            </tr>
+            <tr class="border-t border-white/10">
+              <td class="py-2.5 pr-4">Durée max.</td>
+              <td class="text-center py-2.5 text-sky-300 font-bold">120 mois</td>
+              <td class="text-center py-2.5 text-gray-300">84 mois</td>
+            </tr>
+            <tr class="border-t border-white/10">
+              <td class="py-2.5 pr-4">Suivi espace client</td>
+              <td class="text-center py-2.5"><i class="fas fa-check text-sky-300"></i></td>
+              <td class="text-center py-2.5"><i class="fas fa-times text-red-400"></i></td>
+            </tr>
+            <tr class="border-t border-white/10">
+              <td class="py-2.5 pr-4">Sans impact crédit initial</td>
+              <td class="text-center py-2.5"><i class="fas fa-check text-sky-300"></i></td>
+              <td class="text-center py-2.5"><i class="fas fa-minus text-yellow-400"></i></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Trust indicators -->
+    <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 mt-8 animate-fade-in-up delay-300">
+      <div class="bg-white/10 backdrop-blur-sm rounded-xl p-4 text-center">
+        <i class="fas fa-shield-alt text-sky-300 text-2xl mb-2 block"></i>
+        <div class="text-white font-bold text-sm">ACPR Agréé</div>
+        <div class="text-blue-200 text-xs">Établissement réglementé</div>
+      </div>
+      <div class="bg-white/10 backdrop-blur-sm rounded-xl p-4 text-center">
+        <i class="fas fa-lock text-sky-300 text-2xl mb-2 block"></i>
+        <div class="text-white font-bold text-sm">Données Sécurisées</div>
+        <div class="text-blue-200 text-xs">Chiffrement SSL 256 bits</div>
+      </div>
+      <div class="bg-white/10 backdrop-blur-sm rounded-xl p-4 text-center">
+        <i class="fas fa-users text-sky-300 text-2xl mb-2 block"></i>
+        <div class="text-white font-bold text-sm">+2 500 Clients</div>
+        <div class="text-blue-200 text-xs">Ont déjà obtenu leur crédit</div>
+      </div>
+      <div class="bg-white/10 backdrop-blur-sm rounded-xl p-4 text-center">
+        <i class="fas fa-star text-yellow-300 text-2xl mb-2 block"></i>
+        <div class="text-white font-bold text-sm">4,8/5 Étoiles</div>
+        <div class="text-blue-200 text-xs">Note clients vérifiée</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Floating trust badge -->
+  <div class="floating-trust">
+    <i class="fas fa-shield-alt text-sky-500"></i>
+    <div>
+      <div class="font-bold text-gray-800 text-xs">Connexion sécurisée</div>
+      <div class="text-gray-500" style="font-size:10px">Données protégées — SSL</div>
+    </div>
+  </div>
+
+  <script>
+    // Initialiser la traduction automatique dès le chargement
+    document.addEventListener('DOMContentLoaded', function() {
+      if (window.GGFTranslate) window.GGFTranslate.init();
+    });
+
+    // Récupérer l'URL partenaire depuis la configuration
+    let _partnerUrl = null; // null = pas encore configuré par l'admin
+    let _internalUrl = '/credit-application';
+
+    async function loadCreditConfig() {
+      try {
+        const res = await fetch('/api/settings/credit-url');
+        if (res.ok) {
+          const d = await res.json();
+          if (d.internalUrl) _internalUrl = d.internalUrl;
+          // Seulement si vraie URL externe
+          if (d.externalUrl && (d.externalUrl.startsWith('http://') || d.externalUrl.startsWith('https://'))) {
+            _partnerUrl = d.externalUrl;
+          }
+        }
+      } catch(e) {}
+    }
+
+    function goToGGFCredit() {
+      const token = localStorage.getItem('userToken') || sessionStorage.getItem('userToken')
+                 || localStorage.getItem('ggf_token');
+      if (token) {
+        window.location.href = _internalUrl;
+      } else {
+        sessionStorage.setItem('postLoginRedirect', _internalUrl);
+        window.location.href = '/auth?next=credit';
+      }
+    }
+
+    function goToPartnerCredit() {
+      if (!_partnerUrl) {
+        alert('Le lien partenaire Crédit Rapide 2001 n\'est pas encore disponible.\nVeuillez contacter notre équipe ou réessayer ultérieurement.');
+        return;
+      }
+      const confirmed = confirm(
+        '⚠️ Vous allez être redirigé vers le site de notre partenaire Credit Rapide2001.\n\n' +
+        'GGF Banking ne peut être tenu responsable des conditions proposées. Continuer ?'
+      );
+      if (confirmed) {
+        window.open(_partnerUrl, '_blank', 'noopener,noreferrer');
+      }
+    }
+
+    // Charger la config au démarrage
+    loadCreditConfig();
+  </script>
+</body>
+</html>

@@ -1,0 +1,1099 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+  <meta name="robots" content="noindex, nofollow, noarchive">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Demande de Crédit — GGF Banking</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        * { box-sizing: border-box; }
+        body { font-family: 'Inter', sans-serif; background: #f0f4f8; min-height: 100vh; margin: 0; }
+
+        /* ═══ HERO ═══ */
+        .hero-bg {
+            background: linear-gradient(135deg, #020817 0%, #060f2a 25%, #0a1f52 50%, #0c3584 72%, #0369a1 88%, #0ea5e9 100%);
+            position: relative; overflow: hidden;
+        }
+        .hero-bg::before {
+            content: ''; position: absolute; inset: 0;
+            background:
+                radial-gradient(ellipse at 15% 60%, rgba(14,165,233,0.18) 0%, transparent 55%),
+                radial-gradient(ellipse at 85% 15%, rgba(99,102,241,0.12) 0%, transparent 50%),
+                radial-gradient(ellipse at 50% 90%, rgba(6,182,212,0.08) 0%, transparent 40%);
+        }
+        .hero-particles span {
+            position: absolute; border-radius: 50%; background: rgba(255,255,255,0.12);
+            animation: float 8s infinite ease-in-out;
+        }
+        @keyframes float {
+            0%,100% { transform: translateY(0) translateX(0) scale(1); opacity: 0.2; }
+            33% { transform: translateY(-25px) translateX(12px) scale(1.1); opacity: 0.5; }
+            66% { transform: translateY(-10px) translateX(-8px) scale(0.9); opacity: 0.3; }
+        }
+
+        /* ═══ TRUST BADGES ═══ */
+        .trust-badge {
+            display: inline-flex; align-items: center; gap: 8px;
+            padding: 7px 16px; border-radius: 50px;
+            background: rgba(255,255,255,0.1); backdrop-filter: blur(12px);
+            border: 1px solid rgba(255,255,255,0.2);
+            color: white; font-size: 0.75rem; font-weight: 600;
+            transition: background 0.2s;
+        }
+        .trust-badge:hover { background: rgba(255,255,255,0.15); }
+
+        /* ═══ STAT PILLS ═══ */
+        .stat-pill {
+            text-align: center; padding: 18px 22px;
+            background: rgba(255,255,255,0.08); backdrop-filter: blur(14px);
+            border: 1px solid rgba(255,255,255,0.14); border-radius: 18px;
+            transition: background 0.25s, transform 0.25s;
+        }
+        .stat-pill:hover { background: rgba(255,255,255,0.13); transform: translateY(-3px); }
+
+        /* ═══ CHOICE CARDS ═══ */
+        .choice-card {
+            background: white; border-radius: 26px;
+            border: 2.5px solid #e2e8f0;
+            transition: all 0.38s cubic-bezier(.34,1.56,.64,1);
+            cursor: pointer; overflow: hidden; position: relative;
+            box-shadow: 0 4px 16px rgba(0,0,0,0.06);
+        }
+        .choice-card:hover { transform: translateY(-10px); }
+        .choice-card.ggf:hover { border-color: #0ea5e9; box-shadow: 0 28px 64px rgba(14,165,233,0.22); }
+        .choice-card.external:hover { border-color: #8b5cf6; box-shadow: 0 28px 64px rgba(139,92,246,0.22); }
+        .choice-card.selected-ggf { border-color: #0ea5e9; box-shadow: 0 0 0 5px rgba(14,165,233,0.14), 0 22px 56px rgba(14,165,233,0.2); transform: translateY(-5px); }
+        .choice-card.selected-ext { border-color: #8b5cf6; box-shadow: 0 0 0 5px rgba(139,92,246,0.14), 0 22px 56px rgba(139,92,246,0.2); transform: translateY(-5px); }
+
+        .icon-wrap {
+            width: 80px; height: 80px; border-radius: 24px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 32px; margin: 0 auto 18px; transition: transform 0.3s;
+        }
+        .choice-card:hover .icon-wrap { transform: scale(1.12) rotate(-6deg); }
+
+        .rate-badge {
+            display: inline-flex; align-items: baseline; gap: 3px;
+            padding: 10px 24px; border-radius: 50px; font-weight: 900; margin: 14px 0;
+        }
+        .rate-value { font-size: 3rem; line-height: 1; }
+        .rate-unit { font-size: 0.9rem; font-weight: 700; opacity: 0.75; align-self: center; }
+
+        .feature-item {
+            display: flex; align-items: center; gap: 10px;
+            padding: 10px 0; font-size: 0.84rem; color: #374151;
+            border-bottom: 1px solid #f3f4f6;
+        }
+        .feature-item:last-child { border-bottom: none; }
+        .fi-icon { width: 22px; height: 22px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 10px; flex-shrink: 0; }
+
+        .cta-btn {
+            width: 100%; padding: 15px; border-radius: 14px;
+            font-weight: 800; font-size: 0.96rem; color: white; border: none;
+            cursor: pointer; transition: all 0.25s; position: relative; overflow: hidden;
+        }
+        .cta-btn::after {
+            content: ''; position: absolute; inset: 0; border-radius: inherit;
+            background: linear-gradient(to bottom, rgba(255,255,255,0.15), transparent);
+        }
+        .cta-btn:hover { transform: scale(1.025); filter: brightness(1.07); }
+        .cta-btn:active { transform: scale(0.98); }
+
+        /* ═══ COMPARISON TABLE ═══ */
+        .comp-table { width: 100%; border-collapse: collapse; }
+        .comp-table th {
+            padding: 14px 18px; font-size: 0.8rem; font-weight: 800;
+            text-transform: uppercase; letter-spacing: 0.05em;
+            background: #f8fafc; color: #64748b;
+        }
+        .comp-table td { padding: 13px 18px; font-size: 0.85rem; border-bottom: 1px solid #f1f5f9; }
+        .comp-table tr:last-child td { border-bottom: none; }
+        .comp-table tr:hover td { background: #fafcff; }
+        .comp-table .check { color: #10b981; font-size: 1rem; }
+        .comp-table .cross { color: #f87171; font-size: 0.9rem; }
+        .comp-table .partial { color: #f59e0b; font-size: 0.9rem; }
+
+        /* ═══ INFO SECTIONS ═══ */
+        .info-section {
+            background: white; border-radius: 22px;
+            border: 1px solid #e2e8f0; overflow: hidden;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.05);
+        }
+        .info-header {
+            padding: 20px 28px; display: flex; align-items: center; gap: 16px;
+        }
+        .info-icon {
+            width: 50px; height: 50px; border-radius: 14px;
+            display: flex; align-items: center; justify-content: center; font-size: 20px;
+        }
+        .info-grid {
+            display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+            gap: 0;
+        }
+        .info-field {
+            padding: 14px 24px; border-bottom: 1px solid #f1f5f9;
+            border-right: 1px solid #f1f5f9;
+            display: flex; flex-direction: column; gap: 3px;
+        }
+        .info-field:hover { background: #fafcff; }
+        .info-label { font-size: 0.7rem; font-weight: 700; color: #94a3b8; text-transform: uppercase; letter-spacing: 0.06em; }
+        .info-value { font-size: 0.88rem; font-weight: 600; color: #1e293b; }
+        .info-badge {
+            display: inline-flex; align-items: center; gap: 5px;
+            padding: 3px 10px; border-radius: 20px; font-size: 0.72rem; font-weight: 700;
+        }
+
+        /* ═══ PROCESS STEPS ═══ */
+        .process-step {
+            display: flex; gap: 20px; padding: 20px 0; position: relative;
+        }
+        .process-step:not(:last-child)::after {
+            content: ''; position: absolute;
+            left: 22px; top: 60px; bottom: 0; width: 2px;
+            background: linear-gradient(to bottom, #e2e8f0, transparent);
+        }
+        .process-num {
+            width: 46px; height: 46px; border-radius: 50%; flex-shrink: 0;
+            display: flex; align-items: center; justify-content: center;
+            font-weight: 900; font-size: 1rem;
+        }
+
+        /* ═══ FAQ ACCORDION ═══ */
+        .faq-item { border: 1.5px solid #e2e8f0; border-radius: 14px; overflow: hidden; transition: border-color 0.2s; }
+        .faq-item.open { border-color: #0ea5e9; }
+        .faq-question {
+            padding: 16px 22px; display: flex; justify-content: space-between; align-items: center;
+            cursor: pointer; font-size: 0.9rem; font-weight: 700; color: #1e293b; background: white;
+            user-select: none;
+        }
+        .faq-question:hover { background: #f8fafc; }
+        .faq-chevron { transition: transform 0.3s; font-size: 0.75rem; color: #94a3b8; }
+        .faq-item.open .faq-chevron { transform: rotate(180deg); color: #0ea5e9; }
+        .faq-answer {
+            padding: 0 22px; max-height: 0; overflow: hidden;
+            transition: max-height 0.4s cubic-bezier(0,1,0.5,1), padding 0.3s;
+            font-size: 0.85rem; color: #64748b; line-height: 1.7;
+        }
+        .faq-item.open .faq-answer { max-height: 300px; padding: 0 22px 16px; }
+
+        /* ═══ MODAL ═══ */
+        .modal-overlay {
+            position: fixed; inset: 0; background: rgba(0,0,0,0.5);
+            backdrop-filter: blur(4px); z-index: 1000;
+            display: flex; align-items: center; justify-content: center;
+            opacity: 0; pointer-events: none; transition: opacity 0.3s;
+        }
+        .modal-overlay.active { opacity: 1; pointer-events: all; }
+        .modal-box {
+            background: white; border-radius: 24px; padding: 32px;
+            max-width: 440px; width: 90%; box-shadow: 0 20px 60px rgba(0,0,0,0.2);
+            transform: scale(0.9); transition: transform 0.35s cubic-bezier(.34,1.56,.64,1);
+        }
+        .modal-overlay.active .modal-box { transform: scale(1); }
+
+        /* ═══ SCROLL ANIMATION ═══ */
+        .fade-up { opacity: 0; transform: translateY(24px); transition: opacity 0.6s, transform 0.6s; }
+        .fade-up.visible { opacity: 1; transform: translateY(0); }
+
+        /* ═══ RESPONSIVE ═══ */
+        @media (max-width: 768px) {
+            .rate-value { font-size: 2.2rem; }
+            .info-grid { grid-template-columns: 1fr 1fr; }
+        }
+        @media (max-width: 480px) {
+            .info-grid { grid-template-columns: 1fr; }
+            .rate-value { font-size: 2rem; }
+        }
+    </style>
+    <!-- GGF i18n: pages-i18n + auto-translate -->
+    <script src="/static/pages-i18n.js"></script>
+    <script src="/static/ggf-auto-translate.js"></script>
+    <link rel="stylesheet" href="/static/ggf-unified.css">
+    <script src="/static/csrf.js"></script>
+</head>
+<body>
+  <div id="google_translate_element" style="position:absolute;left:-9999px;top:-9999px;width:0;height:0;overflow:hidden;opacity:0;pointer-events:none;" aria-hidden="true"></div>
+
+<!-- ═══════════════════════════════════════════════════
+     NAVIGATION
+═══════════════════════════════════════════════════ -->
+<nav style="position:sticky;top:0;z-index:100;background:rgba(6,15,42,0.92);backdrop-filter:blur(16px);border-bottom:1px solid rgba(255,255,255,0.08);">
+    <div style="max-width:1200px;margin:0 auto;padding:0 24px;display:flex;align-items:center;justify-content:space-between;height:66px;">
+        <a href="/" style="display:flex;align-items:center;gap:12px;text-decoration:none;" class="group">
+            <div style="width:40px;height:40px;border-radius:12px;background:linear-gradient(135deg,#0ea5e9,#0369a1);display:flex;align-items:center;justify-content:center;font-size:18px;transition:transform 0.2s;" class="group-hover:scale-110">🏦</div>
+            <div>
+                <div style="font-size:1rem;font-weight:900;color:white;letter-spacing:-0.02em;">GGF Banking</div>
+                <div style="font-size:0.62rem;color:rgba(255,255,255,0.5);font-weight:600;letter-spacing:0.08em;text-transform:uppercase;">Global Group Finance</div>
+            </div>
+        </a>
+        <div style="display:flex;align-items:center;gap:10px;">
+            <a href="/" style="padding:8px 16px;border-radius:10px;font-size:0.82rem;font-weight:600;color:rgba(255,255,255,0.7);text-decoration:none;transition:all 0.2s;" onmouseover="this.style.color='white';this.style.background='rgba(255,255,255,0.08)'" onmouseout="this.style.color='rgba(255,255,255,0.7)';this.style.background='transparent'">
+                <i class="fas fa-home" style="margin-right:5px;"></i> Accueil
+            </a>
+            <a href="/app/dashboard" style="display:flex;align-items:center;gap:7px;padding:9px 18px;border-radius:10px;font-size:0.82rem;font-weight:700;background:linear-gradient(135deg,#0ea5e9,#0284c7);color:white;text-decoration:none;box-shadow:0 4px 14px rgba(14,165,233,0.35);transition:all 0.2s;" onmouseover="this.style.filter='brightness(1.08)'" onmouseout="this.style.filter='none'">
+                <i class="fas fa-user-circle"></i> Mon espace
+            </a>
+    </div>
+</nav>
+
+<!-- ═══════════════════════════════════════════════════
+     HERO
+═══════════════════════════════════════════════════ -->
+<section class="hero-bg" style="padding:70px 24px 80px;">
+    <div class="hero-particles" aria-hidden="true">
+        <span style="width:6px;height:6px;top:15%;left:8%;animation-delay:0s;"></span>
+        <span style="width:4px;height:4px;top:40%;left:25%;animation-delay:1.5s;"></span>
+        <span style="width:8px;height:8px;top:70%;left:55%;animation-delay:3s;"></span>
+        <span style="width:5px;height:5px;top:20%;left:75%;animation-delay:0.8s;"></span>
+        <span style="width:3px;height:3px;top:55%;left:88%;animation-delay:2.2s;"></span>
+        <span style="width:7px;height:7px;top:80%;left:15%;animation-delay:4s;"></span>
+        <span style="width:4px;height:4px;top:30%;left:92%;animation-delay:1s;"></span>
+    </div>
+    <div style="position:relative;z-index:1;max-width:900px;margin:0 auto;text-align:center;">
+
+        <!-- Badge démonstration -->
+        <div style="display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-bottom:32px;">
+            <span class="trust-badge"><i class="fas fa-shield-alt" style="color:#4ade80;"></i> Agréé ACPR</span>
+            <span class="trust-badge"><i class="fas fa-lock" style="color:#4ade80;"></i> SSL 256-bit</span>
+        </div>
+
+        <h1 style="font-size:clamp(2rem,5vw,3.6rem);font-weight:900;color:white;margin:0 0 16px;line-height:1.1;letter-spacing:-0.03em;">
+            Votre <span style="background:linear-gradient(135deg,#38bdf8,#818cf8);-webkit-background-clip:text;-webkit-text-fill-color:transparent;">Demande de Crédit</span><br>en toute simplicité
+        </h1>
+        <p style="font-size:1.1rem;color:rgba(255,255,255,0.75);margin:0 0 44px;max-width:580px;margin-left:auto;margin-right:auto;line-height:1.65;">
+            GGF Banking vous propose un financement personnalisé à <strong style="color:#38bdf8;">3,5 % fixe</strong> ou la possibilité de comparer les taux du marché dès <strong style="color:#a78bfa;">3,90 %</strong>. Choisissez l'option qui vous convient.
+        </p>
+
+        <!-- Stats -->
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:14px;max-width:560px;margin:0 auto;">
+            <div class="stat-pill">
+                <div style="font-size:2rem;font-weight:900;color:#38bdf8;line-height:1;">3,5%</div>
+                <div style="font-size:0.71rem;color:rgba(255,255,255,0.65);font-weight:600;margin-top:4px;">Taux fixe GGF</div>
+            </div>
+            <div class="stat-pill">
+                <div style="font-size:2rem;font-weight:900;color:#4ade80;line-height:1;">24h</div>
+                <div style="font-size:0.71rem;color:rgba(255,255,255,0.65);font-weight:600;margin-top:4px;">Réponse garantie</div>
+            </div>
+            <div class="stat-pill">
+                <div style="font-size:2rem;font-weight:900;color:#fbbf24;line-height:1;">100%</div>
+                <div style="font-size:0.71rem;color:rgba(255,255,255,0.65);font-weight:600;margin-top:4px;">En ligne</div>
+            </div>
+        </div>
+
+        <!-- Scroll indicator -->
+        <div style="margin-top:50px;animation:bounce 2s infinite;">
+            <i class="fas fa-chevron-down" style="color:rgba(255,255,255,0.4);font-size:1.2rem;"></i>
+        </div>
+        <style>@keyframes bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(8px)}}</style>
+    </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════
+     IDENTIFICATION DE L'ÉTABLISSEMENT
+═══════════════════════════════════════════════════ -->
+<section style="padding:60px 24px 0;" id="etablissement">
+    <div style="max-width:1100px;margin:0 auto;" class="fade-up">
+
+        <div style="text-align:center;margin-bottom:36px;">
+            <span style="display:inline-flex;align-items:center;gap:8px;padding:6px 16px;border-radius:50px;background:linear-gradient(135deg,#eff6ff,#dbeafe);border:1px solid #bfdbfe;color:#1d4ed8;font-size:0.78rem;font-weight:700;margin-bottom:14px;">
+                <i class="fas fa-building-columns"></i> IDENTIFICATION LÉGALE
+            </span>
+            <h2 style="font-size:1.9rem;font-weight:900;color:#0f172a;margin:0 0 10px;">Identification de l'Établissement</h2>
+            <p style="color:#64748b;font-size:0.95rem;margin:0;">Informations légales et administratives de GGF Banking S.A.</p>
+        </div>
+
+        <div class="info-section">
+            <div class="info-header" style="background:linear-gradient(135deg,#eff6ff,#f0f9ff);border-bottom:1px solid #e2e8f0;">
+                <div class="info-icon" style="background:linear-gradient(135deg,#0ea5e9,#0284c7);color:white;">
+                    <i class="fas fa-landmark"></i>
+                </div>
+                <div>
+                    <div style="font-size:1.15rem;font-weight:900;color:#0f172a;">GGF Banking S.A.</div>
+                    <div style="font-size:0.8rem;color:#64748b;font-weight:500;">Société Anonyme — Établissement de Crédit Agréé</div>
+                </div>
+                <div style="margin-left:auto;display:flex;gap:8px;flex-wrap:wrap;">
+                    <span class="info-badge" style="background:#dcfce7;color:#15803d;"><i class="fas fa-circle-check" style="font-size:0.65rem;"></i> Actif</span>
+                    <span class="info-badge" style="background:#dbeafe;color:#1d4ed8;"><i class="fas fa-euro-sign" style="font-size:0.65rem;"></i> Zone Euro</span>
+                </div>
+            </div>
+            <div class="info-grid">
+                <div class="info-field">
+                    <span class="info-label">Dénomination sociale</span>
+                    <span class="info-value">GGF Banking S.A.</span>
+                </div>
+                <div class="info-field">
+                    <span class="info-label">Forme juridique</span>
+                    <span class="info-value">Société Anonyme (SA)</span>
+                </div>
+                <div class="info-field">
+                    <span class="info-label">RCS</span>
+                    <span class="info-value" style="font-family:monospace;">RCS Paris B 123 456 789</span>
+                </div>
+                <div class="info-field">
+                    <span class="info-label">SIRET</span>
+                    <span class="info-value" style="font-family:monospace;">123 456 789 00012</span>
+                </div>
+                <div class="info-field">
+                    <span class="info-label">SIREN</span>
+                    <span class="info-value" style="font-family:monospace;">123 456 789</span>
+                </div>
+                <div class="info-field">
+                    <span class="info-label">Capital social</span>
+                    <span class="info-value" style="color:#059669;font-weight:700;">50 000 000 €</span>
+                </div>
+                <div class="info-field">
+                    <span class="info-label">Siège social</span>
+                    <span class="info-value">12, avenue des Champs-Élysées<br><span style="color:#64748b;font-size:0.82rem;">75008 Paris, France</span></span>
+                </div>
+                <div class="info-field">
+                    <span class="info-label">Année de création</span>
+                    <span class="info-value">2019</span>
+                </div>
+                <div class="info-field">
+                    <span class="info-label">Code établissement</span>
+                    <span class="info-value" style="font-family:monospace;">GGF001</span>
+                </div>
+                <div class="info-field">
+                    <span class="info-label">Code SWIFT / BIC</span>
+                    <span class="info-value" style="font-family:monospace;">GGFBFRPP</span>
+                </div>
+                <div class="info-field">
+                    <span class="info-label">IBAN de référence</span>
+                    <span class="info-value" style="font-family:monospace;font-size:0.82rem;">FR76 3000 6000 0112 3456 7890 189</span>
+                </div>
+                <div class="info-field">
+                    <span class="info-label">BIC complet</span>
+                    <span class="info-value" style="font-family:monospace;">GGFBFRPPXXX</span>
+                </div>
+                <div class="info-field">
+                    <span class="info-label">Site internet</span>
+                    <span class="info-value" style="color:#0ea5e9;">ggf-vitale.com</span>
+                </div>
+                <div class="info-field">
+                    <span class="info-label">Email</span>
+                    <span class="info-value" style="color:#0ea5e9;">contact@ggf-vitale.com</span>
+                </div>
+                <div class="info-field">
+                    <span class="info-label">Téléphone</span>
+                    <span class="info-value">+33 1 23 45 67 89</span>
+                </div>
+                <div class="info-field">
+                    <span class="info-label">Pays / Espace légal</span>
+                    <span class="info-value">France (EEE)</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════
+     AGRÉMENT BANCAIRE
+═══════════════════════════════════════════════════ -->
+<section style="padding:40px 24px 0;">
+    <div style="max-width:1100px;margin:0 auto;" class="fade-up">
+
+        <div style="text-align:center;margin-bottom:36px;">
+            <span style="display:inline-flex;align-items:center;gap:8px;padding:6px 16px;border-radius:50px;background:linear-gradient(135deg,#f0fdf4,#dcfce7);border:1px solid #bbf7d0;color:#15803d;font-size:0.78rem;font-weight:700;margin-bottom:14px;">
+                <i class="fas fa-certificate"></i> STATUT RÉGLEMENTAIRE
+            </span>
+            <h2 style="font-size:1.9rem;font-weight:900;color:#0f172a;margin:0 0 10px;">Agrément Bancaire</h2>
+            <p style="color:#64748b;font-size:0.95rem;margin:0;">Licences, accréditations et organes de supervision de GGF Banking</p>
+        </div>
+
+        <!-- Badges réglementaires -->
+        <div class="info-section" style="margin-bottom:20px;border:2px solid #bbf7d0;">
+            <div class="info-header" style="background:linear-gradient(135deg,#f0fdf4,#dcfce7);border-bottom:1px solid #bbf7d0;">
+                <div class="info-icon" style="background:linear-gradient(135deg,#15803d,#166534);color:white;">
+                    <i class="fas fa-university"></i>
+                </div>
+                <div>
+                    <div style="font-size:1.1rem;font-weight:900;color:#0f172a;">GGF Banking S.A. — Établissement de crédit agréé</div>
+                    <div style="font-size:0.8rem;color:#64748b;font-weight:500;">Supervision prudentielle · Banque de France · ACPR</div>
+                </div>
+            </div>
+            <div style="padding:20px 24px;">
+                <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;">
+                    <div style="display:flex;align-items:center;gap:10px;padding:12px 16px;background:#f0fdf4;border-radius:10px;border:1px solid #bbf7d0;">
+                        <i class="fas fa-certificate" style="color:#15803d;font-size:1.1rem;flex-shrink:0;"></i>
+                        <div><div style="font-size:0.72rem;color:#64748b;font-weight:700;text-transform:uppercase;">Agrément ACPR</div><div style="font-size:0.92rem;font-weight:900;color:#0f172a;">N° 19642</div></div>
+                    </div>
+                    <div style="display:flex;align-items:center;gap:10px;padding:12px 16px;background:#eff6ff;border-radius:10px;border:1px solid #bfdbfe;">
+                        <i class="fas fa-shield-alt" style="color:#1d4ed8;font-size:1.1rem;flex-shrink:0;"></i>
+                        <div><div style="font-size:0.72rem;color:#64748b;font-weight:700;text-transform:uppercase;">FGDR — Dépôts garantis</div><div style="font-size:0.92rem;font-weight:900;color:#0f172a;">Jusqu'à 100 000 €</div></div>
+                    </div>
+                    <div style="display:flex;align-items:center;gap:10px;padding:12px 16px;background:#faf5ff;border-radius:10px;border:1px solid #e9d5ff;">
+                        <i class="fas fa-globe" style="color:#7c3aed;font-size:1.1rem;flex-shrink:0;"></i>
+                        <div><div style="font-size:0.72rem;color:#64748b;font-weight:700;text-transform:uppercase;">SWIFT / BIC</div><div style="font-size:0.92rem;font-weight:900;color:#0f172a;font-family:monospace;">GGFBFRPP</div></div>
+                    </div>
+                    <div style="display:flex;align-items:center;gap:10px;padding:12px 16px;background:#fff7ed;border-radius:10px;border:1px solid #fed7aa;">
+                        <i class="fas fa-building" style="color:#c2410c;font-size:1.1rem;flex-shrink:0;"></i>
+                        <div><div style="font-size:0.72rem;color:#64748b;font-weight:700;text-transform:uppercase;">RCS Paris</div><div style="font-size:0.92rem;font-weight:900;color:#0f172a;font-family:monospace;">852 147 963</div></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Conformité réglementaire -->
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px;">
+            <div class="info-section">
+                <div class="info-header" style="background:linear-gradient(135deg,#f5f3ff,#ede9fe);border-bottom:1px solid #ddd6fe;">
+                    <div class="info-icon" style="background:linear-gradient(135deg,#8b5cf6,#7c3aed);color:white;">
+                        <i class="fas fa-scale-balanced"></i>
+                    </div>
+                    <div>
+                        <div style="font-size:0.95rem;font-weight:800;color:#0f172a;">Conformité Réglementaire</div>
+                        <div style="font-size:0.75rem;color:#64748b;">Directives européennes applicables</div>
+                    </div>
+                </div>
+                <div style="padding:20px 24px;">
+                    <div style="display:flex;flex-direction:column;gap:10px;">
+                        <div style="display:flex;align-items:center;gap:10px;font-size:0.84rem;color:#374151;">
+                            <span style="width:8px;height:8px;border-radius:50%;background:#8b5cf6;flex-shrink:0;"></span>
+                            <span><strong>CRD IV / CRR</strong> — Capital Requirements Directive</span>
+                        </div>
+                        <div style="display:flex;align-items:center;gap:10px;font-size:0.84rem;color:#374151;">
+                            <span style="width:8px;height:8px;border-radius:50%;background:#8b5cf6;flex-shrink:0;"></span>
+                            <span><strong>DSP2</strong> — Directive sur les Services de Paiement</span>
+                        </div>
+                        <div style="display:flex;align-items:center;gap:10px;font-size:0.84rem;color:#374151;">
+                            <span style="width:8px;height:8px;border-radius:50%;background:#8b5cf6;flex-shrink:0;"></span>
+                            <span><strong>LCB-FT</strong> — Lutte contre le blanchiment</span>
+                        </div>
+                        <div style="display:flex;align-items:center;gap:10px;font-size:0.84rem;color:#374151;">
+                            <span style="width:8px;height:8px;border-radius:50%;background:#8b5cf6;flex-shrink:0;"></span>
+                            <span><strong>RGPD</strong> — Protection des données personnelles</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════
+     CHOIX DU CRÉDIT
+═══════════════════════════════════════════════════ -->
+<section style="padding:60px 24px;" id="choix">
+    <div style="max-width:1000px;margin:0 auto;">
+        <div style="text-align:center;margin-bottom:44px;" class="fade-up">
+            <span style="display:inline-flex;align-items:center;gap:8px;padding:6px 16px;border-radius:50px;background:linear-gradient(135deg,#f0f9ff,#e0f2fe);border:1px solid #bae6fd;color:#0369a1;font-size:0.78rem;font-weight:700;margin-bottom:14px;">
+                <i class="fas fa-hand-pointer"></i> VOTRE CHOIX
+            </span>
+            <h2 style="font-size:2rem;font-weight:900;color:#0f172a;margin:0 0 12px;">Deux options de financement</h2>
+            <p style="color:#64748b;font-size:0.98rem;margin:0;max-width:500px;margin-left:auto;margin-right:auto;">
+                Choisissez entre une demande directe chez GGF Banking à taux fixe garanti, ou comparez les offres du marché.
+            </p>
+        </div>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:24px;max-width:900px;margin:0 auto;" class="fade-up" id="cards-container">
+
+            <!-- ── OPTION 1 : GGF Banking interne ── -->
+            <div class="choice-card ggf" onclick="selectCard(this,'ggf')" tabindex="0" role="button" aria-label="Crédit GGF Banking interne">
+                <div style="background:linear-gradient(135deg,#0ea5e9,#0284c7);padding:6px;text-align:center;">
+                    <span style="font-size:0.65rem;font-weight:800;color:white;letter-spacing:0.1em;text-transform:uppercase;">✦ Notre offre exclusive</span>
+                </div>
+                <div style="padding:30px 28px;">
+                    <div class="icon-wrap" style="background:linear-gradient(135deg,#eff6ff,#dbeafe);">
+                        <span style="font-size:2rem;">🏦</span>
+                    </div>
+                    <h3 style="text-align:center;font-size:1.25rem;font-weight:900;color:#0f172a;margin:0 0 4px;">Crédit GGF Banking</h3>
+                    <p style="text-align:center;font-size:0.8rem;color:#64748b;margin:0 0 16px;">Demande interne — réponse garantie 24h</p>
+                    <div style="text-align:center;">
+                        <div class="rate-badge" style="background:linear-gradient(135deg,#eff6ff,#dbeafe);border:2px solid #bfdbfe;">
+                            <span class="rate-value" id="ggf-rate-value" style="color:#0369a1;">3,5</span>
+                            <span class="rate-unit" style="color:#0369a1;">% / an</span>
+                        </div>
+                        <div style="font-size:0.75rem;color:#64748b;font-weight:600;margin-bottom:20px;">Taux annuel effectif global fixe</div>
+                    </div>
+                    <div style="margin-bottom:24px;">
+                        <div class="feature-item">
+                            <div class="fi-icon" style="background:#dcfce7;color:#16a34a;"><i class="fas fa-check" style="font-size:9px;"></i></div>
+                            <span>Taux fixe garanti tout la durée</span>
+                        </div>
+                        <div class="feature-item">
+                            <div class="fi-icon" style="background:#dcfce7;color:#16a34a;"><i class="fas fa-check" style="font-size:9px;"></i></div>
+                            <span>Réponse en moins de 24h ouvrées</span>
+                        </div>
+                        <div class="feature-item">
+                            <div class="fi-icon" style="background:#dcfce7;color:#16a34a;"><i class="fas fa-check" style="font-size:9px;"></i></div>
+                            <span>Frais de dossier : 0 €</span>
+                        </div>
+                        <div class="feature-item">
+                            <div class="fi-icon" style="background:#dcfce7;color:#16a34a;"><i class="fas fa-check" style="font-size:9px;"></i></div>
+                            <span>Simulation gratuite instantanée</span>
+                        </div>
+                        <div class="feature-item">
+                            <div class="fi-icon" style="background:#dcfce7;color:#16a34a;"><i class="fas fa-check" style="font-size:9px;"></i></div>
+                            <span>Remboursement anticipé possible</span>
+                        </div>
+                        <div class="feature-item">
+                            <div class="fi-icon" style="background:#dbeafe;color:#1d4ed8;"><i class="fas fa-star" style="font-size:8px;"></i></div>
+                            <span style="font-weight:600;color:#1e293b;">Jusqu'à <strong>200 000 €</strong> — 120 mois max</span>
+                        </div>
+                    </div>
+                    <button class="cta-btn" style="background:linear-gradient(135deg,#0ea5e9,#0284c7);" onclick="event.stopPropagation();window.location.href='/credit-form'">
+                        <i class="fas fa-arrow-right" style="margin-right:8px;"></i> Faire ma demande GGF
+                    </button>
+                </div>
+            </div>
+
+            <!-- ── OPTION 2 : Crédit externe ── -->
+            <div class="choice-card external" onclick="selectCard(this,'ext')" tabindex="0" role="button" aria-label="Crédit externe comparaison de taux">
+                <div style="background:linear-gradient(135deg,#7c3aed,#6d28d9);padding:6px;text-align:center;">
+                    <span style="font-size:0.65rem;font-weight:800;color:white;letter-spacing:0.1em;text-transform:uppercase;">⟳ Comparateur de marché</span>
+                </div>
+                <div style="padding:30px 28px;">
+                    <div class="icon-wrap" style="background:linear-gradient(135deg,#f5f3ff,#ede9fe);">
+                        <span style="font-size:2rem;">🔍</span>
+                    </div>
+                    <h3 style="text-align:center;font-size:1.25rem;font-weight:900;color:#0f172a;margin:0 0 4px;">Crédit Externe</h3>
+                    <p style="text-align:center;font-size:0.8rem;color:#64748b;margin:0 0 16px;">Comparez les offres de taux du marché</p>
+                    <div style="text-align:center;">
+                        <div style="display:flex;justify-content:center;gap:8px;margin:10px 0 14px;">
+                            <div style="padding:8px 14px;border-radius:12px;background:#dcfce7;border:1.5px solid #bbf7d0;text-align:center;">
+                                <div style="font-size:1.4rem;font-weight:900;color:#15803d;line-height:1;">3,90%</div>
+                                <div style="font-size:0.6rem;color:#166534;font-weight:700;">Dès</div>
+                            </div>
+                            <div style="padding:8px 14px;border-radius:12px;background:#f5f3ff;border:1.5px solid #ddd6fe;text-align:center;">
+                                <div style="font-size:1.4rem;font-weight:900;color:#7c3aed;line-height:1;">3,5%</div>
+                                <div style="font-size:0.6rem;color:#6d28d9;font-weight:700;">GGF fixe</div>
+                            </div>
+                            <div style="padding:8px 14px;border-radius:12px;background:#fff7ed;border:1.5px solid #fed7aa;text-align:center;">
+                                <div style="font-size:1.4rem;font-weight:900;color:#c2410c;line-height:1;">4,0%</div>
+                                <div style="font-size:0.6rem;color:#9a3412;font-weight:700;">Élevé</div>
+                            </div>
+                        </div>
+                        <div style="font-size:0.75rem;color:#64748b;font-weight:600;margin-bottom:20px;">Fourchette de taux selon profil</div>
+                    </div>
+                    <div style="margin-bottom:24px;">
+                        <div class="feature-item">
+                            <div class="fi-icon" style="background:#dcfce7;color:#16a34a;"><i class="fas fa-check" style="font-size:9px;"></i></div>
+                            <span>Comparaison de plusieurs établissements</span>
+                        </div>
+                        <div class="feature-item">
+                            <div class="fi-icon" style="background:#dcfce7;color:#16a34a;"><i class="fas fa-check" style="font-size:9px;"></i></div>
+                            <span>Taux potentiellement plus bas (3%)</span>
+                        </div>
+                        <div class="feature-item">
+                            <div class="fi-icon" style="background:#fef9c3;color:#d97706;"><i class="fas fa-exclamation" style="font-size:9px;"></i></div>
+                            <span>Taux variable selon votre profil</span>
+                        </div>
+                        <div class="feature-item">
+                            <div class="fi-icon" style="background:#fef9c3;color:#d97706;"><i class="fas fa-exclamation" style="font-size:9px;"></i></div>
+                            <span>Délai de réponse variable</span>
+                        </div>
+                        <div class="feature-item">
+                            <div class="fi-icon" style="background:#dcfce7;color:#16a34a;"><i class="fas fa-check" style="font-size:9px;"></i></div>
+                            <span>Simulateur interactif inclus</span>
+                        </div>
+                        <div class="feature-item">
+                            <div class="fi-icon" style="background:#dcfce7;color:#16a34a;"><i class="fas fa-check" style="font-size:9px;"></i></div>
+                            <span>Analyse de rentabilité comparative</span>
+                        </div>
+                    </div>
+                    <button class="cta-btn" style="background:linear-gradient(135deg,#8b5cf6,#7c3aed);" onclick="event.stopPropagation();openExternalModal()">
+                        <i class="fas fa-bolt" style="margin-right:8px;"></i> Faire ma demande Crédit Rapide 2001
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Mention légale info -->
+        <div style="margin-top:20px;text-align:center;font-size:0.78rem;color:#94a3b8;max-width:600px;margin-left:auto;margin-right:auto;" class="fade-up">
+            <i class="fas fa-info-circle" style="color:#0ea5e9;"></i>
+            GGF Banking pratique un taux fixe de <strong id="ggf-rate-mention">3,5 % / an</strong>. Le crédit externe Crédit Rapide 2001 propose des taux dès 3,90 % selon votre profil. Taux à titre indicatif, soumis à étude de dossier.
+        </div>
+    </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════
+     TABLEAU COMPARATIF DÉTAILLÉ
+═══════════════════════════════════════════════════ -->
+<section style="padding:0 24px 60px;" id="comparatif">
+    <div style="max-width:1000px;margin:0 auto;" class="fade-up">
+        <div style="text-align:center;margin-bottom:36px;">
+            <h2 style="font-size:1.75rem;font-weight:900;color:#0f172a;margin:0 0 10px;">Comparaison détaillée</h2>
+            <p style="color:#64748b;font-size:0.95rem;margin:0;">11 critères pour vous aider à choisir</p>
+        </div>
+        <div style="background:white;border-radius:22px;border:1px solid #e2e8f0;overflow:hidden;box-shadow:0 4px 20px rgba(0,0,0,0.06);">
+            <div style="overflow-x:auto;">
+                <table class="comp-table">
+                    <thead>
+                        <tr>
+                            <th style="text-align:left;min-width:190px;">Critère</th>
+                            <th style="color:#0369a1;background:linear-gradient(135deg,#f0f9ff,#e0f2fe);"><i class="fas fa-building-columns" style="margin-right:5px;color:#0ea5e9;"></i>GGF Banking</th>
+                            <th style="color:#7c3aed;background:linear-gradient(135deg,#f5f3ff,#ede9fe);"><i class="fas fa-chart-bar" style="margin-right:5px;color:#8b5cf6;"></i>Crédit Externe</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td style="font-weight:700;color:#374151;"><i class="fas fa-percent" style="color:#0ea5e9;margin-right:8px;width:18px;"></i>Taux d'intérêt</td>
+                            <td style="text-align:center;font-weight:800;color:#0369a1;">3,5% fixe / an</td>
+                            <td style="text-align:center;font-weight:800;color:#7c3aed;">Dès 3,90 % variable</td>
+                        </tr>
+                        <tr>
+                            <td style="font-weight:700;color:#374151;"><i class="fas fa-lock" style="color:#059669;margin-right:8px;width:18px;"></i>Type de taux</td>
+                            <td style="text-align:center;"><span class="info-badge" style="background:#dcfce7;color:#15803d;">Fixe garanti</span></td>
+                            <td style="text-align:center;"><span class="info-badge" style="background:#fef9c3;color:#92400e;">Variable selon profil</span></td>
+                        </tr>
+                        <tr>
+                            <td style="font-weight:700;color:#374151;"><i class="fas fa-clock" style="color:#f59e0b;margin-right:8px;width:18px;"></i>Délai de réponse</td>
+                            <td style="text-align:center;"><span class="comp check"><i class="fas fa-check-circle"></i></span>&nbsp;<strong>&lt; 24h ouvrées</strong></td>
+                            <td style="text-align:center;font-size:0.8rem;color:#64748b;">48h – 5 jours</td>
+                        </tr>
+                        <tr>
+                            <td style="font-weight:700;color:#374151;"><i class="fas fa-euro-sign" style="color:#8b5cf6;margin-right:8px;width:18px;"></i>Montant maximum</td>
+                            <td style="text-align:center;font-weight:700;">200 000 €</td>
+                            <td style="text-align:center;font-weight:700;">Selon établissement</td>
+                        </tr>
+                        <tr>
+                            <td style="font-weight:700;color:#374151;"><i class="fas fa-calendar" style="color:#0ea5e9;margin-right:8px;width:18px;"></i>Durée de remboursement</td>
+                            <td style="text-align:center;">12 à 120 mois<br><span style="font-size:0.78rem;color:#10b981;font-weight:700;"><i class="fas fa-sync-alt" style="margin-right:3px;"></i>Renouvelable</span></td>
+                            <td style="text-align:center;">Variable</td>
+                        </tr>
+                        <tr>
+                            <td style="font-weight:700;color:#374151;"><i class="fas fa-forward" style="color:#10b981;margin-right:8px;width:18px;"></i>Remboursement anticipé</td>
+                            <td style="text-align:center;"><span class="comp check"><i class="fas fa-check-circle"></i></span> Sans pénalité</td>
+                            <td style="text-align:center;"><span class="comp partial"><i class="fas fa-minus-circle"></i></span> Selon conditions</td>
+                        </tr>
+                        <tr>
+                            <td style="font-weight:700;color:#374151;"><i class="fas fa-laptop" style="color:#6366f1;margin-right:8px;width:18px;"></i>100% en ligne</td>
+                            <td style="text-align:center;"><span class="comp check"><i class="fas fa-check-circle"></i></span></td>
+                            <td style="text-align:center;"><span class="comp partial"><i class="fas fa-minus-circle"></i></span> Partiel</td>
+                        </tr>
+                        <tr>
+                            <td style="font-weight:700;color:#374151;"><i class="fas fa-file-invoice" style="color:#f59e0b;margin-right:8px;width:18px;"></i>Frais de dossier</td>
+                            <td style="text-align:center;"><span class="comp check"><i class="fas fa-check-circle"></i></span> 0 €</td>
+                            <td style="text-align:center;"><span class="comp cross"><i class="fas fa-times-circle"></i></span> Variables</td>
+                        </tr>
+                        <tr>
+                            <td style="font-weight:700;color:#374151;"><i class="fas fa-umbrella" style="color:#8b5cf6;margin-right:8px;width:18px;"></i>Assurance incluse</td>
+                            <td style="text-align:center;"><span class="comp check"><i class="fas fa-check-circle"></i></span> Optionnelle</td>
+                            <td style="text-align:center;"><span class="comp partial"><i class="fas fa-minus-circle"></i></span> Selon banque</td>
+                        </tr>
+                        <tr>
+                            <td style="font-weight:700;color:#374151;"><i class="fas fa-home" style="color:#0ea5e9;margin-right:8px;width:18px;"></i>Garantie requise</td>
+                            <td style="text-align:center;"><span class="comp partial"><i class="fas fa-minus-circle"></i></span> Selon montant</td>
+                            <td style="text-align:center;"><span class="comp partial"><i class="fas fa-minus-circle"></i></span> Selon établissement</td>
+                        </tr>
+                        <tr>
+                            <td style="font-weight:700;color:#374151;"><i class="fas fa-calculator" style="color:#10b981;margin-right:8px;width:18px;"></i>Simulateur inclus</td>
+                            <td style="text-align:center;"><span class="comp check"><i class="fas fa-check-circle"></i></span></td>
+                            <td style="text-align:center;"><span class="comp check"><i class="fas fa-check-circle"></i></span></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════
+     PROCESSUS EN 4 ÉTAPES
+═══════════════════════════════════════════════════ -->
+<section style="padding:0 24px 60px;background:linear-gradient(135deg,#f8fafc,#f0f9ff);" id="processus">
+    <div style="padding-top:60px;max-width:800px;margin:0 auto;" class="fade-up">
+        <div style="text-align:center;margin-bottom:44px;">
+            <h2 style="font-size:1.75rem;font-weight:900;color:#0f172a;margin:0 0 10px;">Comment ça fonctionne ?</h2>
+            <p style="color:#64748b;font-size:0.95rem;margin:0;">4 étapes simples pour obtenir votre crédit</p>
+        </div>
+        <div style="background:white;border-radius:22px;border:1px solid #e2e8f0;padding:32px;box-shadow:0 4px 20px rgba(0,0,0,0.05);">
+            <div class="process-step">
+                <div class="process-num" style="background:linear-gradient(135deg,#0ea5e9,#0284c7);color:white;">1</div>
+                <div>
+                    <div style="font-size:1rem;font-weight:800;color:#0f172a;margin-bottom:4px;">Choisissez votre option</div>
+                    <div style="font-size:0.86rem;color:#64748b;line-height:1.6;">Sélectionnez entre la demande directe GGF Banking à <strong>3,5 %</strong> fixe ou le comparateur de taux externe (dès 3,90 %).</div>
+                </div>
+            </div>
+            <div class="process-step">
+                <div class="process-num" style="background:linear-gradient(135deg,#8b5cf6,#7c3aed);color:white;">2</div>
+                <div>
+                    <div style="font-size:1rem;font-weight:800;color:#0f172a;margin-bottom:4px;">Simulez votre crédit</div>
+                    <div style="font-size:0.86rem;color:#64748b;line-height:1.6;">Utilisez notre simulateur temps réel pour calculer vos mensualités et visualiser le coût total du crédit.</div>
+                </div>
+            </div>
+            <div class="process-step">
+                <div class="process-num" style="background:linear-gradient(135deg,#10b981,#059669);color:white;">3</div>
+                <div>
+                    <div style="font-size:1rem;font-weight:800;color:#0f172a;margin-bottom:4px;">Remplissez le formulaire</div>
+                    <div style="font-size:0.86rem;color:#64748b;line-height:1.6;">Complétez votre dossier en 5 étapes : identité, situation professionnelle, revenus, documents, récapitulatif.</div>
+                </div>
+            </div>
+            <div class="process-step">
+                <div class="process-num" style="background:linear-gradient(135deg,#f59e0b,#d97706);color:white;">4</div>
+                <div>
+                    <div style="font-size:1rem;font-weight:800;color:#0f172a;margin-bottom:4px;">Recevez votre décision</div>
+                    <div style="font-size:0.86rem;color:#64748b;line-height:1.6;">Notre équipe analyse votre dossier et vous envoie une réponse définitive en <strong>moins de 24 heures ouvrées</strong>.</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════
+     FAQ
+═══════════════════════════════════════════════════ -->
+<section style="padding:0 24px 60px;" id="faq">
+    <div style="max-width:800px;margin:0 auto;" class="fade-up">
+        <div style="text-align:center;margin-bottom:36px;">
+            <h2 style="font-size:1.75rem;font-weight:900;color:#0f172a;margin:0 0 10px;">Questions fréquentes</h2>
+            <p style="color:#64748b;font-size:0.95rem;margin:0;">Tout ce que vous devez savoir sur notre offre de crédit</p>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:10px;">
+            <div class="faq-item">
+                <div class="faq-question" onclick="toggleFaq(this)">
+                    <span>Quelle est la différence entre un crédit interne et externe ?</span>
+                    <i class="fas fa-chevron-down faq-chevron"></i>
+                </div>
+                <div class="faq-answer">Le crédit interne GGF Banking vous offre un taux fixe garanti de <strong>3,5 %</strong> avec une réponse en moins de 24h et des frais de dossier réduits. Le crédit externe Crédit Rapide 2001 vous permet de comparer les offres du marché dès 3,90 % selon votre profil de risque.</div>
+            </div>
+            <div class="faq-item">
+                <div class="faq-question" onclick="toggleFaq(this)">
+                    <span>Puis-je faire une demande même si j'ai déjà un crédit en cours ?</span>
+                    <i class="fas fa-chevron-down faq-chevron"></i>
+                </div>
+                <div class="faq-answer">Oui, sous réserve que votre taux d'endettement total reste inférieur à 35% de vos revenus nets mensuels (règle HCSF). Notre simulateur calcule automatiquement votre taux d'endettement et vérifie votre éligibilité en temps réel.</div>
+            </div>
+            <div class="faq-item">
+                <div class="faq-question" onclick="toggleFaq(this)">
+                    <span>Quels documents sont nécessaires pour ma demande ?</span>
+                    <i class="fas fa-chevron-down faq-chevron"></i>
+                </div>
+                <div class="faq-answer">Pour une demande GGF Banking, vous aurez besoin de : pièce d'identité valide, 3 derniers bulletins de salaire (ou bilan pour les indépendants), 3 derniers relevés de compte bancaire, justificatif de domicile de moins de 3 mois, et les justificatifs du projet financé.</div>
+            </div>
+            <div class="faq-item">
+                <div class="faq-question" onclick="toggleFaq(this)">
+                    <span>Est-il possible de rembourser mon crédit par anticipation ?</span>
+                    <i class="fas fa-chevron-down faq-chevron"></i>
+                </div>
+                <div class="faq-answer">Oui ! Le remboursement anticipé est possible à tout moment chez GGF Banking, sans pénalités ni frais supplémentaires. Conformément à la législation française (article L313-47 du Code de la consommation), vous pouvez rembourser partiellement ou totalement à tout moment.</div>
+            </div>
+            <div class="faq-item">
+                <div class="faq-question" onclick="toggleFaq(this)">
+                    <span>GGF Banking est-elle une banque agréée ?</span>
+                    <i class="fas fa-chevron-down faq-chevron"></i>
+                </div>
+                <div class="faq-answer">Oui. GGF Banking S.A. est un établissement de crédit agréé par l'ACPR (Autorité de Contrôle Prudentiel et de Résolution) sous le numéro <strong>19642</strong>, placé sous la supervision de la Banque de France. Les dépôts sont garantis par le FGDR jusqu'à <strong>100 000 €</strong> par déposant. RCS Paris 852 147 963.</div>
+            </div>
+            <div class="faq-item">
+                <div class="faq-question" onclick="toggleFaq(this)">
+                    <span>Que se passe-t-il si ma demande est refusée ?</span>
+                    <i class="fas fa-chevron-down faq-chevron"></i>
+                </div>
+                <div class="faq-answer">En cas de refus, nous vous informons par email dans les 24h avec les raisons principales. Vous pouvez alors faire une demande auprès d'un autre établissement via notre comparateur externe, ou contacter notre service client pour étudier les possibilités d'améliorer votre dossier (garanties supplémentaires, co-emprunteur, etc.).</div>
+            </div>
+            <div class="faq-item">
+                <div class="faq-question" onclick="toggleFaq(this)">
+                    <span>Mon crédit est-il sécurisé et confidentiel ?</span>
+                    <i class="fas fa-chevron-down faq-chevron"></i>
+                </div>
+                <div class="faq-answer">Toutes vos données sont protégées par le RGPD et chiffrées en SSL 256-bit. GGF Banking ne partage jamais vos informations personnelles avec des tiers sans votre consentement explicite. Vous bénéficiez d'un droit d'accès, de rectification et de suppression de vos données conformément à la réglementation européenne.</div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════
+     CTA FINAL
+═══════════════════════════════════════════════════ -->
+<section style="padding:0 24px 80px;">
+    <div style="max-width:800px;margin:0 auto;" class="fade-up">
+        <div style="background:linear-gradient(135deg,#060f2a,#0c3584,#0369a1);border-radius:28px;padding:50px 40px;text-align:center;position:relative;overflow:hidden;">
+            <div style="position:absolute;top:-30px;right:-30px;width:180px;height:180px;border-radius:50%;background:rgba(14,165,233,0.12);pointer-events:none;"></div>
+            <div style="position:absolute;bottom:-40px;left:-20px;width:200px;height:200px;border-radius:50%;background:rgba(99,102,241,0.08);pointer-events:none;"></div>
+            <div style="position:relative;z-index:1;">
+                <div style="font-size:2.5rem;margin-bottom:16px;">🚀</div>
+                <h2 style="font-size:1.9rem;font-weight:900;color:white;margin:0 0 14px;">Prêt à financer votre projet ?</h2>
+                <p style="color:rgba(255,255,255,0.7);margin:0 0 32px;font-size:0.95rem;max-width:460px;margin-left:auto;margin-right:auto;line-height:1.65;">Commencez votre demande maintenant — réponse garantie en 24h chez GGF Banking.</p>
+                <div style="display:flex;gap:14px;justify-content:center;flex-wrap:wrap;">
+                    <a href="/credit-form" style="display:inline-flex;align-items:center;gap:8px;padding:14px 28px;border-radius:14px;background:linear-gradient(135deg,#0ea5e9,#0284c7);color:white;font-weight:800;font-size:0.95rem;text-decoration:none;box-shadow:0 8px 24px rgba(14,165,233,0.4);transition:all 0.2s;" onmouseover="this.style.transform='scale(1.04)'" onmouseout="this.style.transform='scale(1)'">
+                        <i class="fas fa-building-columns"></i> Crédit GGF — 3,5 % fixe
+                    </a>
+                    <button onclick="openExternalModal()" style="display:inline-flex;align-items:center;gap:8px;padding:14px 28px;border-radius:14px;background:rgba(255,255,255,0.12);border:1.5px solid rgba(255,255,255,0.25);color:white;font-weight:700;font-size:0.95rem;cursor:pointer;transition:all 0.2s;backdrop-filter:blur(8px);" onmouseover="this.style.background='rgba(255,255,255,0.2)'" onmouseout="this.style.background='rgba(255,255,255,0.12)'">
+                        <i class="fas fa-bolt"></i> Crédit Rapide 2001
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════
+     SUIVRE UNE DEMANDE EXISTANTE
+═══════════════════════════════════════════════════ -->
+<section style="background:#f0f9ff;padding:48px 24px;border-top:1px solid #bae6fd;">
+    <div style="max-width:700px;margin:0 auto;text-align:center;" class="fade-up">
+        <div style="width:52px;height:52px;background:linear-gradient(135deg,#0ea5e9,#0284c7);border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:1.4rem;color:#fff;margin:0 auto 16px;">🔍</div>
+        <h2 style="font-size:1.4rem;font-weight:900;color:#0f172a;margin-bottom:8px;">Déjà une demande en cours ?</h2>
+        <p style="color:#64748b;font-size:0.9rem;margin-bottom:24px;">Reprenez votre dossier où vous vous êtes arrêté en entrant votre référence de demande.</p>
+        <div style="display:flex;gap:10px;max-width:480px;margin:0 auto;">
+            <input type="text" id="resume-ref-input" placeholder="Référence (ex: GGF-CR-XXXXXX-XXXX)"
+                style="flex:1;border:1.5px solid #bae6fd;border-radius:12px;padding:13px 16px;font-family:inherit;font-size:0.88rem;outline:none;transition:border-color 0.2s;"
+                onfocus="this.style.borderColor='#0ea5e9'" onblur="this.style.borderColor='#bae6fd'"
+                onkeydown="if(event.key==='Enter') resumeFromRef()">
+            <button onclick="resumeFromRef()"
+                style="background:linear-gradient(135deg,#0ea5e9,#0284c7);color:#fff;border:none;border-radius:12px;padding:13px 22px;font-weight:700;font-size:0.9rem;cursor:pointer;white-space:nowrap;display:flex;align-items:center;gap:8px;transition:all 0.2s;"
+                onmouseover="this.style.transform='translateY(-1px)'" onmouseout="this.style.transform=''">
+                <i class="fas fa-search"></i> Retrouver
+            </button>
+        </div>
+        <div id="resume-error" style="display:none;margin-top:12px;color:#dc2626;font-size:0.83rem;font-weight:600;"></div>
+        <div id="resume-found" style="display:none;margin-top:16px;background:#fff;border:1.5px solid #10b981;border-radius:14px;padding:16px 20px;text-align:left;">
+            <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px;">
+                <span style="font-size:1.2rem;">✅</span>
+                <span style="font-weight:800;color:#0f172a;">Demande retrouvée !</span>
+            </div>
+            <div id="resume-found-info" style="font-size:0.83rem;color:#475569;margin-bottom:12px;"></div>
+            <button onclick="goToResume()" style="background:linear-gradient(135deg,#10b981,#059669);color:#fff;border:none;border-radius:10px;padding:10px 20px;font-weight:700;font-size:0.87rem;cursor:pointer;display:flex;align-items:center;gap:8px;">
+                <i class="fas fa-arrow-right"></i> Reprendre mon dossier
+            </button>
+        </div>
+    </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════
+     FOOTER LÉGAL
+═══════════════════════════════════════════════════ -->
+<footer style="background:#0f172a;padding:40px 24px 28px;border-top:1px solid rgba(255,255,255,0.08);">
+    <div style="max-width:1100px;margin:0 auto;">
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:24px;margin-bottom:28px;">
+            <div>
+                <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px;">
+                    <div style="width:34px;height:34px;border-radius:10px;background:linear-gradient(135deg,#0ea5e9,#0284c7);display:flex;align-items:center;justify-content:center;font-size:15px;">🏦</div>
+                    <span style="font-size:1rem;font-weight:800;color:white;">GGF Banking</span>
+                </div>
+                <p style="font-size:0.78rem;color:rgba(255,255,255,0.45);line-height:1.7;margin:0;">Établissement de crédit agréé ACPR n° 19642. Dépôts garantis FGDR jusqu'à 100 000 €. SWIFT/BIC : GGFBFRPP.</p>
+            </div>
+            <div>
+                <div style="font-size:0.75rem;font-weight:800;color:rgba(255,255,255,0.5);letter-spacing:0.08em;text-transform:uppercase;margin-bottom:12px;">Informations légales</div>
+                <div style="font-size:0.78rem;color:rgba(255,255,255,0.5);line-height:2;">
+                    <div>RCS Paris 852 147 963</div>
+                    <div>SIRET 852 147 963 00021</div>
+                    <div>Capital social : 50 000 000 €</div>
+                    <div>Agrément ACPR n° 19642</div>
+                </div>
+            </div>
+            <div>
+                <div style="font-size:0.75rem;font-weight:800;color:rgba(255,255,255,0.5);letter-spacing:0.08em;text-transform:uppercase;margin-bottom:12px;">Contact</div>
+                <div style="font-size:0.78rem;color:rgba(255,255,255,0.5);line-height:2;">
+                    <div>12, avenue des Champs-Élysées</div>
+                    <div>75008 Paris, France</div>
+                    <div>+33 1 23 45 67 89</div>
+                    <div style="color:#38bdf8;">contact@ggf-vitale.com</div>
+                </div>
+            </div>
+            <div>
+                <div style="font-size:0.75rem;font-weight:800;color:rgba(255,255,255,0.5);letter-spacing:0.08em;text-transform:uppercase;margin-bottom:12px;">Liens rapides</div>
+                <div style="display:flex;flex-direction:column;gap:6px;">
+                    <a href="/credit-form" style="font-size:0.82rem;color:rgba(255,255,255,0.55);text-decoration:none;transition:color 0.2s;" onmouseover="this.style.color='#38bdf8'" onmouseout="this.style.color='rgba(255,255,255,0.55)'">→ Formulaire de crédit GGF</a>
+                    <a href="/credit-external" style="font-size:0.82rem;color:rgba(255,255,255,0.55);text-decoration:none;transition:color 0.2s;" onmouseover="this.style.color='#a78bfa'" onmouseout="this.style.color='rgba(255,255,255,0.55)'">→ Comparateur taux externes</a>
+                    <a href="#" style="font-size:0.82rem;color:rgba(255,255,255,0.55);text-decoration:none;">→ Mentions légales</a>
+                    <a href="#" style="font-size:0.82rem;color:rgba(255,255,255,0.55);text-decoration:none;">→ Politique de confidentialité</a>
+                </div>
+            </div>
+        </div>
+        <div style="border-top:1px solid rgba(255,255,255,0.08);padding-top:20px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;">
+            <div style="font-size:0.75rem;color:rgba(255,255,255,0.3);">© 2026 GGF Banking S.A. — Agréé ACPR n° 19642 · RCS Paris 852 147 963 · SWIFT GGFBFRPP · FGDR 100 000 €</div>
+            <div style="display:flex;gap:12px;">
+                <span style="font-size:0.72rem;color:rgba(255,255,255,0.3);">
+                    <a href="#" style="color:rgba(255,255,255,0.3);text-decoration:none;">Mentions légales</a> ·
+                    <a href="#" style="color:rgba(255,255,255,0.3);text-decoration:none;">CGV</a> ·
+                    <a href="#" style="color:rgba(255,255,255,0.3);text-decoration:none;">Confidentialité</a>
+                </span>
+            </div>
+        </div>
+    </div>
+</footer>
+
+<!-- ═══════════════════════════════════════════════════
+     MODAL CONFIRMATION LIEN EXTERNE
+═══════════════════════════════════════════════════ -->
+<div class="modal-overlay" id="externalModal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-box">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:20px;">
+            <div style="width:50px;height:50px;border-radius:14px;background:linear-gradient(135deg,#f5f3ff,#ede9fe);display:flex;align-items:center;justify-content:center;font-size:22px;">🔍</div>
+            <button onclick="closeExternalModal()" style="width:32px;height:32px;border-radius:8px;border:none;background:#f1f5f9;cursor:pointer;color:#64748b;font-size:1rem;display:flex;align-items:center;justify-content:center;" aria-label="Fermer">✕</button>
+        </div>
+        <h3 id="modal-title" style="font-size:1.2rem;font-weight:900;color:#0f172a;margin:0 0 8px;">Crédit Rapide 2001 — Notre partenaire</h3>
+        <p style="font-size:0.85rem;color:#64748b;margin:0 0 20px;line-height:1.65;">Vous allez être redirigé vers <strong>Crédit Rapide 2001</strong>, notre partenaire de crédit externe. Leurs taux peuvent varier entre <strong>3% et 4%</strong> selon votre profil.</p>
+        <div style="padding:12px 16px;background:#fef9c3;border-radius:12px;border:1px solid #fde68a;margin-bottom:20px;">
+            <p style="font-size:0.78rem;color:#92400e;margin:0;line-height:1.5;"><i class="fas fa-info-circle" style="margin-right:5px;"></i>Rappel : GGF Banking propose en interne un taux fixe de <strong id="modal-ggf-rate">3,5%</strong> sans frais de dossier. Crédit Rapide 2001 peut parfois être plus avantageux selon votre profil.</p>
+        </div>
+        <div style="display:flex;gap:10px;">
+            <button onclick="closeExternalModal()" style="flex:1;padding:11px;border-radius:11px;border:1.5px solid #e2e8f0;background:white;font-size:0.85rem;font-weight:700;color:#374151;cursor:pointer;transition:background 0.2s;" onmouseover="this.style.background='#f8fafc'" onmouseout="this.style.background='white'">
+                Rester sur GGF Banking
+            </button>
+            <button onclick="goToExternal()" style="flex:1;padding:11px;border-radius:11px;border:none;background:linear-gradient(135deg,#8b5cf6,#7c3aed);font-size:0.85rem;font-weight:800;color:white;cursor:pointer;transition:filter 0.2s;" onmouseover="this.style.filter='brightness(1.07)'" onmouseout="this.style.filter='none'">
+                <i class="fas fa-bolt" style="margin-right:5px;"></i> Continuer vers Crédit Rapide 2001
+            </button>
+        </div>
+    </div>
+</div>
+
+<script>
+// Initialiser la traduction automatique dès le chargement
+document.addEventListener('DOMContentLoaded', function() {
+    if (window.GGFTranslate) window.GGFTranslate.init();
+});
+
+// ── Configuration crédit chargée depuis l'API admin ──
+let CREDIT_RAPIDE_URL = null; // null = pas encore configuré par l'admin
+let GGF_INTERNAL_RATE = 3.5; // taux interne GGF Banking (fixe)
+
+(function loadCreditConfig() {
+    fetch('/api/settings/credit-url')
+        .then(function(r) { return r.json(); })
+        .then(function(data) {
+            if (!data) return;
+
+            // URL partenaire : seulement si vraie URL externe (https://)
+            if (data.externalUrl && (data.externalUrl.startsWith('http://') || data.externalUrl.startsWith('https://'))) {
+                CREDIT_RAPIDE_URL = data.externalUrl;
+                var badge = document.getElementById('cr2001-url-badge');
+                if (badge) badge.textContent = CREDIT_RAPIDE_URL;
+            }
+
+            // Taux interne GGF Banking — mise à jour dynamique
+            if (data.internalRate && !isNaN(parseFloat(data.internalRate))) {
+                GGF_INTERNAL_RATE = parseFloat(data.internalRate);
+                var rateInt = GGF_INTERNAL_RATE % 1 === 0 ? GGF_INTERNAL_RATE.toFixed(0) : GGF_INTERNAL_RATE.toString().replace('.', ',');
+                var rateValueEl = document.getElementById('ggf-rate-value');
+                if (rateValueEl) rateValueEl.textContent = rateInt;
+                var mentionEl = document.getElementById('ggf-rate-mention');
+                if (mentionEl) mentionEl.textContent = GGF_INTERNAL_RATE.toString().replace('.', ',') + '% / an';
+                var modalRateEl = document.getElementById('modal-ggf-rate');
+                if (modalRateEl) modalRateEl.textContent = GGF_INTERNAL_RATE.toString().replace('.', ',') + '%';
+            }
+        })
+        .catch(function() { /* utiliser les valeurs par défaut */ });
+})();
+
+// ── Sélection de carte ──
+function selectCard(card, type) {
+    document.querySelectorAll('.choice-card').forEach(c => {
+        c.classList.remove('selected-ggf', 'selected-ext');
+    });
+    if (type === 'ggf') card.classList.add('selected-ggf');
+    else card.classList.add('selected-ext');
+}
+
+// ── FAQ Accordion ──
+function toggleFaq(question) {
+    const item = question.closest('.faq-item');
+    const isOpen = item.classList.contains('open');
+    document.querySelectorAll('.faq-item.open').forEach(el => el.classList.remove('open'));
+    if (!isOpen) item.classList.add('open');
+}
+
+// ── Modal Crédit Rapide 2001 ──
+function openExternalModal() {
+    const modal = document.getElementById('externalModal');
+    modal.classList.add('active');
+    document.body.style.overflow = 'hidden';
+}
+function closeExternalModal() {
+    const modal = document.getElementById('externalModal');
+    modal.classList.remove('active');
+    document.body.style.overflow = '';
+}
+function goToExternal() {
+    if (!CREDIT_RAPIDE_URL) {
+        // URL partenaire non configurée par l'admin
+        alert('Le lien partenaire Crédit Rapide 2001 n\'est pas encore disponible.\nVeuillez contacter notre équipe ou réessayer ultérieurement.');
+        return;
+    }
+    window.open(CREDIT_RAPIDE_URL, '_blank', 'noopener,noreferrer');
+    closeExternalModal();
+}
+
+// Fermer modal en cliquant en dehors
+document.getElementById('externalModal').addEventListener('click', function(e) {
+    if (e.target === this) closeExternalModal();
+});
+
+// ── Scroll animations ──
+const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+        if (entry.isIntersecting) {
+            entry.target.classList.add('visible');
+            observer.unobserve(entry.target);
+        }
+    });
+}, { threshold: 0.12 });
+
+document.querySelectorAll('.fade-up').forEach(el => observer.observe(el));
+
+// ── Keyboard navigation pour les cartes ──
+document.querySelectorAll('.choice-card').forEach(card => {
+    card.addEventListener('keypress', function(e) {
+        if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            card.click();
+        }
+    });
+});
+
+// ── Retrouver une demande existante ──
+let _foundRef = null;
+async function resumeFromRef() {
+    const ref = (document.getElementById('resume-ref-input').value || '').trim().toUpperCase();
+    const errEl = document.getElementById('resume-error');
+    const foundEl = document.getElementById('resume-found');
+    errEl.style.display = 'none';
+    foundEl.style.display = 'none';
+
+    if (!ref) { errEl.textContent = 'Veuillez saisir une référence.'; errEl.style.display = 'block'; return; }
+
+    try {
+        const r = await fetch('/api/credits/' + ref);
+        const d = await r.json();
+        if (d.success && d.data) {
+            _foundRef = ref;
+            const app = d.data;
+            const stepLabels = ['','Simulation','Frais dossier','Assurance','Frais virement','Approuvé'];
+            const statusLabels = {
+                submitted:'En cours',
+                pending_insurance_fee:'En cours — Assurance',
+                pending_transfer_fee:'En cours — Frais virement',
+                approved:'Approuvé ✓',
+                rejected:'Rejeté'
+            };
+            document.getElementById('resume-found-info').innerHTML =
+                `<strong>${app.full_name}</strong> — ${parseFloat(app.amount).toLocaleString('fr-FR')} € sur ${app.duration_months} mois<br>` +
+                `Statut : <strong>${statusLabels[app.status] || app.status}</strong> · Étape ${app.current_step}/5 — ${stepLabels[app.current_step] || ''}`;
+            foundEl.style.display = 'block';
+
+            // Pré-charger en sessionStorage pour credit-form.html
+            const creditData = {
+                reference: ref,
+                currentStep: parseInt(app.current_step) || 1,
+                loan: { amount: app.amount, durationMonths: app.duration_months, annualRate: app.interest_rate, monthlyPayment: app.monthly_payment, totalCost: app.total_cost, totalInterest: app.total_interest },
+                fees: { dossier: app.fee_dossier, insurance: app.fee_insurance, transfer: app.fee_transfer, total: app.fee_total },
+                clientName: app.full_name,
+                clientEmail: app.email,
+                contractNumber: app.contract_number || null,
+                contractDownloadUrl: app.doc_contract_path ? '/api/credits/' + ref + '/download/contract' : null,
+                insuranceDownloadUrl: app.doc_insurance_path ? '/api/credits/' + ref + '/download/insurance' : null,
+                receiptDownloadUrl: app.doc_receipt_path ? '/api/credits/' + ref + '/download/receipt' : null
+            };
+            sessionStorage.setItem('ggf_credit_ref', ref);
+            sessionStorage.setItem('ggf_credit_data', JSON.stringify(creditData));
+        } else {
+            errEl.textContent = d.error || 'Référence introuvable. Vérifiez le numéro de votre demande.';
+            errEl.style.display = 'block';
+        }
+    } catch(e) {
+        errEl.textContent = 'Erreur réseau. Réessayez.';
+        errEl.style.display = 'block';
+    }
+}
+
+function goToResume() {
+    if (_foundRef) window.location.href = '/credit-form';
+}
+</script>
+</body>
+</html>

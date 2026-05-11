@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Login - GGF Banking</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="/static/ggf-unified.css">
+    <script src="/static/csrf.js"></script>
+</head>
+<body class="bg-gradient-to-br from-slate-900 via-blue-900 to-slate-900 min-h-screen flex items-center justify-center p-4">
+    <!-- Animated Background -->
+    <div class="fixed inset-0 overflow-hidden pointer-events-none">
+        <div class="absolute -top-1/2 -left-1/2 w-full h-full bg-blue-500 rounded-full mix-blend-multiply filter blur-3xl opacity-10 animate-blob"></div>
+        <div class="absolute -bottom-1/2 -right-1/2 w-full h-full bg-purple-500 rounded-full mix-blend-multiply filter blur-3xl opacity-10 animate-blob animation-delay-2000"></div>
+    </div>
+
+    <div class="relative w-full max-w-md">
+        <!-- Login Card -->
+        <div class="bg-white/10 backdrop-blur-xl rounded-2xl shadow-2xl border border-white/20 overflow-hidden">
+            <!-- Header -->
+            <div class="bg-gradient-to-r from-blue-600 to-purple-600 p-8 text-center">
+                <div class="w-20 h-20 bg-white/20 rounded-full flex items-center justify-center mx-auto mb-4 backdrop-blur-sm">
+                    <i class="fas fa-shield-alt text-4xl text-white"></i>
+                </div>
+                <h1 class="text-3xl font-bold text-white mb-2">Panel Admin</h1>
+                <p class="text-blue-100">GGF Banking System</p>
+            </div>
+
+            <!-- Form -->
+            <div class="p-8">
+                <form id="loginForm" class="space-y-6">
+                    <!-- Email -->
+                    <div>
+                        <label class="block text-sm font-medium text-white mb-2">
+                            <i class="fas fa-envelope mr-2"></i>Adresse Email
+                        </label>
+                        <input 
+                            type="email" 
+                            id="email" 
+                            required
+                            class="w-full px-4 py-3 bg-white/10 border border-white/20 rounded-lg text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition"
+                            placeholder="admin@ggf-bank.com"
+                        />
+                    </div>
+
+                    <!-- Password -->
+                    <div>
+                        <label class="block text-sm font-medium text-white mb-2">
+                            <i class="fas fa-lock mr-2"></i>Mot de Passe
+                        </label>
+                        <div class="relative">
+                            <input 
+                                type="password" 
+                                id="password" 
+                                required
+                                class="w-full px-4 py-3 bg-white/10 border border-white/20 rounded-lg text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition"
+                                placeholder="••••••••"
+                            />
+                            <button type="button" onclick="togglePassword()" class="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-white transition">
+                                <i class="fas fa-eye" id="toggleIcon"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Error Message -->
+                    <div id="errorMsg" class="hidden bg-red-500/20 border border-red-500/50 text-red-200 px-4 py-3 rounded-lg">
+                        <i class="fas fa-exclamation-triangle mr-2"></i>
+                        <span id="errorText"></span>
+                    </div>
+
+                    <!-- Submit Button -->
+                    <button 
+                        type="submit" 
+                        id="submitBtn"
+                        class="w-full bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white font-semibold py-3 px-6 rounded-lg transition duration-200 transform hover:scale-[1.02] active:scale-[0.98] shadow-lg"
+                    >
+                        <i class="fas fa-sign-in-alt mr-2"></i>
+                        <span id="btnText">Se Connecter</span>
+                        <i class="fas fa-spinner fa-spin ml-2 hidden" id="btnSpinner"></i>
+                    </button>
+                </form>
+
+                <!-- Footer -->
+                <div class="mt-6 text-center text-sm text-gray-400">
+                    <p>
+                        <i class="fas fa-lock mr-1"></i>
+                        Connexion sécurisée SSL
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Info Card -->
+        <div class="mt-6 bg-white/5 backdrop-blur-sm rounded-lg border border-white/10 p-4">
+            <div class="flex items-start space-x-3 text-gray-300 text-sm">
+                <i class="fas fa-info-circle text-blue-400 mt-0.5"></i>
+                <div>
+                    <p class="font-medium text-white mb-1">Accès Administrateur</p>
+                    <p>Seuls les administrateurs autorisés peuvent accéder à ce panel.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function togglePassword() {
+            const input = document.getElementById('password');
+            const icon = document.getElementById('toggleIcon');
+            if (input.type === 'password') {
+                input.type = 'text';
+                icon.classList.remove('fa-eye');
+                icon.classList.add('fa-eye-slash');
+            } else {
+                input.type = 'password';
+                icon.classList.remove('fa-eye-slash');
+                icon.classList.add('fa-eye');
+            }
+        }
+
+        document.getElementById('loginForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+        // ── Afficher un message si redirigé depuis session expirée ───────────
+        const _urlReason = new URLSearchParams(window.location.search).get('reason');
+        if (_urlReason === 'session_expired') {
+            const em = document.getElementById('errorMsg');
+            const et = document.getElementById('errorText');
+            if (em && et) {
+                et.textContent = '⚠️ Votre session a expiré (redémarrage serveur Railway). Reconnectez-vous pour continuer.';
+                em.classList.remove('hidden');
+                // Passer en style info/warning plutôt qu'erreur rouge
+                em.style.background = 'rgba(245,158,11,0.15)';
+                em.style.borderColor = 'rgba(245,158,11,0.5)';
+                em.style.color = '#fbbf24';
+            }
+        }
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+            const submitBtn = document.getElementById('submitBtn');
+            const btnText = document.getElementById('btnText');
+            const btnSpinner = document.getElementById('btnSpinner');
+            const errorMsg = document.getElementById('errorMsg');
+            const errorText = document.getElementById('errorText');
+
+            // UI Loading
+            submitBtn.disabled = true;
+            btnText.textContent = 'Connexion...';
+            btnSpinner.classList.remove('hidden');
+            errorMsg.classList.add('hidden');
+
+            try {
+                // Timeout 15s — évite de rester bloqué si Railway ne répond pas
+                const controller = new AbortController();
+                const timeoutId = setTimeout(() => controller.abort(), 15000);
+
+                let response;
+                try {
+                    response = await fetch('/api/admin/auth/login', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ email, password }),
+                        signal: controller.signal
+                    });
+                } catch (fetchErr) {
+                    clearTimeout(timeoutId);
+                    if (fetchErr.name === 'AbortError') {
+                        throw new Error('Le serveur ne répond pas (timeout 15s). Vérifiez que Railway est déployé.');
+                    }
+                    throw new Error('Impossible de contacter le serveur. Vérifiez votre connexion.');
+                }
+                clearTimeout(timeoutId);
+
+                let data;
+                try {
+                    data = await response.json();
+                } catch(jsonErr) {
+                    throw new Error(`Réponse invalide du serveur (HTTP ${response.status}). Rechargez la page.`);
+                }
+
+                // Debug logs
+                console.log('[ADMIN LOGIN] Response status:', response.status);
+                console.log('[ADMIN LOGIN] Response data:', data);
+                console.log('[ADMIN LOGIN] Has success?', data.success);
+                console.log('[ADMIN LOGIN] Has token?', !!data.token);
+
+                if (data.success && data.token) {
+                    const adminInfo = JSON.stringify(data.admin || {});
+
+                    // ── JWT stateless (priorité absolue) ──────────────────────
+                    // Le JWT résiste aux redéploiements Railway (30j, signé HMAC).
+                    // On l'utilise comme "adminToken" principal ; le token DB classique
+                    // (data.token, 12h) est stocké en backup pour le logout propre.
+                    const mainToken = data.jwt || data.token; // JWT si dispo, sinon token DB
+                    
+                    // Stocker dans localStorage + sessionStorage (double sécurité)
+                    localStorage.setItem('adminToken', mainToken);
+                    localStorage.setItem('adminUser', adminInfo);
+                    sessionStorage.setItem('adminToken', mainToken);
+                    sessionStorage.setItem('adminUser', adminInfo);
+                    // Garder aussi le token DB pour le logout
+                    if (data.jwt && data.token) {
+                        localStorage.setItem('adminDbToken', data.token);
+                    }
+                    
+                    // Cookie pour auth serveur (max-age = 30j pour JWT)
+                    const cookieMaxAge = data.jwt ? 2592000 : 86400;
+                    document.cookie = `admin_token=${mainToken}; path=/; max-age=${cookieMaxAge}; SameSite=Lax`;
+                    
+                    // Success feedback
+                    submitBtn.classList.remove('from-blue-600', 'to-purple-600');
+                    submitBtn.classList.add('from-green-600', 'to-green-700');
+                    btnText.innerHTML = '<i class="fas fa-check mr-2"></i>Connexion réussie';
+                    
+                    setTimeout(() => {
+                        // Passer le token dans le hash URL (jamais transmis au serveur)
+                        window.location.href = '/admin-full#t=' + mainToken;
+                    }, 800);
+                } else {
+                    console.error('[ADMIN LOGIN] Login failed - success:', data.success, 'token:', !!data.token);
+                    throw new Error(data.error || 'Identifiants incorrects');
+                }
+            } catch (error) {
+                console.error('[ADMIN LOGIN] Exception:', error);
+                errorText.textContent = error.message;
+                errorMsg.classList.remove('hidden');
+                submitBtn.disabled = false;
+                btnText.textContent = 'Se Connecter';
+                btnSpinner.classList.add('hidden');
+            }
+        });
+
+        // Auto-fill supprimé — sécurité
+    </script>
+
+    <style>
+        @keyframes blob {
+            0%, 100% { transform: translate(0, 0) scale(1); }
+            33% { transform: translate(30px, -50px) scale(1.1); }
+            66% { transform: translate(-20px, 20px) scale(0.9); }
+        }
+        .animate-blob {
+            animation: blob 7s infinite;
+        }
+        .animation-delay-2000 {
+            animation-delay: 2s;
+        }
+    </style>
+</body>
+</html>

@@ -1,0 +1,2803 @@
+<!DOCTYPE html>
+<html lang="fr" id="html-root">
+<head>
+    <meta charset="UTF-8">
+  <meta name="robots" content="noindex, nofollow, noarchive">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GGF Banking — Espace Client</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css">
+    <style>
+        :root { --accent:#0ea5e9; --accent2:#6366f1; --green:#10b981; --amber:#f59e0b; --red:#ef4444; }
+        * { box-sizing:border-box; margin:0; padding:0; }
+        body { font-family:'Segoe UI',Arial,sans-serif; background:#f0f4f8; color:#1e293b; }
+
+        /* ── Pulse notification urgente ── */
+        @keyframes urgentPulse {
+            0%,100%{ box-shadow:0 0 0 0 rgba(239,68,68,.5); }
+            50%    { box-shadow:0 0 0 14px rgba(239,68,68,0); }
+        }
+        @keyframes slideIn { from{transform:translateY(-20px);opacity:0} to{transform:none;opacity:1} }
+        @keyframes crdSlideIn { from{transform:scale(.85) translateY(20px);opacity:0} to{transform:scale(1) translateY(0);opacity:1} }
+        @keyframes fadeUp  { from{transform:translateY(30px);opacity:0} to{transform:none;opacity:1} }
+        @keyframes spin    { to{transform:rotate(360deg)} }
+        @keyframes shimmer { 0%{background-position:-400px 0} 100%{background-position:400px 0} }
+
+        /* Header */
+        .client-header { position:sticky;top:0;z-index:200;background:#fff;border-bottom:2px solid rgba(14,165,233,.15);
+            box-shadow:0 2px 16px rgba(0,0,0,.07); }
+        .notif-bell-btn { position:relative;background:none;border:none;cursor:pointer;padding:.4rem .5rem;border-radius:10px;
+            transition:background .15s; }
+        .notif-bell-btn:hover { background:rgba(14,165,233,.08); }
+        .notif-bell-badge { position:absolute;top:0;right:0;background:#ef4444;color:#fff;font-size:.6rem;font-weight:900;
+            border-radius:9999px;min-width:18px;height:18px;display:flex;align-items:center;justify-content:center;
+            border:2px solid #fff;animation:urgentPulse 1.4s infinite; }
+
+        /* Nav */
+        .client-nav { background:#fff;border-bottom:1px solid rgba(226,232,240,.7);overflow-x:auto; }
+        .nav-tab { padding:.9rem 1.1rem;font-size:.85rem;font-weight:600;color:#64748b;border-bottom:2px solid transparent;
+            white-space:nowrap;transition:all .18s;background:none;border-top:none;border-left:none;border-right:none;
+            cursor:pointer;display:inline-flex;align-items:center;gap:.4rem; }
+        .nav-tab:hover { color:#0ea5e9;border-color:rgba(14,165,233,.3); }
+        .nav-tab.active { color:#0ea5e9;border-color:#0ea5e9;font-weight:800; }
+        .nav-tab .notif-dot { display:inline-block;width:8px;height:8px;border-radius:50%;background:#ef4444;
+            animation:urgentPulse 1.4s infinite;margin-left:4px; }
+
+        /* Module content */
+        .module-content { display:none; }
+        .module-content.active { display:block;animation:fadeUp .3s ease; }
+
+        /* Notification urgente overlay */
+        .urgent-overlay { position:fixed;inset:0;background:rgba(15,23,42,.8);backdrop-filter:blur(8px);z-index:9999;
+            display:flex;align-items:center;justify-content:center;padding:1rem; }
+        .urgent-box { background:#fff;border-radius:24px;box-shadow:0 32px 100px rgba(0,0,0,.3);
+            width:100%;max-width:520px;overflow:hidden;animation:slideIn .35s cubic-bezier(.34,1.4,.64,1); }
+        .urgent-header { background:linear-gradient(135deg,#ef4444,#dc2626);padding:1.5rem 1.5rem 1rem;position:relative; }
+        .urgent-pulse-ring { position:absolute;top:-20px;right:-20px;width:100px;height:100px;border-radius:50%;
+            background:rgba(255,255,255,.1);animation:urgentPulse 2s infinite; }
+
+        /* Notification drawer */
+        .notif-drawer { position:fixed;top:0;right:-360px;width:340px;height:100vh;background:#fff;z-index:500;
+            box-shadow:-8px 0 40px rgba(0,0,0,.15);transition:right .3s ease;overflow-y:auto; }
+        .notif-drawer.open { right:0; }
+        .notif-overlay-bg { position:fixed;inset:0;z-index:499;background:rgba(0,0,0,.25);display:none; }
+        .notif-overlay-bg.show { display:block; }
+        .notif-item { border-bottom:1px solid rgba(226,232,240,.6);padding:.9rem 1rem;cursor:pointer;transition:background .15s; }
+        .notif-item:hover { background:rgba(14,165,233,.04); }
+        .notif-item.urgent { border-left:4px solid #ef4444; }
+        .notif-item.unread { background:rgba(239,68,68,.03); }
+
+        /* Contrats espace client */
+        .contract-card { background:#fff;border-radius:20px;border:2px solid transparent;padding:1.4rem;
+            margin-bottom:1rem;box-shadow:0 2px 16px rgba(0,0,0,.06);transition:all .2s;animation:fadeUp .35s ease; }
+        .contract-card.urgent-contract { border-color:#ef4444;animation:urgentPulse 2s infinite, fadeUp .35s ease; }
+        .contract-card:hover { transform:translateY(-2px);box-shadow:0 8px 28px rgba(0,0,0,.1); }
+
+        /* PDF preview iframe modal */
+        .pdf-modal { position:fixed;inset:0;background:rgba(15,23,42,.85);backdrop-filter:blur(8px);
+            z-index:99999;display:none;flex-direction:column;padding:.75rem; }
+        .pdf-modal.open { display:flex;animation:fadeUp .25s ease; }
+
+        /* Buttons */
+        .btn-primary { background:linear-gradient(135deg,#0ea5e9,#6366f1);color:#fff;border:none;border-radius:12px;
+            padding:.7rem 1.4rem;font-weight:800;font-size:.88rem;cursor:pointer;display:inline-flex;align-items:center;
+            gap:.5rem;transition:transform .15s,box-shadow .15s; }
+        .btn-primary:hover { transform:translateY(-2px);box-shadow:0 8px 24px rgba(14,165,233,.35); }
+        .btn-green  { background:linear-gradient(135deg,#10b981,#059669);color:#fff; }
+        .btn-amber  { background:linear-gradient(135deg,#f59e0b,#d97706);color:#fff; }
+        .btn-red    { background:linear-gradient(135deg,#ef4444,#dc2626);color:#fff; }
+        .btn-gray   { background:rgba(241,245,249,.95);color:#475569;border:1px solid rgba(226,232,240,.8); }
+
+        /* Status badges */
+        .badge { display:inline-flex;align-items:center;gap:4px;padding:.2rem .7rem;border-radius:9999px;font-size:.72rem;font-weight:800; }
+
+        /* Progress bar */
+        .prog-bar { height:8px;border-radius:99px;background:rgba(226,232,240,.7);overflow:hidden; }
+        .prog-fill { height:100%;border-radius:99px;transition:width .6s; }
+
+        /* Spinner */
+        .spinner { width:40px;height:40px;border:4px solid rgba(14,165,233,.15);border-top-color:#0ea5e9;
+            border-radius:50%;animation:spin 1s linear infinite; }
+
+        /* Placeholder sections */
+        .placeholder-section { background:#fff;border-radius:20px;padding:3rem;text-align:center;
+            box-shadow:0 2px 12px rgba(0,0,0,.05); }
+    
+        /* Boutons menu langue */
+        .lm-btn {
+            background: transparent;
+            border: none;
+            padding: 5px 8px;
+            font-size: .75rem;
+            font-weight: 600;
+            color: #475569;
+            cursor: pointer;
+            border-radius: 6px;
+            text-align: left;
+            transition: background .12s;
+            width: 100%;
+        }
+        .lm-btn:hover, .lm-btn.active {
+            background: #6366f115;
+            color: #6366f1;
+        }
+
+    </style>
+
+    <!-- GGF Translate: moteur de traduction invisible -->
+    <!-- GGF i18n: pages-i18n + auto-translate -->
+    <script src="/static/pages-i18n.js"></script>
+    <script src="/static/ggf-auto-translate.js"></script>
+    <link rel="stylesheet" href="/static/ggf-unified.css">
+    <script src="/static/csrf.js"></script>
+</head>
+<body>
+  <div id="google_translate_element" style="position:absolute;left:-9999px;top:-9999px;width:0;height:0;overflow:hidden;opacity:0;pointer-events:none;" aria-hidden="true"></div>
+
+<!-- ═══════════════════════════════════════════════════════════════
+     NOTIFICATION URGENTE OVERLAY (s'affiche au chargement si contrats en attente)
+═══════════════════════════════════════════════════════════════ -->
+<div id="urgent-overlay" class="urgent-overlay" style="display:none;">
+    <div class="urgent-box">
+        <div class="urgent-header">
+            <div class="urgent-pulse-ring"></div>
+            <div style="display:flex;align-items:center;gap:.8rem;margin-bottom:.6rem;">
+                <div style="width:44px;height:44px;background:rgba(255,255,255,.2);border-radius:12px;display:flex;align-items:center;justify-content:center;">
+                    <i class="fas fa-exclamation-triangle text-white text-xl"></i>
+                </div>
+                <div>
+                    <p style="color:rgba(255,255,255,.75);font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;">Action requise</p>
+                    <h2 style="color:#fff;font-size:1.2rem;font-weight:900;margin:0;">Documents importants en attente</h2>
+                </div>
+            </div>
+            <p style="color:rgba(255,255,255,.8);font-size:.85rem;line-height:1.5;" id="urgent-subtitle">
+                Vous avez des documents contractuels à consulter et signer.
+            </p>
+        </div>
+        <div style="padding:1.4rem;">
+            <div id="urgent-contracts-list" style="margin-bottom:1.2rem;display:flex;flex-direction:column;gap:.7rem;"></div>
+            <div style="display:flex;gap:.7rem;flex-wrap:wrap;">
+                <button onclick="goToContracts()" class="btn-primary btn-red" style="flex:1;justify-content:center;">
+                    <i class="fas fa-file-contract"></i> Voir mes contrats
+                </button>
+                <button onclick="dismissUrgentOverlay()" class="btn-primary btn-gray" style="padding:.7rem 1rem;">
+                    <i class="fas fa-clock"></i> Plus tard
+                </button>
+            </div>
+            <p style="font-size:.72rem;color:#94a3b8;text-align:center;margin-top:.8rem;">
+                <i class="fas fa-info-circle mr-1"></i>Un rappel vous sera envoyé dans 24h si aucune action n'est effectuée
+            </p>
+        </div>
+    </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════════ HEADER ═══ -->
+<header class="client-header">
+    <div style="max-width:1200px;margin:0 auto;padding:.9rem 1.2rem;display:flex;align-items:center;justify-content:space-between;gap:.7rem;">
+        <!-- Logo -->
+        <div style="display:flex;align-items:center;gap:.7rem;">
+            <div style="width:40px;height:40px;background:linear-gradient(135deg,#0ea5e9,#6366f1);border-radius:12px;display:flex;align-items:center;justify-content:center;">
+                <i class="fas fa-university text-white"></i>
+            </div>
+            <div>
+                <h1 style="font-size:1.1rem;font-weight:900;color:#1e293b;line-height:1;">GGF Banking</h1>
+                <p style="font-size:.65rem;color:#64748b;font-weight:600;">Global Group Finance</p>
+            </div>
+        </div>
+        <!-- Actions header -->
+        <div style="display:flex;align-items:center;gap:.6rem;">
+            <!-- Cloche notifications -->
+            <button class="notif-bell-btn" onclick="toggleNotifDrawer()" id="notif-bell" title="Notifications">
+                <i class="fas fa-bell" style="font-size:1.1rem;color:#475569;"></i>
+                <span class="notif-bell-badge" id="notif-badge" style="display:none;">0</span>
+            </button>
+            <!-- Avatar client -->
+            <div style="display:flex;align-items:center;gap:.5rem;background:rgba(14,165,233,.08);border-radius:12px;padding:.4rem .8rem;cursor:pointer;" onclick="toggleNotifDrawer()">
+                <div style="width:32px;height:32px;background:linear-gradient(135deg,#0ea5e9,#6366f1);border-radius:50%;display:flex;align-items:center;justify-content:center;">
+                    <i class="fas fa-user text-white" style="font-size:.75rem;"></i>
+                </div>
+                <span style="font-size:.82rem;font-weight:700;color:#1e293b;" id="client-name">Jean Dupont</span>
+            </div>
+            <button id="nav-lang-btn" onclick="toggleLangMenu()" style="background:rgba(99,102,241,.08);border:1.5px solid rgba(99,102,241,.2);color:#6366f1;cursor:pointer;padding:.35rem .7rem;border-radius:8px;font-size:.72rem;font-weight:700;margin-right:4px;display:flex;align-items:center;gap:4px;" title="Changer de langue">
+                <span id="nav-lang-flag">🇫🇷</span><span id="nav-lang-code">FR</span>
+            </button>
+            <!-- Menu langue dropdown -->
+            <div id="lang-menu" style="display:none;position:absolute;top:56px;right:60px;background:#fff;border:1px solid #e2e8f0;border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.12);padding:8px;z-index:9999;min-width:200px;">
+                <div style="font-size:.68rem;font-weight:700;color:#94a3b8;text-transform:uppercase;letter-spacing:.06em;padding:4px 8px 6px;">Langue / Language</div>
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:2px;">
+                    <button onclick="clientSetLang('fr')" class="lm-btn" id="lm-fr">🇫🇷 Français</button>
+                    <button onclick="clientSetLang('en')" class="lm-btn" id="lm-en">🇬🇧 English</button>
+                    <button onclick="clientSetLang('es')" class="lm-btn" id="lm-es">🇪🇸 Español</button>
+                    <button onclick="clientSetLang('pt')" class="lm-btn" id="lm-pt">🇵🇹 Português</button>
+                    <button onclick="clientSetLang('de')" class="lm-btn" id="lm-de">🇩🇪 Deutsch</button>
+                    <button onclick="clientSetLang('it')" class="lm-btn" id="lm-it">🇮🇹 Italiano</button>
+                    <button onclick="clientSetLang('nl')" class="lm-btn" id="lm-nl">🇳🇱 Nederlands</button>
+                    <button onclick="clientSetLang('pl')" class="lm-btn" id="lm-pl">🇵🇱 Polski</button>
+                    <button onclick="clientSetLang('ro')" class="lm-btn" id="lm-ro">🇷🇴 Română</button>
+                    <button onclick="clientSetLang('sv')" class="lm-btn" id="lm-sv">🇸🇪 Svenska</button>
+                    <button onclick="clientSetLang('cs')" class="lm-btn" id="lm-cs">🇨🇿 Čeština</button>
+                    <button onclick="clientSetLang('hu')" class="lm-btn" id="lm-hu">🇭🇺 Magyar</button>
+                    <button onclick="clientSetLang('el')" class="lm-btn" id="lm-el">🇬🇷 Ελληνικά</button>
+                    <button onclick="clientSetLang('tr')" class="lm-btn" id="lm-tr">🇹🇷 Türkçe</button>
+                    <button onclick="clientSetLang('ar')" class="lm-btn" id="lm-ar">🇸🇦 العربية</button>
+                    <button onclick="clientSetLang('ru')" class="lm-btn" id="lm-ru">🇷🇺 Русский</button>
+                    <button onclick="clientSetLang('uk')" class="lm-btn" id="lm-uk">🇺🇦 Українська</button>
+                    <button onclick="clientSetLang('da')" class="lm-btn" id="lm-da">🇩🇰 Dansk</button>
+                    <button onclick="clientSetLang('fi')" class="lm-btn" id="lm-fi">🇫🇮 Suomi</button>
+                    <button onclick="clientSetLang('no')" class="lm-btn" id="lm-no">🇳🇴 Norsk</button>
+                    <button onclick="clientSetLang('bg')" class="lm-btn" id="lm-bg">🇧🇬 Български</button>
+                    <button onclick="clientSetLang('hr')" class="lm-btn" id="lm-hr">🇭🇷 Hrvatski</button>
+                    <button onclick="clientSetLang('sk')" class="lm-btn" id="lm-sk">🇸🇰 Slovenčina</button>
+                    <button onclick="clientSetLang('sl')" class="lm-btn" id="lm-sl">🇸🇮 Slovenščina</button>
+                    <button onclick="clientSetLang('lt')" class="lm-btn" id="lm-lt">🇱🇹 Lietuvių</button>
+                    <button onclick="clientSetLang('lv')" class="lm-btn" id="lm-lv">🇱🇻 Latviešu</button>
+                    <button onclick="clientSetLang('et')" class="lm-btn" id="lm-et">🇪🇪 Eesti</button>
+                </div>
+            </div>
+            <button onclick="clientLogout()" style="background:none;border:none;color:#64748b;cursor:pointer;padding:.5rem;border-radius:8px;" title="Déconnexion">
+                <i class="fas fa-sign-out-alt"></i>
+            </button>
+        </div>
+    </div>
+</header>
+
+<!-- ═══════════════════════════════════════════════════════════════ NAV ═══ -->
+<nav class="client-nav">
+    <div style="max-width:1200px;margin:0 auto;padding:0 1.2rem;display:flex;">
+        <button class="nav-tab active" id="tab-btn-dashboard" onclick="switchTab('dashboard')">
+            <i class="fas fa-home"></i> Tableau de bord
+        </button>
+        <button class="nav-tab" id="tab-btn-contrats" onclick="switchTab('contrats')">
+            <i class="fas fa-file-contract"></i> Mes Contrats
+            <span class="notif-dot" id="contrats-dot" style="display:none;"></span>
+        </button>
+        <button class="nav-tab" id="tab-btn-credits" onclick="switchTab('credits')">
+            <i class="fas fa-credit-card"></i> Mes Crédits
+        </button>
+        <button class="nav-tab" id="tab-btn-comptes" onclick="switchTab('comptes')">
+            <i class="fas fa-piggy-bank"></i> Comptes
+        </button>
+        <button class="nav-tab" id="tab-btn-securite" onclick="switchTab('securite')">
+            <i class="fas fa-shield-alt"></i> Sécurité
+        </button>
+        <button class="nav-tab" id="tab-btn-preuves" onclick="switchTab('preuves')">
+            <i class="fas fa-receipt"></i> Mes Preuves
+            <span class="notif-dot" id="preuves-dot" style="display:none;"></span>
+        </button>
+        <button class="nav-tab" id="tab-btn-documents" onclick="switchTab('documents')">
+            <i class="fas fa-file-signature"></i> Mes Documents
+            <span class="notif-dot" id="documents-dot" style="display:none;"></span>
+        </button>
+    </div>
+</nav>
+
+<!-- ═══════════════════════════════════════════════════════════════ CONTENT ═══ -->
+<main style="max-width:1200px;margin:0 auto;padding:1.5rem 1.2rem;">
+
+    <!-- ──────────────────── TAB: DASHBOARD ──────────────────── -->
+    <div id="tab-dashboard" class="module-content active">
+        <!-- Bannière urgente si contrats en attente -->
+        <div id="dashboard-alert-banner" style="display:none;background:linear-gradient(135deg,rgba(239,68,68,.12),rgba(220,38,38,.08));border:2px solid rgba(239,68,68,.35);border-radius:18px;padding:1.2rem 1.4rem;margin-bottom:1.5rem;animation:urgentPulse 2s infinite;">
+            <div style="display:flex;align-items:center;gap:1rem;flex-wrap:wrap;">
+                <div style="width:44px;height:44px;background:linear-gradient(135deg,#ef4444,#dc2626);border-radius:12px;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+                    <i class="fas fa-exclamation-triangle text-white"></i>
+                </div>
+                <div style="flex:1;">
+                    <p style="font-weight:900;color:#dc2626;font-size:.95rem;" id="banner-title">📋 Documents contractuels en attente de signature</p>
+                    <p style="font-size:.8rem;color:#b91c1c;margin-top:.2rem;" id="banner-subtitle">Ces documents nécessitent votre attention immédiate.</p>
+                </div>
+                <button onclick="goToContracts()" class="btn-primary btn-red" style="flex-shrink:0;">
+                    <i class="fas fa-file-contract"></i> Consulter maintenant
+                </button>
+            </div>
+        </div>
+
+        <!-- KPI Cards dashboard -->
+        <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:1rem;margin-bottom:1.5rem;">
+            <div style="background:linear-gradient(135deg,#0ea5e9,#6366f1);border-radius:18px;padding:1.3rem;color:#fff;position:relative;overflow:hidden;">
+                <i class="fas fa-wallet" style="position:absolute;top:12px;right:14px;font-size:2.5rem;opacity:.15;"></i>
+                <p style="font-size:.7rem;font-weight:800;text-transform:uppercase;letter-spacing:.08em;opacity:.8;">Solde total</p>
+                <p style="font-size:1.8rem;font-weight:900;margin:.3rem 0;">12 450,00 €</p>
+                <p style="font-size:.75rem;opacity:.65;">tous comptes confondus</p>
+            </div>
+            <div style="background:linear-gradient(135deg,#10b981,#059669);border-radius:18px;padding:1.3rem;color:#fff;position:relative;overflow:hidden;">
+                <i class="fas fa-arrow-down" style="position:absolute;top:12px;right:14px;font-size:2.5rem;opacity:.15;"></i>
+                <p style="font-size:.7rem;font-weight:800;text-transform:uppercase;letter-spacing:.08em;opacity:.8;">Revenus (mois)</p>
+                <p style="font-size:1.8rem;font-weight:900;margin:.3rem 0;">3 200,00 €</p>
+                <p style="font-size:.75rem;opacity:.65;">+12% vs mois dernier</p>
+            </div>
+            <div style="background:linear-gradient(135deg,#f59e0b,#d97706);border-radius:18px;padding:1.3rem;color:#fff;position:relative;overflow:hidden;">
+                <i class="fas fa-credit-card" style="position:absolute;top:12px;right:14px;font-size:2.5rem;opacity:.15;"></i>
+                <p style="font-size:.7rem;font-weight:800;text-transform:uppercase;letter-spacing:.08em;opacity:.8;">Mensualité crédit</p>
+                <p style="font-size:1.8rem;font-weight:900;margin:.3rem 0;">236,98 €</p>
+                <p style="font-size:.75rem;opacity:.65;">prochaine: 01/06/2026</p>
+            </div>
+            <div id="kpi-contrats-urgents" style="background:linear-gradient(135deg,#ef4444,#dc2626);border-radius:18px;padding:1.3rem;color:#fff;position:relative;overflow:hidden;cursor:pointer;animation:urgentPulse 2s infinite;display:none;" onclick="goToContracts()">
+                <i class="fas fa-file-signature" style="position:absolute;top:12px;right:14px;font-size:2.5rem;opacity:.15;"></i>
+                <p style="font-size:.7rem;font-weight:800;text-transform:uppercase;letter-spacing:.08em;opacity:.8;">⚠️ Contrats en attente</p>
+                <p style="font-size:1.8rem;font-weight:900;margin:.3rem 0;" id="kpi-contrats-count">0</p>
+                <p style="font-size:.75rem;opacity:.9;font-weight:700;">Cliquez pour consulter →</p>
+            </div>
+        </div>
+
+        <!-- Aperçu des derniers contrats sur le dashboard -->
+        <div id="dashboard-contracts-preview" style="display:none;margin-bottom:1.5rem;"></div>
+
+        <!-- Activité récente -->
+        <div style="background:#fff;border-radius:20px;padding:1.4rem;box-shadow:0 2px 12px rgba(0,0,0,.06);">
+            <h3 style="font-weight:900;font-size:1rem;color:#1e293b;margin-bottom:1rem;display:flex;align-items:center;gap:.5rem;">
+                <span style="background:linear-gradient(135deg,#0ea5e9,#6366f1);border-radius:8px;width:30px;height:30px;display:inline-flex;align-items:center;justify-content:center;"><i class="fas fa-history text-white text-xs"></i></span>
+                Activité récente
+            </h3>
+            <div style="display:flex;flex-direction:column;gap:.6rem;">
+                <div style="display:flex;align-items:center;gap:.8rem;padding:.7rem;background:rgba(248,250,252,.8);border-radius:12px;">
+                    <div style="width:36px;height:36px;background:rgba(16,185,129,.12);border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0;"><i class="fas fa-arrow-down" style="color:#10b981;font-size:.85rem;"></i></div>
+                    <div style="flex:1;"><p style="font-size:.85rem;font-weight:700;color:#1e293b;">Virement reçu</p><p style="font-size:.75rem;color:#64748b;">01/05/2026</p></div>
+                    <span style="font-weight:800;color:#10b981;">+1 200,00 €</span>
+                </div>
+                <div style="display:flex;align-items:center;gap:.8rem;padding:.7rem;background:rgba(248,250,252,.8);border-radius:12px;">
+                    <div style="width:36px;height:36px;background:rgba(239,68,68,.12);border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0;"><i class="fas fa-arrow-up" style="color:#ef4444;font-size:.85rem;"></i></div>
+                    <div style="flex:1;"><p style="font-size:.85rem;font-weight:700;color:#1e293b;">Mensualité crédit CRD-001</p><p style="font-size:.75rem;color:#64748b;">01/05/2026</p></div>
+                    <span style="font-weight:800;color:#ef4444;">-236,98 €</span>
+                </div>
+                <div style="display:flex;align-items:center;gap:.8rem;padding:.7rem;background:rgba(248,250,252,.8);border-radius:12px;">
+                    <div style="width:36px;height:36px;background:rgba(245,158,11,.12);border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0;"><i class="fas fa-file-contract" style="color:#f59e0b;font-size:.85rem;"></i></div>
+                    <div style="flex:1;"><p style="font-size:.85rem;font-weight:700;color:#1e293b;">Nouveau contrat disponible</p><p style="font-size:.75rem;color:#64748b;">30/04/2026</p></div>
+                    <span class="badge" style="background:rgba(239,68,68,.1);color:#dc2626;">À signer</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ──────────────────── TAB: MES CONTRATS ──────────────────── -->
+    <div id="tab-contrats" class="module-content">
+        <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem;margin-bottom:1.5rem;">
+            <div>
+                <h2 style="font-size:1.6rem;font-weight:900;color:#1e293b;display:flex;align-items:center;gap:.7rem;">
+                    <span style="background:linear-gradient(135deg,#0ea5e9,#6366f1);border-radius:14px;width:44px;height:44px;display:inline-flex;align-items:center;justify-content:center;"><i class="fas fa-file-contract text-white"></i></span>
+                    Mes Contrats
+                </h2>
+                <p style="font-size:.85rem;color:#64748b;margin-top:.3rem;">Consultez, téléchargez et signez vos documents contractuels</p>
+            </div>
+            <div style="display:flex;gap:.6rem;flex-wrap:wrap;">
+                <select id="contrat-filter-type" onchange="renderClientContracts()" style="padding:.55rem .9rem;border:1px solid rgba(226,232,240,.8);border-radius:10px;font-size:.82rem;background:#fff;color:#475569;">
+                    <option value="">Tous types</option>
+                    <option value="preaccord">Pré-accords</option>
+                    <option value="pret">Contrats de prêt</option>
+                    <option value="assurance">Assurances</option>
+                </select>
+                <select id="contrat-filter-status" onchange="renderClientContracts()" style="padding:.55rem .9rem;border:1px solid rgba(226,232,240,.8);border-radius:10px;font-size:.82rem;background:#fff;color:#475569;">
+                    <option value="">Tous statuts</option>
+                    <option value="envoyé">En attente de signature</option>
+                    <option value="signé_client">Signés</option>
+                </select>
+            </div>
+        </div>
+
+        <!-- Zone contrats en attente (urgent) -->
+        <div id="urgent-contracts-section" style="display:none;margin-bottom:1.5rem;">
+            <div style="display:flex;align-items:center;gap:.5rem;margin-bottom:.8rem;">
+                <span style="width:8px;height:8px;border-radius:50%;background:#ef4444;display:inline-block;animation:urgentPulse 1.4s infinite;"></span>
+                <h3 style="font-weight:900;font-size:.9rem;color:#dc2626;text-transform:uppercase;letter-spacing:.06em;">Action requise — Documents à signer</h3>
+            </div>
+            <div id="urgent-contracts-cards"></div>
+        </div>
+
+        <!-- Tous les contrats -->
+        <div id="all-contracts-cards">
+            <div style="text-align:center;padding:3rem;color:#94a3b8;">
+                <div class="spinner" style="margin:0 auto 1rem;"></div>
+                <p>Chargement des contrats…</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- ──────────────────── TAB: MES CRÉDITS ──────────────────── -->
+    <div id="tab-credits" class="module-content">
+        <h2 style="font-size:1.6rem;font-weight:900;color:#1e293b;margin-bottom:1.2rem;display:flex;align-items:center;gap:.7rem;">
+            <span style="background:linear-gradient(135deg,#f59e0b,#d97706);border-radius:14px;width:44px;height:44px;display:inline-flex;align-items:center;justify-content:center;"><i class="fas fa-credit-card text-white"></i></span>
+            Mes Crédits
+        </h2>
+
+        <!-- ── BOUTON DEMANDE DE CRÉDIT ── -->
+        <div style="background:linear-gradient(135deg,#0ea5e9,#6366f1);border-radius:20px;padding:1.4rem;margin-bottom:1.2rem;color:#fff;position:relative;overflow:hidden;">
+            <div style="position:absolute;top:-20px;right:-20px;width:120px;height:120px;background:rgba(255,255,255,.08);border-radius:50%;"></div>
+            <div style="position:absolute;bottom:-30px;right:40px;width:80px;height:80px;background:rgba(255,255,255,.05);border-radius:50%;"></div>
+            <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem;position:relative;">
+                <div>
+                    <p style="font-size:.7rem;font-weight:800;text-transform:uppercase;letter-spacing:.1em;opacity:.8;margin-bottom:.3rem;"><i class="fas fa-plus-circle" style="margin-right:.3rem;"></i>Nouveau financement</p>
+                    <h3 style="font-size:1.2rem;font-weight:900;margin:0 0 .3rem;">Demande de Crédit</h3>
+                    <p style="font-size:.8rem;opacity:.85;margin:0;">Obtenez un financement rapide et sécurisé chez GGF Banking</p>
+                </div>
+                <button id="btn-demande-credit" onclick="openCreditRequest()" style="background:#fff;color:#0ea5e9;border:none;border-radius:14px;padding:.75rem 1.4rem;font-weight:900;font-size:.9rem;cursor:pointer;display:flex;align-items:center;gap:.5rem;box-shadow:0 4px 15px rgba(0,0,0,.15);transition:all .2s;white-space:nowrap;">
+                    <i class="fas fa-file-alt"></i>
+                    Faire une demande
+                    <i class="fas fa-arrow-right" style="font-size:.75rem;"></i>
+                </button>
+            </div>
+        </div>
+
+        <div style="background:#fff;border-radius:20px;padding:1.4rem;box-shadow:0 2px 12px rgba(0,0,0,.06);">
+            <div style="border:2px solid rgba(14,165,233,.2);border-radius:16px;padding:1.2rem;margin-bottom:1rem;">
+                <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.7rem;margin-bottom:.8rem;">
+                    <div>
+                        <div style="display:flex;align-items:center;gap:.5rem;"><span class="badge" style="background:rgba(14,165,233,.1);color:#0284c7;">Personnel</span><span class="badge" style="background:rgba(16,185,129,.1);color:#059669;"><i class="fas fa-check-circle" style="font-size:.65rem;"></i> Actif</span></div>
+                        <h4 style="font-weight:900;font-size:1rem;color:#1e293b;margin:.4rem 0 .1rem;">CRD-001 — Travaux appartement</h4>
+                        <p style="font-size:.78rem;color:#64748b;">Ouvert le 15/01/2026 · Fin prévue 01/12/2028</p>
+                    </div>
+                    <div style="text-align:right;">
+                        <p style="font-size:1.4rem;font-weight:900;color:#0ea5e9;">8 000,00 €</p>
+                        <p style="font-size:.75rem;color:#64748b;">montant initial</p>
+                    </div>
+                </div>
+                <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:.7rem;margin-bottom:.9rem;">
+                    <div style="background:rgba(248,250,252,.9);border-radius:10px;padding:.7rem;text-align:center;"><p style="font-size:.65rem;font-weight:800;color:#94a3b8;text-transform:uppercase;">Taux</p><p style="font-weight:900;color:#1e293b;">4,5 %</p></div>
+                    <div style="background:rgba(248,250,252,.9);border-radius:10px;padding:.7rem;text-align:center;"><p style="font-size:.65rem;font-weight:800;color:#94a3b8;text-transform:uppercase;">Mensualité</p><p style="font-weight:900;color:#1e293b;">236,98 €</p></div>
+                    <div style="background:rgba(248,250,252,.9);border-radius:10px;padding:.7rem;text-align:center;"><p style="font-size:.65rem;font-weight:800;color:#94a3b8;text-transform:uppercase;">Restant dû</p><p style="font-weight:900;color:#ef4444;">6 840,00 €</p></div>
+                </div>
+                <div>
+                    <div style="display:flex;justify-content:space-between;margin-bottom:.3rem;"><span style="font-size:.72rem;color:#64748b;">Remboursement</span><span style="font-size:.72rem;font-weight:700;color:#10b981;">14,5%</span></div>
+                    <div class="prog-bar"><div class="prog-fill" style="width:14.5%;background:linear-gradient(90deg,#10b981,#059669);"></div></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ──────────────────── TAB: COMPTES ──────────────────── -->
+    <div id="tab-comptes" class="module-content">
+        <div class="placeholder-section">
+            <i class="fas fa-piggy-bank" style="font-size:3rem;color:#0ea5e9;margin-bottom:1rem;display:block;"></i>
+            <h3 style="font-weight:900;font-size:1.1rem;color:#1e293b;margin-bottom:.5rem;">Mes Comptes & Épargne</h3>
+            <p style="color:#64748b;font-size:.85rem;">Solde: 12 450,00 € · 2 comptes actifs</p>
+        </div>
+    </div>
+
+    <!-- ──────────────────── TAB: SÉCURITÉ ──────────────────── -->
+    <div id="tab-securite" class="module-content">
+        <div class="placeholder-section">
+            <i class="fas fa-shield-alt" style="font-size:3rem;color:#10b981;margin-bottom:1rem;display:block;"></i>
+            <h3 style="font-weight:900;font-size:1.1rem;color:#1e293b;margin-bottom:.5rem;">Sécurité du compte</h3>
+            <p style="color:#64748b;font-size:.85rem;">2FA activé · Dernière connexion: aujourd'hui 07h09</p>
+        </div>
+    </div>
+
+    <!-- ──────────────────── TAB: MES PREUVES ──────────────────── -->
+    <div id="tab-preuves" class="module-content">
+        <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem;margin-bottom:1.5rem;">
+            <div>
+                <h2 style="font-size:1.6rem;font-weight:900;color:#1e293b;display:flex;align-items:center;gap:.7rem;">
+                    <span style="background:linear-gradient(135deg,#10b981,#059669);border-radius:14px;width:44px;height:44px;display:inline-flex;align-items:center;justify-content:center;"><i class="fas fa-receipt text-white"></i></span>
+                    Mes Preuves de Paiement
+                </h2>
+                <p style="font-size:.85rem;color:#64748b;margin-top:.3rem;">Soumettez et suivez vos justificatifs de paiement</p>
+            </div>
+            <button onclick="openProofUploadModal()" style="background:linear-gradient(135deg,#10b981,#059669);color:#fff;border:none;border-radius:14px;padding:.7rem 1.3rem;font-weight:800;font-size:.85rem;cursor:pointer;display:flex;align-items:center;gap:.5rem;box-shadow:0 4px 15px rgba(16,185,129,.3);">
+                <i class="fas fa-cloud-upload-alt"></i> Envoyer une preuve
+            </button>
+        </div>
+
+        <!-- KPIs Preuves -->
+        <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:1rem;margin-bottom:1.5rem;" id="preuves-kpis">
+            <div style="background:#fff;border-radius:16px;padding:1.1rem;box-shadow:0 2px 10px rgba(0,0,0,.06);border-left:4px solid #10b981;">
+                <p style="font-size:.68rem;font-weight:800;text-transform:uppercase;letter-spacing:.08em;color:#64748b;">Total soumises</p>
+                <p style="font-size:1.6rem;font-weight:900;color:#1e293b;" id="kpi-proofs-total">—</p>
+            </div>
+            <div style="background:#fff;border-radius:16px;padding:1.1rem;box-shadow:0 2px 10px rgba(0,0,0,.06);border-left:4px solid #f59e0b;">
+                <p style="font-size:.68rem;font-weight:800;text-transform:uppercase;letter-spacing:.08em;color:#64748b;">En attente</p>
+                <p style="font-size:1.6rem;font-weight:900;color:#f59e0b;" id="kpi-proofs-pending">—</p>
+            </div>
+            <div style="background:#fff;border-radius:16px;padding:1.1rem;box-shadow:0 2px 10px rgba(0,0,0,.06);border-left:4px solid #6366f1;">
+                <p style="font-size:.68rem;font-weight:800;text-transform:uppercase;letter-spacing:.08em;color:#64748b;">Validées</p>
+                <p style="font-size:1.6rem;font-weight:900;color:#6366f1;" id="kpi-proofs-validated">—</p>
+            </div>
+            <div style="background:#fff;border-radius:16px;padding:1.1rem;box-shadow:0 2px 10px rgba(0,0,0,.06);border-left:4px solid #ef4444;">
+                <p style="font-size:.68rem;font-weight:800;text-transform:uppercase;letter-spacing:.08em;color:#64748b;">Rejetées</p>
+                <p style="font-size:1.6rem;font-weight:900;color:#ef4444;" id="kpi-proofs-rejected">—</p>
+            </div>
+        </div>
+
+        <!-- Connexion API requise -->
+        <div id="preuves-api-notice" style="display:none;background:linear-gradient(135deg,rgba(14,165,233,.08),rgba(99,102,241,.08));border:1px solid rgba(14,165,233,.3);border-radius:16px;padding:1.2rem;margin-bottom:1.2rem;">
+            <div style="display:flex;align-items:center;gap:.8rem;flex-wrap:wrap;">
+                <i class="fas fa-plug" style="color:#0ea5e9;font-size:1.3rem;"></i>
+                <div style="flex:1;">
+                    <p style="font-weight:800;color:#1e293b;font-size:.9rem;">Connexion API requise</p>
+                    <p style="font-size:.8rem;color:#64748b;margin-top:.2rem;">Entrez votre token d'accès pour synchroniser vos preuves en temps réel.</p>
+                </div>
+                <div style="display:flex;gap:.5rem;align-items:center;">
+                    <input type="text" id="preuves-token-input" placeholder="Bearer token..." style="padding:.5rem .8rem;border:1px solid rgba(226,232,240,.8);border-radius:10px;font-size:.82rem;width:220px;font-family:monospace;">
+                    <button onclick="saveClientToken()" style="background:#0ea5e9;color:#fff;border:none;border-radius:10px;padding:.5rem 1rem;font-weight:700;font-size:.82rem;cursor:pointer;">
+                        <i class="fas fa-link"></i> Connecter
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Liste des preuves -->
+        <div id="preuves-list" style="background:#fff;border-radius:20px;padding:1.4rem;box-shadow:0 2px 12px rgba(0,0,0,.06);">
+            <div style="text-align:center;padding:3rem;color:#94a3b8;">
+                <i class="fas fa-receipt" style="font-size:2.5rem;margin-bottom:1rem;opacity:.4;display:block;"></i>
+                <p style="font-weight:600;">Aucune preuve de paiement pour l'instant.</p>
+                <p style="font-size:.8rem;margin-top:.3rem;">Cliquez sur "Envoyer une preuve" pour soumettre votre premier justificatif.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- ──────────────────── TAB: MES DOCUMENTS ──────────────────── -->
+    <div id="tab-documents" class="module-content">
+        <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem;margin-bottom:1.5rem;">
+            <div>
+                <h2 style="font-size:1.6rem;font-weight:900;color:#1e293b;display:flex;align-items:center;gap:.7rem;">
+                    <span style="background:linear-gradient(135deg,#6366f1,#8b5cf6);border-radius:14px;width:44px;height:44px;display:inline-flex;align-items:center;justify-content:center;"><i class="fas fa-file-signature text-white"></i></span>
+                    Mes Documents à Signer
+                </h2>
+                <p style="font-size:.85rem;color:#64748b;margin-top:.3rem;">Consultez et signez vos documents contractuels officiels</p>
+            </div>
+            <div style="display:flex;gap:.5rem;flex-wrap:wrap;">
+                <select id="docs-filter-status" onchange="loadClientDocuments()" style="padding:.55rem .9rem;border:1px solid rgba(226,232,240,.8);border-radius:10px;font-size:.82rem;background:#fff;color:#475569;">
+                    <option value="">Tous statuts</option>
+                    <option value="sent">Envoyés</option>
+                    <option value="signed">Signés</option>
+                    <option value="pending_review">En révision</option>
+                    <option value="approved">Approuvés</option>
+                </select>
+                <button onclick="loadClientDocuments()" style="background:rgba(99,102,241,.1);color:#6366f1;border:1px solid rgba(99,102,241,.3);border-radius:10px;padding:.55rem 1rem;font-size:.82rem;font-weight:700;cursor:pointer;">
+                    <i class="fas fa-sync-alt"></i> Actualiser
+                </button>
+            </div>
+        </div>
+
+        <!-- KPIs Documents -->
+        <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:1rem;margin-bottom:1.5rem;" id="docs-kpis">
+            <div style="background:#fff;border-radius:16px;padding:1.1rem;box-shadow:0 2px 10px rgba(0,0,0,.06);border-left:4px solid #6366f1;">
+                <p style="font-size:.68rem;font-weight:800;text-transform:uppercase;letter-spacing:.08em;color:#64748b;">Total</p>
+                <p style="font-size:1.6rem;font-weight:900;color:#1e293b;" id="kpi-docs-total">—</p>
+            </div>
+            <div style="background:#fff;border-radius:16px;padding:1.1rem;box-shadow:0 2px 10px rgba(0,0,0,.06);border-left:4px solid #ef4444;">
+                <p style="font-size:.68rem;font-weight:800;text-transform:uppercase;letter-spacing:.08em;color:#64748b;">À signer</p>
+                <p style="font-size:1.6rem;font-weight:900;color:#ef4444;" id="kpi-docs-pending">—</p>
+            </div>
+            <div style="background:#fff;border-radius:16px;padding:1.1rem;box-shadow:0 2px 10px rgba(0,0,0,.06);border-left:4px solid #10b981;">
+                <p style="font-size:.68rem;font-weight:800;text-transform:uppercase;letter-spacing:.08em;color:#64748b;">Signés</p>
+                <p style="font-size:1.6rem;font-weight:900;color:#10b981;" id="kpi-docs-signed">—</p>
+            </div>
+            <div style="background:#fff;border-radius:16px;padding:1.1rem;box-shadow:0 2px 10px rgba(0,0,0,.06);border-left:4px solid #f59e0b;">
+                <p style="font-size:.68rem;font-weight:800;text-transform:uppercase;letter-spacing:.08em;color:#64748b;">En révision</p>
+                <p style="font-size:1.6rem;font-weight:900;color:#f59e0b;" id="kpi-docs-review">—</p>
+            </div>
+        </div>
+
+        <!-- Connexion API (même widget que preuves) -->
+        <div id="docs-api-notice" style="display:none;background:linear-gradient(135deg,rgba(99,102,241,.08),rgba(139,92,246,.08));border:1px solid rgba(99,102,241,.3);border-radius:16px;padding:1.2rem;margin-bottom:1.2rem;">
+            <div style="display:flex;align-items:center;gap:.8rem;flex-wrap:wrap;">
+                <i class="fas fa-plug" style="color:#6366f1;font-size:1.3rem;"></i>
+                <div style="flex:1;">
+                    <p style="font-weight:800;color:#1e293b;font-size:.9rem;">Connexion API requise</p>
+                    <p style="font-size:.8rem;color:#64748b;margin-top:.2rem;">Entrez votre token d'accès pour accéder à vos documents officiels.</p>
+                </div>
+                <div style="display:flex;gap:.5rem;align-items:center;">
+                    <input type="text" id="docs-token-input" placeholder="Bearer token..." style="padding:.5rem .8rem;border:1px solid rgba(226,232,240,.8);border-radius:10px;font-size:.82rem;width:220px;font-family:monospace;">
+                    <button onclick="saveClientToken()" style="background:#6366f1;color:#fff;border:none;border-radius:10px;padding:.5rem 1rem;font-weight:700;font-size:.82rem;cursor:pointer;">
+                        <i class="fas fa-link"></i> Connecter
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Liste des documents -->
+        <div id="docs-list" style="background:#fff;border-radius:20px;padding:1.4rem;box-shadow:0 2px 12px rgba(0,0,0,.06);">
+            <div style="text-align:center;padding:3rem;color:#94a3b8;">
+                <i class="fas fa-file-signature" style="font-size:2.5rem;margin-bottom:1rem;opacity:.4;display:block;"></i>
+                <p style="font-weight:600;">Aucun document disponible.</p>
+                <p style="font-size:.8rem;margin-top:.3rem;">Vos documents contractuels apparaîtront ici dès qu'ils seront disponibles.</p>
+            </div>
+        </div>
+    </div>
+
+</main>
+
+<!-- ═══════════════════════════════════════════════════════════════
+     MODAL — UPLOAD PREUVE DE PAIEMENT
+═══════════════════════════════════════════════════════════════ -->
+<div id="modal-upload-proof" style="display:none;position:fixed;inset:0;z-index:1000;background:rgba(0,0,0,.5);backdrop-filter:blur(4px);align-items:center;justify-content:center;">
+    <div style="background:#fff;border-radius:24px;width:100%;max-width:520px;margin:1rem;box-shadow:0 20px 60px rgba(0,0,0,.25);overflow:hidden;">
+        <div style="background:linear-gradient(135deg,#10b981,#059669);padding:1.2rem 1.4rem;display:flex;align-items:center;justify-content:space-between;">
+            <div style="display:flex;align-items:center;gap:.7rem;color:#fff;">
+                <i class="fas fa-cloud-upload-alt" style="font-size:1.2rem;"></i>
+                <h3 style="font-weight:900;font-size:1rem;margin:0;">Envoyer une preuve de paiement</h3>
+            </div>
+            <button onclick="closeProofUploadModal()" style="background:rgba(255,255,255,.2);border:none;border-radius:8px;width:30px;height:30px;color:#fff;cursor:pointer;font-size:1rem;display:flex;align-items:center;justify-content:center;">✕</button>
+        </div>
+        <div style="padding:1.4rem;">
+            <div style="margin-bottom:1rem;">
+                <label style="font-size:.82rem;font-weight:700;color:#374151;display:block;margin-bottom:.4rem;">Type de preuve *</label>
+                <select id="proof-type" style="width:100%;padding:.6rem .9rem;border:1px solid rgba(226,232,240,.8);border-radius:10px;font-size:.85rem;color:#374151;background:#fff;">
+                    <option value="bank_transfer">Virement bancaire</option>
+                    <option value="receipt">Reçu de paiement</option>
+                    <option value="bank_statement">Relevé bancaire</option>
+                    <option value="invoice">Facture payée</option>
+                    <option value="other">Autre</option>
+                </select>
+            </div>
+            <div style="margin-bottom:1rem;">
+                <label style="font-size:.82rem;font-weight:700;color:#374151;display:block;margin-bottom:.4rem;">Montant (optionnel)</label>
+                <input type="number" id="proof-amount" step="0.01" min="0" placeholder="ex: 1250.00" style="width:100%;padding:.6rem .9rem;border:1px solid rgba(226,232,240,.8);border-radius:10px;font-size:.85rem;box-sizing:border-box;">
+            </div>
+            <div style="margin-bottom:1rem;">
+                <label style="font-size:.82rem;font-weight:700;color:#374151;display:block;margin-bottom:.4rem;">Description (optionnel)</label>
+                <textarea id="proof-description" rows="2" placeholder="Décrivez brièvement cette preuve…" style="width:100%;padding:.6rem .9rem;border:1px solid rgba(226,232,240,.8);border-radius:10px;font-size:.85rem;resize:vertical;font-family:inherit;box-sizing:border-box;"></textarea>
+            </div>
+            <div style="margin-bottom:1.2rem;">
+                <label style="font-size:.82rem;font-weight:700;color:#374151;display:block;margin-bottom:.4rem;">Fichier * <span style="font-weight:400;color:#94a3b8;">(PDF, JPG, PNG, GIF — max 8 Mo)</span></label>
+                <div onclick="document.getElementById('proof-file-input').click()" id="proof-drop-zone" style="border:2px dashed rgba(16,185,129,.5);border-radius:12px;padding:1.5rem;text-align:center;cursor:pointer;background:rgba(16,185,129,.04);transition:all .2s;">
+                    <i class="fas fa-cloud-upload-alt" style="font-size:1.8rem;color:#10b981;margin-bottom:.5rem;display:block;"></i>
+                    <p style="font-size:.82rem;color:#64748b;" id="proof-file-label">Cliquez pour choisir un fichier ou glissez-déposez</p>
+                </div>
+                <input type="file" id="proof-file-input" accept=".pdf,.jpg,.jpeg,.png,.gif" style="display:none;" onchange="handleProofFileSelect(event)">
+            </div>
+            <div style="display:flex;gap:.7rem;justify-content:flex-end;">
+                <button onclick="closeProofUploadModal()" style="background:#f1f5f9;border:1px solid rgba(226,232,240,.8);border-radius:10px;padding:.6rem 1.2rem;font-weight:700;font-size:.85rem;cursor:pointer;color:#475569;">Annuler</button>
+                <button onclick="submitProof()" id="btn-submit-proof" style="background:linear-gradient(135deg,#10b981,#059669);color:#fff;border:none;border-radius:10px;padding:.6rem 1.4rem;font-weight:800;font-size:.85rem;cursor:pointer;display:flex;align-items:center;gap:.5rem;">
+                    <i class="fas fa-paper-plane"></i> Envoyer
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════════
+     MODAL — SIGNATURE ÉLECTRONIQUE DOCUMENT
+     2 onglets : Canvas de dessin | Upload fichier signé
+═══════════════════════════════════════════════════════════════ -->
+<div id="modal-sign-doc" style="display:none;position:fixed;inset:0;z-index:1001;background:rgba(0,0,0,.6);backdrop-filter:blur(5px);align-items:center;justify-content:center;">
+    <div style="background:#fff;border-radius:24px;width:100%;max-width:620px;margin:1rem;box-shadow:0 24px 60px rgba(0,0,0,.35);overflow:hidden;max-height:95vh;display:flex;flex-direction:column;">
+        <!-- En-tête -->
+        <div style="background:linear-gradient(135deg,#1a3a5c,#2563eb);padding:1.2rem 1.4rem;display:flex;align-items:center;justify-content:space-between;flex-shrink:0;">
+            <div style="display:flex;align-items:center;gap:.7rem;color:#fff;">
+                <i class="fas fa-file-signature" style="font-size:1.3rem;"></i>
+                <div>
+                    <h3 style="font-weight:900;font-size:1rem;margin:0;">Signature Électronique</h3>
+                    <p style="font-size:.74rem;opacity:.8;margin:0;" id="sign-doc-title-sub">Document officiel GGF Banking</p>
+                </div>
+            </div>
+            <div style="display:flex;align-items:center;gap:.5rem;">
+                <span style="background:rgba(201,168,76,.25);color:#c9a84c;border:1px solid rgba(201,168,76,.4);border-radius:8px;padding:3px 10px;font-size:.72rem;font-weight:700;">● eIDAS</span>
+                <button onclick="closeSignDocModal()" style="background:rgba(255,255,255,.15);border:none;border-radius:8px;width:32px;height:32px;color:#fff;cursor:pointer;font-size:1rem;display:flex;align-items:center;justify-content:center;">✕</button>
+            </div>
+        </div>
+
+        <!-- Onglets -->
+        <div style="display:flex;border-bottom:2px solid #e2e8f0;background:#f8fafc;flex-shrink:0;">
+            <button id="sign-tab-canvas" onclick="switchSignTab('canvas')"
+                style="flex:1;padding:.7rem 1rem;border:none;background:transparent;font-weight:700;font-size:.82rem;cursor:pointer;color:#1a3a5c;border-bottom:2px solid #1a3a5c;margin-bottom:-2px;">
+                <i class="fas fa-pen-fancy" style="margin-right:.4rem;"></i>Signer en ligne
+            </button>
+            <button id="sign-tab-upload" onclick="switchSignTab('upload')"
+                style="flex:1;padding:.7rem 1rem;border:none;background:transparent;font-weight:700;font-size:.82rem;cursor:pointer;color:#94a3b8;border-bottom:2px solid transparent;margin-bottom:-2px;">
+                <i class="fas fa-file-upload" style="margin-right:.4rem;"></i>Joindre fichier signé
+            </button>
+        </div>
+
+        <div style="overflow-y:auto;flex:1;">
+            <!-- Aperçu document -->
+            <div style="padding:1rem 1.4rem 0;">
+                <div id="sign-doc-preview" style="background:#f8fafc;border:1px solid rgba(226,232,240,.8);border-radius:12px;padding:1rem;max-height:160px;overflow-y:auto;font-size:.8rem;color:#374151;">
+                    <div style="text-align:center;color:#94a3b8;"><i class="fas fa-spinner fa-spin"></i> Chargement de l'aperçu…</div>
+                </div>
+                <div style="background:rgba(26,58,92,.07);border:1px solid rgba(26,58,92,.15);border-radius:10px;padding:.75rem 1rem;margin:.8rem 0 0;font-size:.78rem;color:#374151;">
+                    <i class="fas fa-shield-alt" style="color:#1a3a5c;margin-right:.4rem;"></i>
+                    <strong>Signature juridiquement valable</strong> — Conformément au Règlement eIDAS (UE) N°910/2014 et à la loi luxembourgeoise du 14 août 2000 sur le commerce électronique.
+                </div>
+            </div>
+
+            <!-- ─── ONGLET CANVAS ─── -->
+            <div id="sign-panel-canvas" style="padding:1rem 1.4rem 1.4rem;">
+                <label style="font-size:.82rem;font-weight:700;color:#374151;display:block;margin-bottom:.5rem;">
+                    <i class="fas fa-signature" style="color:#1a3a5c;margin-right:.3rem;"></i>
+                    Signez avec votre souris, stylet ou doigt :
+                </label>
+                <div style="position:relative;border:2px dashed rgba(26,58,92,.35);border-radius:14px;background:#fafbfc;overflow:hidden;">
+                    <canvas id="ggf-signature-canvas"
+                        style="display:block;width:100%;cursor:crosshair;touch-action:none;"
+                        width="560" height="180">
+                    </canvas>
+                    <div id="sig-placeholder" style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;transition:opacity .2s;">
+                        <div style="text-align:center;color:#b0bec5;">
+                            <i class="fas fa-pen" style="font-size:2rem;display:block;margin-bottom:.5rem;"></i>
+                            <span style="font-size:.78rem;">Tracez votre signature ici</span>
+                        </div>
+                    </div>
+                </div>
+                <div style="display:flex;gap:.6rem;margin-top:.6rem;align-items:center;">
+                    <button onclick="clearSignatureCanvas()" style="background:#f1f5f9;border:1px solid #e2e8f0;border-radius:8px;padding:.45rem .9rem;font-size:.8rem;font-weight:700;cursor:pointer;color:#475569;display:flex;align-items:center;gap:.4rem;">
+                        <i class="fas fa-eraser"></i> Effacer
+                    </button>
+                    <div style="flex:1;font-size:.75rem;color:#94a3b8;">
+                        <i class="fas fa-lock" style="color:#1a3a5c;margin-right:.3rem;"></i>Signature chiffrée — jamais partagée
+                    </div>
+                </div>
+                <!-- Case à cocher certification -->
+                <div style="display:flex;align-items:flex-start;gap:.7rem;margin:1rem 0 .5rem;padding:.8rem;background:rgba(26,58,92,.05);border-radius:10px;">
+                    <input type="checkbox" id="sign-certify-canvas" style="margin-top:2px;width:16px;height:16px;accent-color:#1a3a5c;cursor:pointer;">
+                    <label for="sign-certify-canvas" style="font-size:.79rem;color:#374151;cursor:pointer;line-height:1.5;">
+                        Je certifie être <strong id="sign-certify-name">—</strong>, ayant lu et approuvé l'intégralité du document désigné ci-dessus, et j'appose ma signature électronique en toute connaissance de cause, avec valeur contractuelle et juridique.
+                    </label>
+                </div>
+                <input type="hidden" id="sign-doc-id" value="">
+                <input type="hidden" id="sign-doc-reference" value="">
+                <div style="display:flex;gap:.7rem;justify-content:flex-end;">
+                    <button onclick="closeSignDocModal()" style="background:#f1f5f9;border:1px solid #e2e8f0;border-radius:10px;padding:.6rem 1.2rem;font-weight:700;font-size:.82rem;cursor:pointer;color:#475569;">Annuler</button>
+                    <button onclick="submitCanvasSignature()" id="btn-submit-canvas" style="background:linear-gradient(135deg,#1a3a5c,#2563eb);color:#fff;border:none;border-radius:10px;padding:.6rem 1.6rem;font-weight:800;font-size:.85rem;cursor:pointer;display:flex;align-items:center;gap:.5rem;">
+                        <i class="fas fa-check-circle"></i> Signer le document
+                    </button>
+                </div>
+            </div>
+
+            <!-- ─── ONGLET UPLOAD ─── -->
+            <div id="sign-panel-upload" style="padding:1rem 1.4rem 1.4rem;display:none;">
+                <p style="font-size:.8rem;color:#64748b;margin-bottom:1rem;">Téléchargez le document, signez-le manuellement, puis retournez la version signée en PDF ou image.</p>
+                <div style="margin-bottom:1rem;">
+                    <label style="font-size:.82rem;font-weight:700;color:#374151;display:block;margin-bottom:.4rem;">Document signé * <span style="font-weight:400;color:#94a3b8;">(PDF, JPG, PNG — max 8 Mo)</span></label>
+                    <div onclick="document.getElementById('sign-file-input').click()" id="sign-drop-zone" style="border:2px dashed rgba(99,102,241,.5);border-radius:12px;padding:1.4rem;text-align:center;cursor:pointer;background:rgba(99,102,241,.04);transition:all .2s;">
+                        <i class="fas fa-file-upload" style="font-size:1.8rem;color:#6366f1;margin-bottom:.5rem;display:block;"></i>
+                        <p style="font-size:.8rem;color:#64748b;" id="sign-file-label">Cliquez pour choisir le fichier signé</p>
+                    </div>
+                    <input type="file" id="sign-file-input" accept=".pdf,.jpg,.jpeg,.png" style="display:none;" onchange="handleSignFileSelect(event)">
+                </div>
+                <div style="display:flex;gap:.7rem;justify-content:flex-end;">
+                    <button onclick="closeSignDocModal()" style="background:#f1f5f9;border:1px solid #e2e8f0;border-radius:10px;padding:.6rem 1.2rem;font-weight:700;font-size:.82rem;cursor:pointer;color:#475569;">Annuler</button>
+                    <button onclick="submitSignedDoc()" id="btn-submit-sign" style="background:linear-gradient(135deg,#6366f1,#8b5cf6);color:#fff;border:none;border-radius:10px;padding:.6rem 1.4rem;font-weight:800;font-size:.85rem;cursor:pointer;display:flex;align-items:center;gap:.5rem;">
+                        <i class="fas fa-signature"></i> Valider la signature
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════════
+     NOTIFICATION DRAWER (panneau latéral)
+═══════════════════════════════════════════════════════════════ -->
+<div class="notif-overlay-bg" id="notif-bg" onclick="closeNotifDrawer()"></div>
+<div class="notif-drawer" id="notif-drawer">
+    <div style="padding:1.2rem 1.1rem;border-bottom:2px solid rgba(226,232,240,.6);display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;background:#fff;z-index:10;">
+        <div>
+            <h3 style="font-weight:900;font-size:1rem;color:#1e293b;">Notifications</h3>
+            <p style="font-size:.72rem;color:#64748b;" id="notif-count-label">Chargement…</p>
+        </div>
+        <button onclick="closeNotifDrawer()" style="background:rgba(241,245,249,.9);border:1px solid rgba(226,232,240,.8);border-radius:8px;padding:.4rem .6rem;cursor:pointer;">
+            <i class="fas fa-times" style="color:#475569;"></i>
+        </button>
+    </div>
+    <div id="notif-list" style="padding:.5rem;"></div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════════
+     PDF PREVIEW MODAL
+═══════════════════════════════════════════════════════════════ -->
+<div class="pdf-modal" id="pdf-modal">
+    <div style="background:#fff;border-radius:16px 16px 0 0;padding:.9rem 1.2rem;display:flex;align-items:center;justify-content:space-between;flex-shrink:0;border-bottom:1px solid rgba(226,232,240,.6);">
+        <div style="display:flex;align-items:center;gap:.7rem;">
+            <div style="background:linear-gradient(135deg,#0ea5e9,#6366f1);border-radius:10px;width:34px;height:34px;display:flex;align-items:center;justify-content:center;">
+                <i class="fas fa-eye text-white text-sm"></i>
+            </div>
+            <div>
+                <h3 style="font-size:.95rem;font-weight:900;color:#1e293b;margin:0;" id="pdf-modal-title">Aperçu du contrat</h3>
+                <p style="font-size:.72rem;color:#64748b;margin:0;" id="pdf-modal-subtitle">Document officiel GGF Banking</p>
+            </div>
+        </div>
+        <div style="display:flex;gap:.5rem;align-items:center;">
+            <button id="pdf-download-btn" onclick="clientDownloadContract()" class="btn-primary btn-green" style="font-size:.8rem;padding:.5rem 1rem;">
+                <i class="fas fa-download"></i> Télécharger PDF
+            </button>
+            <button onclick="closePdfModal()" style="background:rgba(241,245,249,.9);border:1px solid rgba(226,232,240,.8);border-radius:10px;padding:.5rem .75rem;cursor:pointer;font-size:.8rem;font-weight:700;color:#475569;">
+                <i class="fas fa-times mr-1"></i>Fermer
+            </button>
+        </div>
+    </div>
+    <!-- Barre info téléchargement -->
+    <div style="background:#fef3c7;border-bottom:1px solid rgba(245,158,11,.3);padding:.6rem 1.2rem;flex-shrink:0;display:flex;align-items:center;gap:.6rem;">
+        <i class="fas fa-exclamation-circle" style="color:#d97706;"></i>
+        <p style="font-size:.78rem;font-weight:700;color:#92400e;">Ce document nécessite votre signature. Téléchargez-le, signez-le puis renvoyez-le via votre espace contrats.</p>
+    </div>
+    <!-- Iframe preview -->
+    <div style="flex:1;background:#e2e8f0;position:relative;border-radius:0 0 12px 12px;overflow:hidden;">
+        <iframe id="pdf-iframe" style="width:100%;height:100%;border:none;" title="Aperçu contrat"></iframe>
+        <div id="pdf-loading" style="position:absolute;inset:0;background:#f8fafc;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.8rem;">
+            <div class="spinner"></div>
+            <p style="font-size:.85rem;font-weight:700;color:#64748b;">Chargement du document…</p>
+        </div>
+    </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════════
+     MODAL: RENVOI DOCUMENT SIGNÉ — VERSION AMÉLIORÉE
+═══════════════════════════════════════════════════════════════ -->
+<div id="upload-signed-modal" style="position:fixed;inset:0;background:rgba(15,23,42,.75);backdrop-filter:blur(8px);z-index:99999;display:none;align-items:center;justify-content:center;padding:1rem;">
+    <div style="background:#fff;border-radius:28px;box-shadow:0 32px 100px rgba(0,0,0,.3);width:100%;max-width:500px;overflow:hidden;">
+
+        <!-- En-tête gradient -->
+        <div style="background:linear-gradient(135deg,#10b981,#059669);padding:1.4rem 1.6rem;position:relative;">
+            <button onclick="closeUploadModal()" style="position:absolute;top:.9rem;right:.9rem;background:rgba(255,255,255,.2);border:none;border-radius:8px;padding:.4rem .6rem;cursor:pointer;color:#fff;"><i class="fas fa-times"></i></button>
+            <div style="display:flex;align-items:center;gap:.9rem;">
+                <div style="width:44px;height:44px;background:rgba(255,255,255,.2);border-radius:14px;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+                    <i class="fas fa-file-signature" style="color:#fff;font-size:1.1rem;"></i>
+                </div>
+                <div>
+                    <h3 style="color:#fff;font-weight:900;font-size:1.1rem;margin:0;">Renvoi du document signé</h3>
+                    <p style="color:rgba(255,255,255,.85);font-size:.78rem;margin:.2rem 0 0;" id="upload-modal-subtitle">Document: CTR-001</p>
+                </div>
+            </div>
+        </div>
+
+        <div style="padding:1.5rem;">
+
+            <!-- Notice instructions -->
+            <div style="background:rgba(14,165,233,.07);border:1px solid rgba(14,165,233,.2);border-radius:12px;padding:.85rem 1rem;margin-bottom:1.2rem;display:flex;gap:.7rem;align-items:flex-start;">
+                <i class="fas fa-info-circle" style="color:#0ea5e9;margin-top:.1rem;flex-shrink:0;"></i>
+                <div style="font-size:.78rem;color:#475569;line-height:1.6;">
+                    <strong style="color:#1e293b;">Comment procéder ?</strong><br>
+                    Téléchargez le contrat → Imprimez-le → Signez manuellement → Numérisez-le (scan ou photo) → Renvoyez-le ici.<br>
+                    <span style="color:#10b981;font-weight:700;">GGF Banking analysera votre document en moins de 24h ouvrées.</span>
+                </div>
+            </div>
+
+            <!-- Zone drag & drop -->
+            <div id="upload-dropzone"
+                style="background:rgba(16,185,129,.05);border:2px dashed rgba(16,185,129,.35);border-radius:16px;padding:2rem 1.5rem;text-align:center;cursor:pointer;margin-bottom:1rem;transition:all .2s;"
+                onclick="document.getElementById('signed-file-input').click()"
+                ondragover="event.preventDefault();this.style.background='rgba(16,185,129,.12)';this.style.borderColor='#10b981';"
+                ondragleave="this.style.background='rgba(16,185,129,.05)';this.style.borderColor='rgba(16,185,129,.35)';"
+                ondrop="event.preventDefault();this.style.background='rgba(16,185,129,.05)';this.style.borderColor='rgba(16,185,129,.35)';handleFileDrop(event);">
+                <!-- Icône & texte par défaut -->
+                <div id="dropzone-default">
+                    <i class="fas fa-cloud-upload-alt" style="font-size:2.5rem;color:#10b981;display:block;margin-bottom:.8rem;"></i>
+                    <p style="font-weight:800;color:#1e293b;margin-bottom:.3rem;font-size:.95rem;">Glissez-déposez ou cliquez pour choisir</p>
+                    <p style="font-size:.77rem;color:#64748b;">PDF, JPG, JPEG, PNG — Maximum <strong>10 MB</strong></p>
+                </div>
+                <!-- Aperçu fichier sélectionné -->
+                <div id="dropzone-preview" style="display:none;">
+                    <i class="fas fa-file-check" style="font-size:2rem;color:#10b981;display:block;margin-bottom:.6rem;"></i>
+                    <p id="selected-filename" style="font-weight:900;color:#059669;font-size:.9rem;word-break:break-all;"></p>
+                    <p id="selected-filesize" style="font-size:.75rem;color:#64748b;margin-top:.2rem;"></p>
+                    <p style="font-size:.72rem;color:#94a3b8;margin-top:.5rem;">Cliquez pour changer le fichier</p>
+                </div>
+            </div>
+            <input type="file" id="signed-file-input" style="display:none;" accept=".pdf,.jpg,.jpeg,.png" onchange="handleFileSelect(event)">
+
+            <!-- Message complémentaire optionnel -->
+            <div style="margin-bottom:1.2rem;">
+                <label style="display:block;font-size:.72rem;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:#94a3b8;margin-bottom:.4rem;">
+                    <i class="fas fa-comment-alt mr-1"></i>Message pour GGF Banking (optionnel)
+                </label>
+                <textarea id="upload-message" rows="2" placeholder="Ex : Document signé le 05/05/2026, envoyé depuis mon domicile…"
+                    style="width:100%;padding:.7rem .9rem;border:1px solid rgba(226,232,240,.8);border-radius:10px;font-size:.82rem;color:#475569;resize:none;font-family:inherit;outline:none;box-sizing:border-box;"
+                    onfocus="this.style.borderColor='#10b981'" onblur="this.style.borderColor='rgba(226,232,240,.8)'"></textarea>
+            </div>
+
+            <!-- Barre de progression (cachée par défaut) -->
+            <div id="upload-progress-bar" style="display:none;margin-bottom:1rem;">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.4rem;">
+                    <span style="font-size:.75rem;font-weight:700;color:#10b981;"><i class="fas fa-circle-notch fa-spin mr-1"></i>Envoi en cours…</span>
+                    <span id="upload-progress-pct" style="font-size:.75rem;font-weight:900;color:#10b981;">0%</span>
+                </div>
+                <div style="background:rgba(16,185,129,.15);border-radius:99px;height:6px;overflow:hidden;">
+                    <div id="upload-progress-fill" style="height:100%;background:linear-gradient(90deg,#10b981,#059669);border-radius:99px;width:0%;transition:width .3s;"></div>
+                </div>
+            </div>
+
+            <!-- Boutons -->
+            <div style="display:flex;gap:.7rem;justify-content:flex-end;">
+                <button onclick="closeUploadModal()" class="btn-primary btn-gray" style="font-size:.85rem;" id="upload-cancel-btn">
+                    <i class="fas fa-times"></i> Annuler
+                </button>
+                <button onclick="submitSignedDoc()" class="btn-primary btn-green" style="font-size:.85rem;" id="submit-upload-btn" disabled>
+                    <i class="fas fa-paper-plane"></i> Envoyer à GGF Banking
+                </button>
+            </div>
+
+            <!-- Notice légale -->
+            <p style="font-size:.67rem;color:#94a3b8;text-align:center;margin-top:.9rem;line-height:1.5;">
+                <i class="fas fa-lock mr-1"></i>Transmission sécurisée — Données chiffrées SSL/TLS — Conservées conformément au RGPD
+            </p>
+        </div>
+    </div>
+</div>
+
+<!-- ─────────────────────────────────── SCRIPTS ─────────────────────────────────── -->
+<script>
+// ═══════════════════════════════════════════════════════════════
+// DONNÉES SIMULÉES (en production: récupérées via API)
+// ═══════════════════════════════════════════════════════════════
+const CLIENT_ID = 'USR-0041'; // Jean Dupont
+const CLIENT_NAME = 'Jean Dupont';
+
+// Contrats envoyés à ce client (simulés depuis CONTRATS_DATA admin)
+let CLIENT_CONTRACTS = [
+    {
+        id: 'CTR-001',
+        creditId: 'CRD-001',
+        type: 'pret',
+        typeLbl: 'Contrat de prêt',
+        typeIcon: 'fa-file-contract',
+        typeColor: '#0ea5e9',
+        status: 'envoyé',       // 'envoyé' = en attente signature client, 'signé_client' = signé
+        dateEnvoi: '2026-01-15',
+        dateExpire: '2026-02-15',
+        urgent: true,
+        montant: 8000,
+        taux: 4.5,
+        duree: 36,
+        mensualite: 236.98,
+        totalFrais: 310,
+        langue: 'fr',
+        lu: false,
+        telecharge: false,
+        docSigneEnvoye: false,
+        description: 'Crédit personnel — Travaux appartement',
+    },
+    {
+        id: 'CTR-002',
+        creditId: 'CRD-001',
+        type: 'assurance',
+        typeLbl: 'Assurance crédit',
+        typeIcon: 'fa-shield-alt',
+        typeColor: '#10b981',
+        status: 'envoyé',
+        dateEnvoi: '2026-01-15',
+        dateExpire: '2026-02-15',
+        urgent: true,
+        montant: 8000,
+        taux: 4.5,
+        duree: 36,
+        mensualite: 236.98,
+        totalFrais: 96,
+        langue: 'fr',
+        lu: false,
+        telecharge: false,
+        docSigneEnvoye: false,
+        description: 'Assurance décès-invalidité liée au crédit CRD-001',
+    },
+    {
+        id: 'CTR-OLD-01',
+        creditId: 'CRD-001',
+        type: 'preaccord',
+        typeLbl: 'Pré-accord',
+        typeIcon: 'fa-handshake',
+        typeColor: '#f59e0b',
+        status: 'signé_client',
+        dateEnvoi: '2025-12-20',
+        dateExpire: null,
+        urgent: false,
+        montant: 8000,
+        taux: 4.5,
+        duree: 36,
+        mensualite: 236.98,
+        totalFrais: 250,
+        langue: 'fr',
+        lu: true,
+        telecharge: true,
+        docSigneEnvoye: true,
+        description: 'Pré-accord de prêt personnel signé',
+    },
+];
+
+// Notifications client
+let CLIENT_NOTIFS = [
+    { id:'N001', type:'urgent', title:'Contrat de prêt disponible', msg:'Votre contrat de prêt CTR-001 est disponible. Veuillez le consulter et le signer.', date:'2026-01-15', lu:false, contractId:'CTR-001' },
+    { id:'N002', type:'urgent', title:'Assurance crédit disponible', msg:'Votre contrat d\'assurance CTR-002 nécessite votre signature.', date:'2026-01-15', lu:false, contractId:'CTR-002' },
+    { id:'N003', type:'info',   title:'Mensualité prélevée', msg:'Votre mensualité de 236,98 € a été prélevée le 01/05/2026.', date:'2026-05-01', lu:true, contractId:null },
+    { id:'N004', type:'success',title:'Pré-accord signé', msg:'Votre pré-accord CTR-OLD-01 a bien été enregistré. Merci !', date:'2025-12-22', lu:true, contractId:null },
+];
+
+// Contrat courant dans le PDF modal
+let _currentContractId = null;
+
+// ═══════════════════════════════════════════════════════════════
+// INITIALISATION
+// ═══════════════════════════════════════════════════════════════
+window.addEventListener('DOMContentLoaded', () => {
+    document.getElementById('client-name').textContent = CLIENT_NAME;
+
+    // ── Charger les données depuis localStorage (envoyées par l'admin) ───────
+    _loadFromAdminStorage();
+
+    updateNotifBadge();
+    renderNotifList();
+    checkUrgentContracts();
+    renderClientContracts();
+    renderDashboard();
+
+    // Écouter les changements de localStorage en temps réel (multi-onglets)
+    window.addEventListener('storage', (e) => {
+        if(e.key === 'ggf_client_contracts' || e.key === 'ggf_client_notifs' || e.key === 'ggf_client_urgent_flag') {
+            _loadFromAdminStorage();
+            updateNotifBadge();
+            renderNotifList();
+            checkUrgentContracts();
+            renderClientContracts();
+        }
+    });
+});
+
+// ── Lecture des données envoyées par l'admin via localStorage ────────────
+function _loadFromAdminStorage() {
+    try {
+        const storedContracts = JSON.parse(localStorage.getItem('ggf_client_contracts') || '[]');
+        const storedNotifs    = JSON.parse(localStorage.getItem('ggf_client_notifs')    || '[]');
+        const urgentFlag      = localStorage.getItem('ggf_client_urgent_flag') === 'true';
+
+        // Fusionner les contrats du localStorage avec CLIENT_CONTRACTS
+        // (priorité au localStorage pour les mises à jour admin)
+        storedContracts.forEach(sc => {
+            const idx = CLIENT_CONTRACTS.findIndex(c => c.id === sc.id);
+            if(idx >= 0) {
+                // Mise à jour (préserver les états client: lu, telecharge, docSigneEnvoye)
+                CLIENT_CONTRACTS[idx] = {
+                    ...sc,
+                    lu             : CLIENT_CONTRACTS[idx].lu,
+                    telecharge     : CLIENT_CONTRACTS[idx].telecharge,
+                    docSigneEnvoye : CLIENT_CONTRACTS[idx].docSigneEnvoye
+                };
+            } else {
+                CLIENT_CONTRACTS.unshift(sc);
+            }
+        });
+
+        // Fusionner les notifications
+        storedNotifs.forEach(sn => {
+            const exists = CLIENT_NOTIFS.some(n => n.id === sn.id);
+            if(!exists) CLIENT_NOTIFS.unshift(sn);
+        });
+
+        // Si flag urgent et nouveaux contrats non lus → relancer overlay
+        if(urgentFlag) {
+            localStorage.removeItem('ggf_client_urgent_flag');
+            // Déclencher l'overlay après un court délai
+            setTimeout(() => {
+                const nonLus = CLIENT_CONTRACTS.filter(c => c.status === 'envoyé' && c.urgent && !c.lu);
+                if(nonLus.length > 0) showUrgentOverlay(nonLus);
+            }, 800);
+        }
+    } catch(e) {
+        console.warn('[GGF Client] Erreur lecture localStorage:', e);
+    }
+}
+
+function checkUrgentContracts() {
+    const urgent = CLIENT_CONTRACTS.filter(c => c.status === 'envoyé' && c.urgent);
+    if(urgent.length === 0) return;
+
+    // Badge nav
+    document.getElementById('contrats-dot').style.display = 'inline-block';
+
+    // KPI dashboard
+    const kpiBlock = document.getElementById('kpi-contrats-urgents');
+    kpiBlock.style.display = 'block';
+    document.getElementById('kpi-contrats-count').textContent = urgent.length;
+
+    // Bannière dashboard
+    const banner = document.getElementById('dashboard-alert-banner');
+    banner.style.display = 'block';
+    document.getElementById('banner-title').textContent =
+        `📋 ${urgent.length} document${urgent.length>1?'s':''} contractuel${urgent.length>1?'s':''} en attente de signature`;
+    document.getElementById('banner-subtitle').textContent =
+        urgent.map(c=>c.typeLbl+' ('+c.id+')').join(' · ');
+
+    // Aperçu contracts sur dashboard
+    renderDashboardContractsPreview(urgent);
+
+    // Overlay urgent (seulement si non lu)
+    const nonLus = urgent.filter(c=>!c.lu);
+    if(nonLus.length > 0) {
+        showUrgentOverlay(nonLus);
+    }
+}
+
+function renderDashboard() {
+    // Aperçu contrats sur dashboard si urgents
+    const urgent = CLIENT_CONTRACTS.filter(c => c.status === 'envoyé');
+    if(urgent.length > 0) {
+        renderDashboardContractsPreview(urgent);
+    }
+}
+
+function renderDashboardContractsPreview(contracts) {
+    const el = document.getElementById('dashboard-contracts-preview');
+    if(!el) return;
+    el.style.display = 'block';
+    el.innerHTML = `
+    <div style="background:#fff;border-radius:20px;padding:1.2rem;box-shadow:0 2px 12px rgba(0,0,0,.06);border:2px solid rgba(239,68,68,.2);">
+        <h3 style="font-weight:900;font-size:.9rem;color:#dc2626;margin-bottom:.9rem;display:flex;align-items:center;gap:.5rem;">
+            <i class="fas fa-exclamation-circle"></i> Documents en attente de votre signature
+        </h3>
+        <div style="display:flex;flex-direction:column;gap:.6rem;">
+            ${contracts.map(c=>`
+            <div style="display:flex;align-items:center;gap:.8rem;padding:.8rem;background:rgba(239,68,68,.04);border:1px solid rgba(239,68,68,.2);border-radius:12px;flex-wrap:wrap;">
+                <div style="width:36px;height:36px;background:${c.typeColor}18;border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+                    <i class="fas ${c.typeIcon}" style="color:${c.typeColor};"></i>
+                </div>
+                <div style="flex:1;min-width:120px;">
+                    <p style="font-weight:800;font-size:.85rem;color:#1e293b;">${c.typeLbl}</p>
+                    <p style="font-size:.72rem;color:#64748b;">${c.id} · ${c.description}</p>
+                </div>
+                <div style="display:flex;gap:.4rem;flex-wrap:wrap;">
+                    <button onclick="openClientPdfModal('${c.id}')" class="btn-primary" style="font-size:.75rem;padding:.4rem .8rem;">
+                        <i class="fas fa-eye"></i> Aperçu
+                    </button>
+                    <button onclick="goToContracts()" class="btn-primary btn-gray" style="font-size:.75rem;padding:.4rem .8rem;">
+                        <i class="fas fa-folder-open"></i> Voir tout
+                    </button>
+                </div>
+            </div>`).join('')}
+        </div>
+    </div>`;
+}
+
+// ═══════════════════════════════════════════════════════════════
+// OVERLAY URGENT
+// ═══════════════════════════════════════════════════════════════
+function showUrgentOverlay(contracts) {
+    const overlay = document.getElementById('urgent-overlay');
+    const list    = document.getElementById('urgent-contracts-list');
+    document.getElementById('urgent-subtitle').textContent =
+        `Vous avez ${contracts.length} document${contracts.length>1?'s':''} important${contracts.length>1?'s':''} nécessitant votre signature immédiate.`;
+
+    list.innerHTML = contracts.map(c=>`
+    <div style="display:flex;align-items:center;gap:.7rem;padding:.75rem;background:rgba(239,68,68,.06);border:1px solid rgba(239,68,68,.2);border-radius:12px;">
+        <div style="width:34px;height:34px;background:${c.typeColor}20;border-radius:9px;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+            <i class="fas ${c.typeIcon}" style="color:${c.typeColor};font-size:.85rem;"></i>
+        </div>
+        <div style="flex:1;">
+            <p style="font-weight:800;font-size:.85rem;color:#1e293b;">${c.typeLbl}</p>
+            <p style="font-size:.72rem;color:#64748b;">${c.id} · Envoyé le ${c.dateEnvoi}</p>
+        </div>
+        <button onclick="document.getElementById('urgent-overlay').style.display='none';switchTab('contrats');openClientPdfModal('${c.id}');"
+            style="font-size:.7rem;font-weight:800;color:#fff;background:linear-gradient(135deg,#ef4444,#dc2626);border:none;padding:.25rem .55rem;border-radius:9999px;cursor:pointer;white-space:nowrap;">
+            <i class="fas fa-eye mr-1"></i>Voir →
+        </button>
+    </div>`).join('');
+
+    overlay.style.display = 'flex';
+
+    // Marquer comme lu
+    contracts.forEach(c => { c.lu = true; });
+
+    // Animation de sonnerie sur la cloche
+    const bell = document.getElementById('notif-bell');
+    if(bell) {
+        bell.style.animation = 'none';
+        bell.style.cssText += ';animation:crdBellRing .5s ease 3;';
+    }
+}
+
+function dismissUrgentOverlay() {
+    document.getElementById('urgent-overlay').style.display = 'none';
+    // Toast rappel
+    showToast('⏰ Rappel programmé — retrouvez vos contrats dans "Mes Contrats"', 'warning', 5000);
+
+    // Injecter une bannière persistante dans le dashboard pour forcer la visibilité
+    _injectPersistentUrgentBanner();
+
+    // Programmer un rappel flottant après 8s (simulation 24h)
+    setTimeout(()=>{ _showFloatingReminder(); }, 8000);
+}
+
+function _injectPersistentUrgentBanner() {
+    const pending = CLIENT_CONTRACTS.filter(c => c.status === 'envoyé' && !c.docSigneEnvoye);
+    if(pending.length === 0) return;
+
+    const existing = document.getElementById('persistent-urgent-banner');
+    if(existing) existing.remove();
+
+    const banner = document.createElement('div');
+    banner.id = 'persistent-urgent-banner';
+    banner.style.cssText = 'position:fixed;top:0;left:0;right:0;z-index:8888;background:linear-gradient(90deg,#dc2626,#ef4444,#dc2626);background-size:200% 100%;animation:shimmerBanner 2s linear infinite;padding:.6rem 1rem;display:flex;align-items:center;justify-content:center;gap:.8rem;flex-wrap:wrap;';
+
+    if(!document.getElementById('shimmerBannerStyle')) {
+        const s = document.createElement('style');
+        s.id = 'shimmerBannerStyle';
+        s.textContent = '@keyframes shimmerBanner{0%{background-position:0% 0}100%{background-position:200% 0}}';
+        document.head.appendChild(s);
+    }
+
+    banner.innerHTML = `
+        <i class="fas fa-exclamation-triangle" style="color:#fff;font-size:.9rem;"></i>
+        <p style="color:#fff;font-weight:900;font-size:.82rem;text-align:center;">
+            ⚠️ ${pending.length} contrat${pending.length>1?'s':''} en attente de signature — Action requise
+        </p>
+        <button onclick="goToContracts();document.getElementById('persistent-urgent-banner').remove();"
+            style="background:rgba(255,255,255,.25);color:#fff;border:1px solid rgba(255,255,255,.4);border-radius:8px;padding:.3rem .8rem;cursor:pointer;font-weight:800;font-size:.78rem;white-space:nowrap;">
+            Consulter maintenant →
+        </button>
+        <button onclick="this.parentElement.remove();"
+            style="background:none;border:none;color:rgba(255,255,255,.7);cursor:pointer;font-size:.9rem;padding:.2rem .4rem;">
+            <i class="fas fa-times"></i>
+        </button>`;
+
+    // Insérer au-dessus du header
+    document.body.insertBefore(banner, document.body.firstChild);
+
+    // Auto-supprimer après 30s
+    setTimeout(()=>{ if(banner.parentElement) banner.remove(); }, 30000);
+}
+
+function _showFloatingReminder() {
+    const pending = CLIENT_CONTRACTS.filter(c => c.status === 'envoyé' && !c.docSigneEnvoye);
+    if(pending.length === 0) return;
+
+    const p = document.createElement('div');
+    p.style.cssText = `position:fixed;bottom:1.5rem;left:50%;transform:translateX(-50%);background:#fff;border:2px solid #ef4444;border-radius:16px;padding:1rem 1.4rem;box-shadow:0 8px 32px rgba(0,0,0,.2);z-index:99999;max-width:400px;width:90%;animation:slideIn .3s ease;`;
+    p.innerHTML = `
+        <div style="display:flex;align-items:center;gap:.7rem;">
+            <div style="width:40px;height:40px;background:rgba(239,68,68,.1);border-radius:12px;display:flex;align-items:center;justify-content:center;flex-shrink:0;animation:urgentPulse 1.5s infinite;">
+                <i class="fas fa-bell" style="color:#ef4444;font-size:1rem;"></i>
+            </div>
+            <div style="flex:1;">
+                <p style="font-weight:900;color:#dc2626;font-size:.9rem;">📋 Rappel : contrats en attente</p>
+                <p style="font-size:.75rem;color:#64748b;margin-top:.2rem;">${pending.length} document${pending.length>1?'s':''} nécessite${pending.length>1?'nt':''} votre signature.</p>
+            </div>
+            <button onclick="this.parentElement.parentElement.remove();goToContracts();"
+                class="btn-primary btn-red" style="font-size:.75rem;padding:.4rem .9rem;flex-shrink:0;">
+                Voir
+            </button>
+        </div>`;
+    document.body.appendChild(p);
+    setTimeout(()=>{ if(p.parentElement){ p.style.opacity='0'; p.style.transition='opacity .4s'; setTimeout(()=>p.remove(),400); } }, 15000);
+}
+
+function goToContracts() {
+    document.getElementById('urgent-overlay').style.display = 'none';
+    switchTab('contrats');
+}
+
+// ═══════════════════════════════════════════════════════════════
+// RENDU ONGLET CONTRATS CLIENT
+// ═══════════════════════════════════════════════════════════════
+function renderClientContracts() {
+    const filterType   = document.getElementById('contrat-filter-type')?.value || '';
+    const filterStatus = document.getElementById('contrat-filter-status')?.value || '';
+
+    let data = [...CLIENT_CONTRACTS];
+    if(filterType)   data = data.filter(c => c.type === filterType);
+    if(filterStatus) data = data.filter(c => c.status === filterStatus);
+
+    // Section urgente
+    const urgentSection = document.getElementById('urgent-contracts-section');
+    const urgentCards   = document.getElementById('urgent-contracts-cards');
+    const urgentData    = data.filter(c => c.status === 'envoyé' && c.urgent);
+
+    if(urgentData.length > 0) {
+        urgentSection.style.display = 'block';
+        urgentCards.innerHTML = urgentData.map(c => buildContractCard(c, true)).join('');
+    } else {
+        urgentSection.style.display = 'none';
+    }
+
+    // Tous les contrats
+    const allContainer = document.getElementById('all-contracts-cards');
+    const nonUrgent    = data.filter(c => !(c.status === 'envoyé' && c.urgent));
+
+    if(nonUrgent.length === 0 && urgentData.length === 0) {
+        allContainer.innerHTML = `<div style="text-align:center;padding:3rem;color:#94a3b8;"><i class="fas fa-folder-open" style="font-size:2.5rem;margin-bottom:.8rem;display:block;"></i><p style="font-weight:700;">Aucun contrat trouvé</p></div>`;
+        return;
+    }
+
+    if(nonUrgent.length === 0) {
+        allContainer.innerHTML = '';
+        return;
+    }
+
+    const sectionTitle = urgentData.length > 0
+        ? `<h3 style="font-weight:900;font-size:.85rem;color:#64748b;text-transform:uppercase;letter-spacing:.06em;margin-bottom:.8rem;">Autres contrats</h3>`
+        : '';
+
+    allContainer.innerHTML = sectionTitle + nonUrgent.map(c => buildContractCard(c, false)).join('');
+}
+
+function buildContractCard(c, isUrgent) {
+    const statusCfg = {
+        'envoyé'      : { bg:'rgba(245,158,11,.1)', color:'#d97706', icon:'fa-pen', label:'En attente de signature' },
+        'signé_client': { bg:'rgba(16,185,129,.1)', color:'#059669', icon:'fa-check-circle', label:'Signé ✓' },
+    };
+    const sc = statusCfg[c.status] || { bg:'rgba(148,163,184,.1)', color:'#64748b', icon:'fa-file', label:c.status };
+
+    const jours = c.dateExpire ? Math.ceil((new Date(c.dateExpire)-new Date())/864e5) : null;
+    const expiryHtml = (jours !== null && jours > 0 && c.status === 'envoyé')
+        ? `<span style="background:rgba(239,68,68,.1);color:#dc2626;font-size:.7rem;font-weight:800;padding:.2rem .6rem;border-radius:9999px;"><i class="fas fa-clock mr-1"></i>Expire dans ${jours}j</span>`
+        : '';
+
+    const dlBadge = c.telecharge
+        ? `<span style="background:rgba(16,185,129,.1);color:#059669;font-size:.68rem;font-weight:800;padding:.15rem .5rem;border-radius:9999px;"><i class="fas fa-check mr-1"></i>Téléchargé</span>`
+        : `<span style="background:rgba(245,158,11,.1);color:#d97706;font-size:.68rem;font-weight:800;padding:.15rem .5rem;border-radius:9999px;"><i class="fas fa-download mr-1"></i>Non téléchargé</span>`;
+
+    const uploadedBadge = c.docSigneEnvoye
+        ? `<span style="background:rgba(16,185,129,.1);color:#059669;font-size:.68rem;font-weight:800;padding:.15rem .5rem;border-radius:9999px;"><i class="fas fa-paper-plane mr-1"></i>Document envoyé</span>`
+        : '';
+
+    // Actions selon statut
+    let actionsHtml = '';
+    if(c.status === 'envoyé') {
+        actionsHtml = `
+        <div style="display:flex;gap:.5rem;flex-wrap:wrap;">
+            <button onclick="openClientPdfModal('${c.id}')" class="btn-primary" style="font-size:.82rem;padding:.55rem 1.1rem;flex:1;justify-content:center;">
+                <i class="fas fa-eye"></i> Aperçu
+            </button>
+            <button onclick="clientDownloadContractDirect('${c.id}')" class="btn-primary btn-green" style="font-size:.82rem;padding:.55rem 1.1rem;flex:1;justify-content:center;">
+                <i class="fas fa-download"></i> Télécharger
+            </button>
+            ${!c.docSigneEnvoye ? `
+            <button onclick="openUploadSignedModal('${c.id}')" class="btn-primary btn-amber" style="font-size:.82rem;padding:.55rem 1.1rem;width:100%;justify-content:center;border-radius:12px;animation:urgentPulse 2.5s infinite;">
+                <i class="fas fa-file-signature"></i> Renvoyer le document signé à GGF Banking
+            </button>
+            <p style="font-size:.72rem;color:#d97706;text-align:center;margin-top:.3rem;">
+                <i class="fas fa-exclamation-circle mr-1"></i>Téléchargez, signez, puis renvoyez le document via ce bouton.
+            </p>` : `
+            <div style="background:linear-gradient(135deg,rgba(16,185,129,.08),rgba(5,150,105,.06));border:1px solid rgba(16,185,129,.3);border-radius:12px;padding:.8rem 1rem;width:100%;">
+                <div style="display:flex;align-items:center;gap:.6rem;margin-bottom:.4rem;">
+                    <i class="fas fa-check-circle" style="color:#059669;font-size:1rem;"></i>
+                    <p style="font-size:.82rem;font-weight:900;color:#059669;">Document signé envoyé à GGF Banking</p>
+                </div>
+                <p style="font-size:.72rem;color:#64748b;"><i class="fas fa-calendar mr-1"></i>${c.docSigneDate||'Date inconnue'} — <i class="fas fa-file mr-1"></i>${c.docSigneFile||'document.pdf'}</p>
+                ${c.docSigneMsg ? `<p style="font-size:.72rem;color:#94a3b8;margin-top:.25rem;font-style:italic;">"${c.docSigneMsg}"</p>` : ''}
+                <p style="font-size:.7rem;color:#94a3b8;margin-top:.4rem;"><i class="fas fa-clock mr-1"></i>En cours d'analyse par votre conseiller GGF Banking</p>
+            </div>`}
+        </div>`;
+    } else if(c.status === 'signé_client') {
+        actionsHtml = `
+        <div style="display:flex;gap:.5rem;flex-wrap:wrap;">
+            <button onclick="openClientPdfModal('${c.id}')" class="btn-primary btn-gray" style="font-size:.82rem;padding:.55rem 1.1rem;flex:1;justify-content:center;">
+                <i class="fas fa-eye"></i> Consulter
+            </button>
+            <button onclick="clientDownloadContractDirect('${c.id}')" class="btn-primary btn-gray" style="font-size:.82rem;padding:.55rem 1.1rem;flex:1;justify-content:center;">
+                <i class="fas fa-download"></i> Télécharger
+            </button>
+        </div>`;
+    }
+
+    return `
+    <div class="contract-card ${isUrgent ? 'urgent-contract' : ''}">
+        <!-- En-tête carte -->
+        <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:.8rem;margin-bottom:1rem;flex-wrap:wrap;">
+            <div style="display:flex;align-items:center;gap:.8rem;">
+                <div style="width:44px;height:44px;background:${c.typeColor}15;border-radius:14px;display:flex;align-items:center;justify-content:center;flex-shrink:0;border:2px solid ${c.typeColor}30;">
+                    <i class="fas ${c.typeIcon}" style="color:${c.typeColor};font-size:1rem;"></i>
+                </div>
+                <div>
+                    <p style="font-weight:900;font-size:.95rem;color:#1e293b;">${c.typeLbl}</p>
+                    <p style="font-size:.75rem;color:#64748b;">${c.id} · ${c.description}</p>
+                </div>
+            </div>
+            <div style="display:flex;flex-direction:column;align-items:flex-end;gap:.3rem;">
+                <span class="badge" style="background:${sc.bg};color:${sc.color};">
+                    <i class="fas ${sc.icon}"></i> ${sc.label}
+                </span>
+                ${expiryHtml}
+            </div>
+        </div>
+
+        <!-- Infos crédit -->
+        <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:.6rem;background:rgba(248,250,252,.9);border-radius:12px;padding:.8rem;margin-bottom:1rem;">
+            <div style="text-align:center;"><p style="font-size:.65rem;font-weight:800;color:#94a3b8;text-transform:uppercase;margin-bottom:.2rem;">Montant</p><p style="font-weight:900;font-size:.88rem;color:#0ea5e9;">${(c.montant/1000).toFixed(0)}K €</p></div>
+            <div style="text-align:center;"><p style="font-size:.65rem;font-weight:800;color:#94a3b8;text-transform:uppercase;margin-bottom:.2rem;">Durée</p><p style="font-weight:900;font-size:.88rem;color:#1e293b;">${c.duree} mois</p></div>
+            <div style="text-align:center;"><p style="font-size:.65rem;font-weight:800;color:#94a3b8;text-transform:uppercase;margin-bottom:.2rem;">Taux</p><p style="font-weight:900;font-size:.88rem;color:#1e293b;">${c.taux}%</p></div>
+            <div style="text-align:center;"><p style="font-size:.65rem;font-weight:800;color:#94a3b8;text-transform:uppercase;margin-bottom:.2rem;">Frais</p><p style="font-weight:900;font-size:.88rem;color:#f59e0b;">${c.totalFrais} €</p></div>
+        </div>
+
+        <!-- Badges état -->
+        <div style="display:flex;gap:.4rem;flex-wrap:wrap;margin-bottom:1rem;">
+            ${dlBadge}
+            ${uploadedBadge}
+            <span style="background:rgba(148,163,184,.1);color:#64748b;font-size:.68rem;font-weight:800;padding:.15rem .5rem;border-radius:9999px;"><i class="fas fa-calendar mr-1"></i>Envoyé le ${c.dateEnvoi}</span>
+        </div>
+
+        <!-- Actions -->
+        ${actionsHtml}
+    </div>`;
+}
+
+// ═══════════════════════════════════════════════════════════════
+// PDF MODAL CLIENT
+// ═══════════════════════════════════════════════════════════════
+function openClientPdfModal(contractId) {
+    const c = CLIENT_CONTRACTS.find(x => x.id === contractId);
+    if(!c) return;
+    _currentContractId = contractId;
+
+    // Marquer comme lu
+    c.lu = true;
+
+    document.getElementById('pdf-modal-title').textContent = c.typeLbl + ' — ' + c.id;
+    document.getElementById('pdf-modal-subtitle').textContent = c.description + ' · ' + c.creditId;
+
+    // Construire le HTML du contrat (simplifié mais fidèle)
+    const htmlContent = buildClientContractHTML(c);
+    const blob = new Blob([htmlContent], {type:'text/html;charset=utf-8'});
+    const blobUrl = URL.createObjectURL(blob);
+
+    const modal = document.getElementById('pdf-modal');
+    const iframe = document.getElementById('pdf-iframe');
+    const loading = document.getElementById('pdf-loading');
+
+    loading.style.display = 'flex';
+    iframe.src = '';
+    modal.classList.add('open');
+    document.body.style.overflow = 'hidden';
+
+    iframe.onload = () => {
+        if(iframe.src) loading.style.display = 'none';
+    };
+    iframe.src = blobUrl;
+
+    // Cleanup blob
+    iframe._blobUrl = blobUrl;
+}
+
+function closePdfModal() {
+    const c = CLIENT_CONTRACTS.find(x => x.id === _currentContractId);
+    const modal = document.getElementById('pdf-modal');
+    const iframe = document.getElementById('pdf-iframe');
+
+    modal.classList.remove('open');
+    document.body.style.overflow = '';
+
+    if(iframe._blobUrl) { URL.revokeObjectURL(iframe._blobUrl); iframe._blobUrl = null; }
+    iframe.src = '';
+
+    // Si le client a consulté sans télécharger → notification urgente persistante
+    if(c && c.status === 'envoyé' && !c.telecharge) {
+        showToast('📥 Vous avez consulté ce contrat sans le télécharger. Retrouvez-le dans "Mes Contrats".', 'warning', 7000);
+        // Injecter une bannière persistante dans l'onglet contrats
+        injectReminderInContracts(c);
+
+        // Ajouter une notification dans le tiroir
+        const notif = {
+            id: 'N-reminder-'+c.id+'-'+Date.now(),
+            type: 'warning',
+            title: '📥 Contrat '+c.id+' consulté mais non téléchargé',
+            msg: 'Vous avez ouvert le document '+c.typeLbl+' sans le télécharger. Pensez à le télécharger, signer et renvoyer.',
+            date: new Date().toISOString().slice(0,10),
+            lu: false,
+            contractId: c.id
+        };
+        // Éviter doublons
+        if(!CLIENT_NOTIFS.some(n=>n.id.startsWith('N-reminder-'+c.id))) {
+            CLIENT_NOTIFS.unshift(notif);
+            updateNotifBadge();
+            renderNotifList();
+        }
+
+        // Forcer navigation vers l'onglet contrats après 2s
+        setTimeout(()=>{
+            // Afficher un popup de rappel forcé
+            _showForceContractView(c);
+        }, 1500);
+    }
+
+    renderClientContracts();
+    _currentContractId = null;
+}
+
+function _showForceContractView(c) {
+    const existing = document.getElementById('force-contract-view');
+    if(existing) return;
+
+    const popup = document.createElement('div');
+    popup.id = 'force-contract-view';
+    popup.style.cssText = 'position:fixed;inset:0;background:rgba(15,23,42,.75);backdrop-filter:blur(6px);z-index:999990;display:flex;align-items:center;justify-content:center;padding:1rem;';
+    popup.innerHTML = `
+    <div style="background:#fff;border-radius:24px;width:100%;max-width:420px;overflow:hidden;box-shadow:0 32px 80px rgba(0,0,0,.3);animation:slideIn .3s ease;">
+        <div style="background:linear-gradient(135deg,#f59e0b,#d97706);padding:1.3rem 1.4rem;">
+            <div style="display:flex;align-items:center;gap:.8rem;">
+                <div style="width:44px;height:44px;background:rgba(255,255,255,.2);border-radius:14px;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+                    <i class="fas fa-exclamation-circle" style="color:#fff;font-size:1.2rem;"></i>
+                </div>
+                <div>
+                    <p style="color:rgba(255,255,255,.85);font-size:.72rem;font-weight:800;text-transform:uppercase;">Document non téléchargé</p>
+                    <h2 style="color:#fff;font-size:1.1rem;font-weight:900;margin:0;">Action requise</h2>
+                </div>
+            </div>
+        </div>
+        <div style="padding:1.4rem;">
+            <p style="font-size:.88rem;color:#475569;line-height:1.6;margin-bottom:1.2rem;">
+                Vous avez consulté le <strong>${c.typeLbl} ${c.id}</strong> mais vous ne l'avez pas encore téléchargé.<br><br>
+                <span style="color:#dc2626;font-weight:700;">⚠️ Ce document doit être téléchargé, signé et retourné à GGF Banking.</span>
+            </p>
+            <div style="background:rgba(245,158,11,.06);border:1px solid rgba(245,158,11,.25);border-radius:12px;padding:.8rem 1rem;margin-bottom:1.2rem;font-size:.78rem;color:#92400e;">
+                <i class="fas fa-info-circle mr-1"></i>
+                Retrouvez ce contrat dans votre espace <strong>"Mes Contrats"</strong> où vous pourrez l'apercevoir, le télécharger et renvoyer la version signée.
+            </div>
+            <div style="display:flex;gap:.7rem;flex-wrap:wrap;">
+                <button onclick="document.getElementById('force-contract-view').remove();clientDownloadContractDirect('${c.id}');"
+                    class="btn-primary btn-amber" style="flex:1;justify-content:center;font-size:.85rem;">
+                    <i class="fas fa-download"></i> Télécharger maintenant
+                </button>
+                <button onclick="document.getElementById('force-contract-view').remove();goToContracts();"
+                    class="btn-primary" style="flex:1;justify-content:center;font-size:.85rem;">
+                    <i class="fas fa-folder-open"></i> Voir mes contrats
+                </button>
+            </div>
+            <button onclick="document.getElementById('force-contract-view').remove();"
+                style="width:100%;margin-top:.7rem;background:none;border:none;font-size:.78rem;color:#94a3b8;cursor:pointer;padding:.4rem;">
+                Fermer (je reviendrai plus tard)
+            </button>
+        </div>
+    </div>`;
+
+    document.body.appendChild(popup);
+    popup.addEventListener('click', e=>{ if(e.target===popup) popup.remove(); });
+}
+
+function injectReminderInContracts(c) {
+    const existing = document.getElementById('reminder-banner-'+c.id);
+    if(existing) return; // déjà présent
+    const container = document.getElementById('all-contracts-cards');
+    if(!container) return;
+    const banner = document.createElement('div');
+    banner.id = 'reminder-banner-'+c.id;
+    banner.style.cssText = 'background:rgba(245,158,11,.08);border:2px solid rgba(245,158,11,.35);border-radius:14px;padding:1rem 1.2rem;margin-bottom:.8rem;display:flex;align-items:center;gap:.8rem;flex-wrap:wrap;';
+    banner.innerHTML = `
+        <i class="fas fa-exclamation-circle" style="color:#f59e0b;font-size:1.3rem;flex-shrink:0;"></i>
+        <div style="flex:1;">
+            <p style="font-weight:900;font-size:.88rem;color:#92400e;">Document ${c.id} consulté mais non téléchargé</p>
+            <p style="font-size:.75rem;color:#b45309;margin-top:.2rem;">Ce document doit être téléchargé, signé et retourné à GGF Banking.</p>
+        </div>
+        <button onclick="clientDownloadContractDirect('${c.id}');this.parentElement.remove();" class="btn-primary btn-amber" style="font-size:.8rem;padding:.5rem 1rem;flex-shrink:0;">
+            <i class="fas fa-download"></i> Télécharger
+        </button>
+        <button onclick="this.parentElement.remove()" style="background:none;border:none;color:#94a3b8;cursor:pointer;font-size:.9rem;flex-shrink:0;">
+            <i class="fas fa-times"></i>
+        </button>`;
+    container.insertBefore(banner, container.firstChild);
+}
+
+function clientDownloadContract() {
+    if(!_currentContractId) return;
+    clientDownloadContractDirect(_currentContractId);
+}
+
+function clientDownloadContractDirect(contractId) {
+    const c = CLIENT_CONTRACTS.find(x => x.id === contractId);
+    if(!c) return;
+
+    const htmlContent = buildClientContractHTML(c);
+    const blob = new Blob([htmlContent], {type:'text/html;charset=utf-8'});
+    const url  = URL.createObjectURL(blob);
+    const a    = document.createElement('a');
+    const typeLbl = {pret:'ContratPret', assurance:'Assurance', preaccord:'PreAccord'}[c.type] || 'Contrat';
+    a.href     = url;
+    a.download = `GGF_${typeLbl}_${c.id}_${CLIENT_NAME.replace(/\s+/g,'_')}_${new Date().toISOString().slice(0,10)}.html`;
+    a.click();
+    setTimeout(()=>URL.revokeObjectURL(url), 3000);
+
+    // Marquer comme téléchargé
+    c.telecharge = true;
+    renderClientContracts();
+
+    showToast('✅ Téléchargement démarré — ouvrez le fichier et imprimez en PDF', 'success');
+
+    // Afficher option renvoi signé après téléchargement
+    setTimeout(()=>{
+        if(!c.docSigneEnvoye) {
+            showToast('📝 N\'oubliez pas de renvoyer ce document signé depuis votre espace contrats', 'info', 6000);
+        }
+    }, 3500);
+}
+
+// ═══════════════════════════════════════════════════════════════
+// MODAL RENVOI DOCUMENT SIGNÉ
+// ═══════════════════════════════════════════════════════════════
+function openUploadSignedModal(contractId) {
+    _currentContractId = contractId;
+    const c = CLIENT_CONTRACTS.find(x => x.id === contractId);
+    if(!c) return;
+    document.getElementById('upload-modal-subtitle').textContent = `${c.typeLbl} — ${c.id} · ${c.description}`;
+    // Réinitialiser le modal
+    document.getElementById('dropzone-default').style.display = 'block';
+    document.getElementById('dropzone-preview').style.display = 'none';
+    document.getElementById('upload-progress-bar').style.display = 'none';
+    document.getElementById('submit-upload-btn').disabled = true;
+    document.getElementById('upload-cancel-btn').disabled = false;
+    const msgEl = document.getElementById('upload-message');
+    if(msgEl) msgEl.value = '';
+    const fi = document.getElementById('signed-file-input');
+    fi.value = '';
+    document.getElementById('upload-signed-modal').style.display = 'flex';
+    document.body.style.overflow = 'hidden';
+}
+
+function closeUploadModal() {
+    document.getElementById('upload-signed-modal').style.display = 'none';
+    document.body.style.overflow = '';
+    _currentContractId = null;
+}
+
+function handleFileDrop(event) {
+    const file = event.dataTransfer.files[0];
+    if(!file) return;
+    // Vérifier type
+    const allowed = ['application/pdf','image/jpeg','image/png','image/jpg'];
+    if(!allowed.includes(file.type) && !file.name.match(/\.(pdf|jpg|jpeg|png)$/i)) {
+        showToast('⚠️ Format non accepté. Utilisez PDF, JPG ou PNG.', 'error');
+        return;
+    }
+    _setSelectedFile(file);
+}
+
+function handleFileSelect(event) {
+    const file = event.target.files[0];
+    if(file) _setSelectedFile(file);
+}
+
+function _setSelectedFile(file) {
+    if(file.size > 10 * 1024 * 1024) {
+        showToast('⚠️ Fichier trop lourd (max 10 MB)', 'error');
+        return;
+    }
+    const sizeStr = file.size > 1024*1024
+        ? (file.size/1024/1024).toFixed(1)+' MB'
+        : (file.size/1024).toFixed(0)+' KB';
+    document.getElementById('selected-filename').textContent = file.name;
+    document.getElementById('selected-filesize').textContent = sizeStr + ' — ' + (file.type || 'document');
+    document.getElementById('dropzone-default').style.display = 'none';
+    document.getElementById('dropzone-preview').style.display = 'block';
+    document.getElementById('submit-upload-btn').disabled = false;
+}
+
+function submitSignedDoc() {
+    const fileInput = document.getElementById('signed-file-input');
+    const hasDrop = document.getElementById('dropzone-preview').style.display !== 'none';
+    if(!hasDrop && !fileInput.files.length) {
+        showToast('⚠️ Veuillez sélectionner un fichier signé', 'error');
+        return;
+    }
+    const c = CLIENT_CONTRACTS.find(x => x.id === _currentContractId);
+    if(!c) return;
+
+    // Simuler la barre de progression
+    const progressBar = document.getElementById('upload-progress-bar');
+    const progressFill = document.getElementById('upload-progress-fill');
+    const progressPct  = document.getElementById('upload-progress-pct');
+    const submitBtn    = document.getElementById('submit-upload-btn');
+    const cancelBtn    = document.getElementById('upload-cancel-btn');
+    progressBar.style.display = 'block';
+    submitBtn.disabled = true;
+    cancelBtn.disabled = true;
+    submitBtn.innerHTML = '<i class="fas fa-circle-notch fa-spin"></i> Envoi…';
+
+    let pct = 0;
+    const interval = setInterval(() => {
+        pct = Math.min(pct + Math.random() * 18 + 5, 95);
+        progressFill.style.width = pct + '%';
+        progressPct.textContent  = Math.round(pct) + '%';
+        if(pct >= 95) clearInterval(interval);
+    }, 200);
+
+    setTimeout(() => {
+        clearInterval(interval);
+        progressFill.style.width = '100%';
+        progressPct.textContent  = '100%';
+
+        // Horodatage envoi
+        const now = new Date();
+        const dateStr = now.toLocaleDateString('fr-FR');
+        const timeStr = now.toLocaleTimeString('fr-FR', {hour:'2-digit', minute:'2-digit'});
+        const fileName = fileInput.files[0]?.name || 'document_signe.pdf';
+        const msgTxt   = (document.getElementById('upload-message')?.value||'').trim();
+
+        // Enregistrer les métadonnées de l'envoi
+        c.docSigneEnvoye  = true;
+        c.docSigneDate    = dateStr + ' à ' + timeStr;
+        c.docSigneFile    = fileName;
+        c.docSigneMsg     = msgTxt;
+        c.status          = 'signé_client';
+        c.urgent          = false;
+
+        // Enregistrer dans DOCS_RECUS (partagé avec la vue admin)
+        if(!window.DOCS_RECUS) window.DOCS_RECUS = [];
+        window.DOCS_RECUS.push({
+            id:          'DOC-' + Date.now(),
+            contractId:  c.id,
+            creditId:    c.creditId,
+            clientId:    CLIENT_ID,
+            clientName:  CLIENT_NAME,
+            typeContrat: c.typeLbl,
+            typeIcon:    c.typeIcon,
+            typeColor:   c.typeColor,
+            fileName:    fileName,
+            dateEnvoi:   dateStr + ' ' + timeStr,
+            message:     msgTxt,
+            status:      'recu',   // recu → en_analyse → validé → rejeté
+            vuParAdmin:  false,
+        });
+
+        // Sauvegarder dans localStorage pour la "transmission" à l'admin
+        try {
+            const stored = JSON.parse(localStorage.getItem('ggf_docs_recus')||'[]');
+            stored.push(window.DOCS_RECUS[window.DOCS_RECUS.length-1]);
+            localStorage.setItem('ggf_docs_recus', JSON.stringify(stored));
+        } catch(e){}
+
+        closeUploadModal();
+
+        // Notification succès
+        CLIENT_NOTIFS.unshift({
+            id: 'N-'+Date.now(),
+            type: 'success',
+            title: '✅ Document signé envoyé',
+            msg: `Votre document signé pour ${c.id} a bien été transmis à GGF Banking le ${dateStr} à ${timeStr}. Vous recevrez une confirmation en moins de 24h ouvrées.`,
+            date: now.toISOString().slice(0,10),
+            lu: false,
+            contractId: c.id
+        });
+        updateNotifBadge();
+        renderNotifList();
+        renderClientContracts();
+        checkUrgentContracts();
+
+        showToast('✅ Document signé envoyé avec succès ! GGF Banking vous répondra en moins de 24h ouvrées.', 'success', 6000);
+    }, 2200);
+}
+
+// ═══════════════════════════════════════════════════════════════
+// NOTIFICATIONS DRAWER
+// ═══════════════════════════════════════════════════════════════
+function updateNotifBadge() {
+    const unread = CLIENT_NOTIFS.filter(n => !n.lu).length;
+    const badge  = document.getElementById('notif-badge');
+    if(unread > 0) {
+        badge.style.display = 'flex';
+        badge.textContent   = unread > 9 ? '9+' : unread;
+    } else {
+        badge.style.display = 'none';
+    }
+}
+
+function renderNotifList() {
+    const list  = document.getElementById('notif-list');
+    const count = document.getElementById('notif-count-label');
+    const unread = CLIENT_NOTIFS.filter(n=>!n.lu).length;
+    count.textContent = `${CLIENT_NOTIFS.length} notifications · ${unread} non lues`;
+
+    if(!CLIENT_NOTIFS.length) {
+        list.innerHTML = '<div style="padding:2rem;text-align:center;color:#94a3b8;"><i class="fas fa-bell-slash text-3xl mb-2 block"></i><p>Aucune notification</p></div>';
+        return;
+    }
+
+    const typeCfg = {
+        urgent : { icon:'fa-exclamation-triangle', color:'#ef4444', bg:'rgba(239,68,68,.08)' },
+        info   : { icon:'fa-info-circle',           color:'#0ea5e9', bg:'rgba(14,165,233,.06)' },
+        success: { icon:'fa-check-circle',           color:'#10b981', bg:'rgba(16,185,129,.06)' },
+        warning: { icon:'fa-exclamation-circle',     color:'#f59e0b', bg:'rgba(245,158,11,.06)' },
+    };
+
+    list.innerHTML = CLIENT_NOTIFS.map(n => {
+        const tc = typeCfg[n.type] || typeCfg.info;
+        return `<div class="notif-item ${n.type==='urgent'?'urgent':''} ${!n.lu?'unread':''}"
+            onclick="notifClick('${n.id}')"
+            style="background:${!n.lu ? tc.bg : 'transparent'};">
+            <div style="display:flex;align-items:flex-start;gap:.7rem;">
+                <div style="width:34px;height:34px;background:${tc.bg};border-radius:9px;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:.1rem;">
+                    <i class="fas ${tc.icon}" style="color:${tc.color};font-size:.85rem;"></i>
+                </div>
+                <div style="flex:1;">
+                    <div style="display:flex;align-items:center;justify-content:space-between;gap:.4rem;">
+                        <p style="font-weight:${!n.lu?900:700};font-size:.84rem;color:#1e293b;">${n.title}</p>
+                        ${!n.lu?'<span style="width:7px;height:7px;border-radius:50%;background:#ef4444;flex-shrink:0;"></span>':''}
+                    </div>
+                    <p style="font-size:.75rem;color:#64748b;margin-top:.2rem;line-height:1.4;">${n.msg}</p>
+                    <p style="font-size:.68rem;color:#94a3b8;margin-top:.3rem;">${n.date}</p>
+                    ${n.contractId&&n.type==='urgent'?`<button onclick="event.stopPropagation();openClientPdfModal('${n.contractId}')" style="font-size:.72rem;font-weight:800;color:#0ea5e9;background:none;border:none;cursor:pointer;padding:.2rem 0;"><i class="fas fa-eye mr-1"></i>Voir le contrat</button>`:''}
+                </div>
+            </div>
+        </div>`;
+    }).join('');
+}
+
+function notifClick(id) {
+    const n = CLIENT_NOTIFS.find(x=>x.id===id);
+    if(!n) return;
+    n.lu = true;
+    updateNotifBadge();
+    renderNotifList();
+    if(n.contractId) {
+        closeNotifDrawer();
+        openClientPdfModal(n.contractId);
+    }
+}
+
+function toggleNotifDrawer() {
+    const drawer = document.getElementById('notif-drawer');
+    const bg     = document.getElementById('notif-bg');
+    drawer.classList.toggle('open');
+    bg.classList.toggle('show');
+}
+
+function closeNotifDrawer() {
+    document.getElementById('notif-drawer').classList.remove('open');
+    document.getElementById('notif-bg').classList.remove('show');
+}
+
+// ═══════════════════════════════════════════════════════════════
+// TAB NAVIGATION
+// ═══════════════════════════════════════════════════════════════
+function switchTab(tab) {
+    document.querySelectorAll('.module-content').forEach(el => el.classList.remove('active'));
+    document.querySelectorAll('.nav-tab').forEach(el => el.classList.remove('active'));
+    document.getElementById('tab-'+tab).classList.add('active');
+    document.getElementById('tab-btn-'+tab).classList.add('active');
+    if(tab === 'contrats') renderClientContracts();
+    if(tab === 'preuves')   loadClientProofs();
+    if(tab === 'documents') loadClientDocuments();
+}
+
+// ═══════════════════════════════════════════════════════════════
+// DEMANDE DE CRÉDIT — Redirige vers la page de choix /credit-application
+// Le client choisit ensuite entre GGF Banking (interne) ou Crédit Rapide 2001
+// ═══════════════════════════════════════════════════════════════
+function openCreditRequest() {
+    // Toujours rediriger vers la page de choix du crédit
+    // Le client y trouve les deux options : GGF Banking et Crédit Rapide 2001
+    window.location.href = '/credit-application';
+}
+
+// ═══════════════════════════════════════════════════════════════
+// GÉNÉRATEUR HTML CONTRAT (simplifié côté client)
+// ═══════════════════════════════════════════════════════════════
+function buildClientContractHTML(c) {
+    // ── Détermination de la langue du contrat ──────────────────
+    const lang = (window.GGFTranslate && window.GGFTranslate.getClientContractLang)
+        ? window.GGFTranslate.getClientContractLang(c)
+        : (c.langue || 'fr');
+
+    // ── Textes traduits depuis le moteur GGFTranslate ──────────
+    const T = (window.GGFTranslate && window.GGFTranslate.getContractTexts)
+        ? window.GGFTranslate.getContractTexts(lang, c.type)
+        : _getFallbackContractTexts(lang, c.type);
+
+    const isRTL = (lang === 'ar');
+    const dirAttr = isRTL ? ' dir="rtl"' : '';
+    const fontFamily = (lang === 'ar') ? "'Cairo', 'Arial', sans-serif" : "'Times New Roman', Times, serif";
+    const googleFontLink = (lang === 'ar')
+        ? '<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">'
+        : '';
+
+    // ── Formatage des dates selon la langue ─────────────────────
+    const localeMap = {
+        fr:'fr-FR', en:'en-GB', es:'es-ES', pt:'pt-PT', de:'de-DE', it:'it-IT',
+        nl:'nl-NL', pl:'pl-PL', ro:'ro-RO', sv:'sv-SE', da:'da-DK', fi:'fi-FI',
+        no:'nb-NO', cs:'cs-CZ', hu:'hu-HU', el:'el-GR', tr:'tr-TR', ar:'ar-SA',
+        ru:'ru-RU', uk:'uk-UA', bg:'bg-BG', hr:'hr-HR', sk:'sk-SK', sl:'sl-SI',
+        lt:'lt-LT', lv:'lv-LV', et:'et-EE'
+    };
+    const locale = localeMap[lang] || 'fr-FR';
+    const today = new Date().toLocaleDateString(locale, {day:'2-digit', month:'long', year:'numeric'});
+    const todayShort = new Date().toLocaleDateString(locale);
+
+    const colors = { pret:'#6366f1', assurance:'#10b981', preaccord:'#f59e0b' };
+    const accentColor = colors[c.type] || '#0ea5e9';
+    const watermark = T.watermarks ? (T.watermarks[c.type] || T.watermarks.pret) : (T.docTitle || 'DOCUMENT OFFICIEL');
+
+    const coutTotal = (c.mensualite * c.duree).toFixed(2);
+    const coutCredit = (c.mensualite * c.duree - c.montant).toFixed(2);
+    const primeMens = c.totalFrais || 0;
+    const primeAnn = (primeMens * 12).toFixed(2);
+    const primeTotal = (primeMens * c.duree).toFixed(2);
+
+    // ── CSS commun ───────────────────────────────────────────────
+    const baseCSS = `
+        *{margin:0;padding:0;box-sizing:border-box;}
+        body{font-family:${fontFamily};color:#0f172a;background:#fff;padding:0;max-width:960px;margin:0 auto;font-size:10.5pt;line-height:1.5;direction:${isRTL?'rtl':'ltr'};}
+        @page{size:A4;margin:2cm 2.2cm;}
+        .ggf-header{display:flex;justify-content:space-between;align-items:flex-start;padding:18px 28px 14px;border-bottom:4px solid ${accentColor};background:#fafafa;}
+        .ggf-logo-main{font-size:1.55rem;font-weight:900;letter-spacing:-.02em;color:${accentColor};font-family:'Arial Black',Arial,sans-serif;}
+        .ggf-logo-main span{color:#0f172a;font-size:.9rem;font-weight:600;}
+        .ggf-logo-sub{font-size:.72rem;color:#64748b;margin-top:2px;line-height:1.4;}
+        .ggf-logo-reg{font-size:.65rem;color:#94a3b8;margin-top:3px;font-style:italic;}
+        .ggf-meta-right{text-align:${isRTL?'left':'right'};}
+        .ggf-doc-type{font-size:1.05rem;font-weight:900;text-transform:uppercase;letter-spacing:.05em;color:#0f172a;font-family:Arial,sans-serif;}
+        .ggf-doc-ref{font-size:.73rem;color:#64748b;margin-top:4px;}
+        .ggf-doc-badge{display:inline-block;padding:.22rem .7rem;border-radius:3px;font-size:.65rem;font-weight:900;text-transform:uppercase;letter-spacing:.06em;margin-top:5px;border:1px solid ${accentColor}40;background:${accentColor}12;color:${accentColor};}
+        .doc-body{padding:22px 28px 20px;}
+        .law-notice{background:#fef3c7;border-${isRTL?'right':'left'}:4px solid #f59e0b;padding:9px 13px;font-size:.73rem;line-height:1.6;color:#78350f;margin-bottom:18px;border-radius:0 5px 5px 0;}
+        .section{margin-bottom:22px;page-break-inside:avoid;}
+        .section-title{font-size:.82rem;font-weight:900;text-transform:uppercase;letter-spacing:.07em;color:${accentColor};border-bottom:1.5px solid ${accentColor}30;padding-bottom:4px;margin-bottom:10px;font-family:Arial,sans-serif;}
+        table.data-table{width:100%;border-collapse:collapse;margin-top:4px;font-size:.8rem;}
+        table.data-table td{padding:5px 7px;border:1px solid #e2e8f0;vertical-align:top;}
+        table.data-table td.lbl{background:#f8fafc;color:#475569;width:38%;font-weight:600;}
+        table.data-table td.val{color:#0f172a;font-weight:700;}
+        table.data-table td.val.highlight{color:${accentColor};font-weight:900;font-size:.88rem;}
+        .clause-block{background:#f8fafc;border:1px solid #e2e8f0;border-radius:6px;padding:10px 14px;margin-bottom:10px;}
+        .clause-num{font-size:.72rem;font-weight:900;color:${accentColor};text-transform:uppercase;letter-spacing:.08em;margin-bottom:3px;}
+        .clause-title{font-size:.84rem;font-weight:800;color:#0f172a;margin-bottom:4px;}
+        .clause-text{font-size:.78rem;line-height:1.65;color:#334155;}
+        .sig-block{display:flex;justify-content:space-between;gap:40px;margin-top:28px;flex-direction:${isRTL?'row-reverse':'row'};}
+        .sig-box{flex:1;border-top:2px solid #0f172a;padding-top:8px;min-height:60px;}
+        .sig-label{font-size:.74rem;font-weight:900;text-transform:uppercase;letter-spacing:.06em;color:#475569;}
+        .sig-name{font-size:.78rem;color:#0f172a;margin-top:3px;}
+        .sig-date{font-size:.72rem;color:#94a3b8;margin-top:2px;}
+        .sig-approved{font-size:.7rem;color:#94a3b8;font-style:italic;margin-top:4px;}
+        .watermark{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%) rotate(-35deg);font-size:72px;font-weight:900;color:rgba(99,102,241,.04);white-space:nowrap;pointer-events:none;font-family:'Arial Black',Arial,sans-serif;letter-spacing:-.02em;z-index:0;}
+        .footer-bar{background:#f1f5f9;border-top:1px solid #e2e8f0;padding:8px 28px;display:flex;justify-content:space-between;align-items:center;font-size:.65rem;color:#94a3b8;margin-top:30px;}
+        .confid{font-style:italic;}
+        .lang-badge{display:inline-block;background:${accentColor}15;border:1px solid ${accentColor}40;border-radius:4px;padding:2px 8px;font-size:.65rem;font-weight:700;color:${accentColor};margin-left:8px;}
+        @media print{
+            body{padding:0 !important;}
+            .no-print,.print-btn-bar{display:none !important;}
+            .watermark{position:fixed;}
+        }
+    `;
+
+    // ── Contenu selon le type ────────────────────────────────────
+    let specificContent = '';
+    if (c.type === 'pret') {
+        specificContent = `
+        <div class="section">
+            <div class="section-title">${T.financeTitle}</div>
+            <table class="data-table">
+                <tr><td class="lbl">${T.amount}</td>                 <td class="val highlight">${c.montant.toLocaleString(locale)} €</td></tr>
+                <tr><td class="lbl">${T.rate}</td>                   <td class="val">${c.taux}% ${T.annualRate} — ${T.taeg} ${c.taux}%</td></tr>
+                <tr><td class="lbl">${T.duration}</td>               <td class="val">${c.duree} ${T.months}</td></tr>
+                <tr><td class="lbl">${T.monthly}</td>                <td class="val highlight">${c.mensualite.toFixed(2)} €</td></tr>
+                <tr><td class="lbl">${T.totalCost}</td>              <td class="val">${coutCredit} €</td></tr>
+                <tr><td class="lbl">${T.totalRepay}</td>             <td class="val highlight">${coutTotal} €</td></tr>
+            </table>
+        </div>
+        <div class="section">
+            <div class="section-title">${T.clausesTitle}</div>
+            <div class="clause-block"><div class="clause-num">Article 1</div><div class="clause-title">${T.art1Title}</div><div class="clause-text">${T.art1Text}</div></div>
+            <div class="clause-block"><div class="clause-num">Article 2</div><div class="clause-title">${T.art2Title}</div><div class="clause-text">${T.art2Text}</div></div>
+            <div class="clause-block"><div class="clause-num">Article 3</div><div class="clause-title">${T.art3Title}</div><div class="clause-text">${T.art3Text}</div></div>
+            <div class="clause-block"><div class="clause-num">Article 4</div><div class="clause-title">${T.art4Title}</div><div class="clause-text">${T.art4Text}</div></div>
+        </div>`;
+    } else if (c.type === 'assurance') {
+        specificContent = `
+        <div class="section">
+            <div class="section-title">${T.financeTitle}</div>
+            <table class="data-table">
+                <tr><td class="lbl">${T.amount} (${T.clientTitle})</td>  <td class="val highlight">${c.montant.toLocaleString(locale)} €</td></tr>
+                <tr><td class="lbl">${T.duration}</td>                    <td class="val">${c.duree} ${T.months}</td></tr>
+                <tr><td class="lbl">${T.insuranceFee}</td>                <td class="val highlight">${primeMens.toFixed(2)} €</td></tr>
+                <tr><td class="lbl">${T.insuranceTotal}</td>              <td class="val highlight">${primeTotal} €</td></tr>
+            </table>
+        </div>
+        <div class="section">
+            <div class="section-title">${T.clausesTitle}</div>
+            <div class="clause-block"><div class="clause-num">Article 1</div><div class="clause-title">${T.art1Title}</div><div class="clause-text">${T.art1Text}</div></div>
+            <div class="clause-block"><div class="clause-num">Article 2</div><div class="clause-title">${T.art2Title}</div><div class="clause-text">${T.art2Text}</div></div>
+            <div class="clause-block"><div class="clause-num">Article 3</div><div class="clause-title">${T.art3Title}</div><div class="clause-text">${T.art3Text}</div></div>
+            <div class="clause-block"><div class="clause-num">Article 4</div><div class="clause-title">${T.art4Title}</div><div class="clause-text">${T.art4Text}</div></div>
+        </div>`;
+    } else {
+        specificContent = `
+        <div class="section">
+            <div class="section-title">${T.financeTitle}</div>
+            <table class="data-table">
+                <tr><td class="lbl">${T.amount}</td>   <td class="val highlight">${c.montant.toLocaleString(locale)} €</td></tr>
+                <tr><td class="lbl">${T.rate}</td>     <td class="val">${c.taux}% ${T.annualRate}</td></tr>
+                <tr><td class="lbl">${T.duration}</td> <td class="val">${c.duree} ${T.months}</td></tr>
+                <tr><td class="lbl">${T.monthly}</td>  <td class="val">${c.mensualite.toFixed(2)} €</td></tr>
+            </table>
+        </div>
+        <div class="section">
+            <div class="section-title">${T.clausesTitle}</div>
+            <div class="clause-block"><div class="clause-num">Article 1</div><div class="clause-title">${T.art1Title}</div><div class="clause-text">${T.art1Text}</div></div>
+            <div class="clause-block"><div class="clause-num">Article 2</div><div class="clause-title">${T.art2Title}</div><div class="clause-text">${T.art2Text}</div></div>
+            <div class="clause-block"><div class="clause-num">Article 3</div><div class="clause-title">${T.art3Title}</div><div class="clause-text">${T.art3Text}</div></div>
+            <div class="clause-block"><div class="clause-num">Article 4</div><div class="clause-title">${T.art4Title}</div><div class="clause-text">${T.art4Text}</div></div>
+        </div>`;
+    }
+
+    return `<!DOCTYPE html>
+<html lang="${lang}"${dirAttr}>
+<head>
+    <meta charset="UTF-8">
+  <meta name="robots" content="noindex, nofollow, noarchive">
+    <meta name="viewport" content="width=device-width,initial-scale=1.0">
+    <title>${T.docTitle || c.typeLbl} — ${c.id}</title>
+    ${googleFontLink}
+    <style>${baseCSS}</style>
+</head>
+<body>
+<div class="watermark">${watermark}</div>
+
+<!-- EN-TÊTE BANQUE -->
+<div class="ggf-header">
+    <div>
+        <div class="ggf-logo-main">GGF <span>Banking</span></div>
+        <div class="ggf-logo-sub">${T.bankAddress}<br>${T.bankRegNum}</div>
+        <div class="ggf-logo-reg">${T.bankSwift}</div>
+    </div>
+    <div class="ggf-meta-right">
+        <div class="ggf-doc-type">${T.docTitle || c.typeLbl}</div>
+        <div class="ggf-doc-ref">${T.refDoc} : ${c.id} &nbsp;|&nbsp; ${T.dateDoc} : ${todayShort}</div>
+        <div><span class="ggf-doc-badge">${T.officialDoc}</span><span class="lang-badge">${lang.toUpperCase()}</span></div>
+    </div>
+</div>
+
+<div class="doc-body">
+    <!-- AVERTISSEMENT LÉGAL -->
+    <div class="law-notice">
+        ⚠️ <strong>${T.legalNotice} :</strong> ${T.legalText}
+    </div>
+
+    <!-- DONNÉES CLIENT -->
+    <div class="section">
+        <div class="section-title">${T.clientTitle}</div>
+        <table class="data-table">
+            <tr><td class="lbl">${T.clientName}</td>   <td class="val">${CLIENT_NAME}</td></tr>
+            <tr><td class="lbl">${T.clientNum}</td>    <td class="val">${c.creditId}</td></tr>
+            <tr><td class="lbl">${T.refDoc}</td>       <td class="val">${c.id}</td></tr>
+            <tr><td class="lbl">${T.dateDoc}</td>      <td class="val">${c.dateEnvoi}</td></tr>
+        </table>
+    </div>
+
+    ${specificContent}
+
+    <!-- SIGNATURES -->
+    <div class="section">
+        <div class="section-title">${T.signatureTitle}</div>
+        <p style="font-size:.78rem;color:#475569;margin-bottom:12px;">
+            ${T.place} _______________________ &nbsp;&nbsp; ${T.onDate} ${today}
+        </p>
+        <div class="sig-block">
+            <div class="sig-box">
+                <div class="sig-label">${T.bankSig}</div>
+                <div class="sig-name">${T.bankName}</div>
+                <div class="sig-date" style="margin-top:32px;border-top:1px solid #cbd5e1;padding-top:4px;">${T.signHere}</div>
+            </div>
+            <div class="sig-box">
+                <div class="sig-label">${T.clientSig}</div>
+                <div class="sig-name">${CLIENT_NAME}</div>
+                <div class="sig-approved" style="margin-top:6px;">${T.readAndApproved}</div>
+                <div class="sig-date" style="margin-top:22px;border-top:1px solid #cbd5e1;padding-top:4px;">${T.signHere} &nbsp;—&nbsp; ${T.dateSigned}</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- PIED DE PAGE -->
+<div class="footer-bar">
+    <span class="confid">${T.confid}</span>
+    <span>${T.pageOf} 1/1 &nbsp;|&nbsp; ${c.id} &nbsp;|&nbsp; ${T.bankName} &nbsp;|&nbsp; ${lang.toUpperCase()}</span>
+</div>
+
+<!-- BOUTONS IMPRESSION (masqués à l'impression) -->
+<div class="print-btn-bar no-print" style="text-align:center;padding:18px;background:#f8fafc;border-top:1px solid #e2e8f0;margin-top:0;">
+    <button onclick="window.print()" style="background:${accentColor};color:#fff;border:none;padding:.7rem 2rem;border-radius:8px;font-weight:800;font-size:.88rem;cursor:pointer;margin-right:.6rem;">
+        <i class="fas fa-print" style="margin-right:.4rem;"></i>${T.printBtn}
+    </button>
+    <button onclick="window.close()" style="background:#f1f5f9;color:#475569;border:1px solid #e2e8f0;padding:.7rem 1.8rem;border-radius:8px;font-weight:800;font-size:.88rem;cursor:pointer;">${T.closeBtn}</button>
+</div>
+</body></html>`;
+}
+
+// ── Fallback si GGFTranslate n'est pas encore chargé ──────────
+function _getFallbackContractTexts(lang, type) {
+    // Textes minimaux FR par défaut
+    return {
+        bankName:'GGF Banking S.A.', bankAddress:'Siège social : Paris, France',
+        bankRegNum:'Agréé ACPR n° 19642 · RCS Paris 852 147 963', bankSwift:'SWIFT/BIC : GGFBFRPP · FGDR jusqu\'à 100 000 €',
+        officialDoc:'DOCUMENT OFFICIEL', refDoc:'Référence', dateDoc:"Date d'émission",
+        clientTitle:'Emprunteur / Client', clientName:'Nom & Prénom', clientNum:'Numéro client',
+        clientAddr:'Adresse', clientEmail:'Email', clientPhone:'Téléphone',
+        financeTitle:'Conditions Financières', amount:'Montant accordé', rate:"Taux d'intérêt annuel",
+        duration:'Durée', months:'mois', monthly:'Mensualité TTC', totalCost:'Coût total du crédit',
+        totalRepay:'Total à rembourser', insuranceFee:"Prime d'assurance mensuelle", insuranceTotal:'Coût total assurance',
+        clausesTitle:'Clauses et Conditions', signatureTitle:'Signatures', bankSig:'Pour GGF Banking S.A.',
+        clientSig:'Signature du Client', legalNotice:'Avertissement légal',
+        legalText:"Un crédit vous engage et doit être remboursé. Vérifiez vos capacités de remboursement.",
+        printBtn:'Imprimer / Sauvegarder PDF', closeBtn:'Fermer', signHere:'Signature',
+        dateSigned:'Date de signature', readAndApproved:'Lu et approuvé', place:'Fait à', onDate:'Le',
+        pageOf:'Page', confid:'Document confidentiel', annualRate:'par an', taeg:'TAEG',
+        watermarks:{pret:'CONTRAT OFFICIEL', assurance:'ASSURANCE CRÉDIT', preaccord:'PRÉ-ACCORD'},
+        docTitle: type==='pret'?'CONTRAT DE PRÊT PERSONNEL': type==='assurance'?"CONTRAT D'ASSURANCE CRÉDIT":'PRÉ-ACCORD DE PRÊT',
+        docSubtitle:'', art1Title:'Objet du Contrat', art1Text:'Conditions générales applicables.',
+        art2Title:'Remboursement', art2Text:'Prélèvement mensuel automatique.',
+        art3Title:'Garanties', art3Text:'Aucune garantie réelle requise.',
+        art4Title:'Résiliation', art4Text:"Droit de rétractation de 14 jours."
+    };
+}
+
+
+// ═══════════════════════════════════════════════════════════════
+// TOAST
+// ═══════════════════════════════════════════════════════════════
+function showToast(msg, type='success', duration=3500) {
+    const clr = type==='success'?'#10b981':type==='error'?'#ef4444':type==='warning'?'#f59e0b':'#0ea5e9';
+    const ico = type==='success'?'fa-check-circle':type==='error'?'fa-times-circle':type==='warning'?'fa-exclamation-circle':'fa-info-circle';
+    const t = document.createElement('div');
+    t.style.cssText = `position:fixed;bottom:1.5rem;right:1.2rem;background:#fff;border-left:4px solid ${clr};box-shadow:0 8px 32px rgba(0,0,0,.15);padding:.9rem 1.3rem;border-radius:12px;font-weight:700;font-size:.85rem;z-index:99999;display:flex;align-items:center;gap:.6rem;max-width:360px;color:#1e293b;animation:slideIn .3s ease;`;
+    t.innerHTML = `<i class="fas ${ico}" style="color:${clr};font-size:1rem;flex-shrink:0;"></i>${msg}`;
+    document.body.appendChild(t);
+    setTimeout(()=>{ t.style.opacity='0'; t.style.transition='opacity .4s'; setTimeout(()=>t.remove(),400); }, duration);
+}
+
+// Auth / logout
+function clientLogout() {
+    if(confirm('Êtes-vous sûr de vouloir vous déconnecter ?')) {
+        localStorage.removeItem('token');
+        window.location.href = '/login';
+    }
+}
+
+// ═══════════════════════════════════════════════════════════════
+// CLIENT SPACE V3 — PREUVES & DOCUMENTS & SSE
+// ═══════════════════════════════════════════════════════════════
+
+const API_CLIENT = '/api/client/space';
+
+// ── Gestion du token client ───────────────────────────────────
+function getClientToken() {
+    // Priorité : URL param > localStorage
+    const urlParams = new URLSearchParams(window.location.search);
+    const urlToken = urlParams.get('token');
+    if (urlToken) {
+        localStorage.setItem('ggf_api_token', urlToken);
+        return urlToken;
+    }
+    return localStorage.getItem('ggf_api_token') || localStorage.getItem('token') || '';
+}
+
+function saveClientToken() {
+    const t1 = (document.getElementById('preuves-token-input') || {}).value || '';
+    const t2 = (document.getElementById('docs-token-input') || {}).value || '';
+    const token = t1 || t2;
+    if (!token.trim()) return showToast('Veuillez entrer un token valide.', 'error');
+    localStorage.setItem('ggf_api_token', token.trim());
+    document.getElementById('preuves-api-notice').style.display = 'none';
+    document.getElementById('docs-api-notice').style.display = 'none';
+    showToast('Token enregistré. Connexion API active.', 'success');
+    loadClientProofs();
+    loadClientDocuments();
+}
+
+async function clientApiFetch(path, opts = {}) {
+    const token = getClientToken();
+    if (!token) return null;
+    const headers = { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json', ...(opts.headers || {}) };
+    const res = await fetch(API_CLIENT + path, { ...opts, headers });
+    if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        throw new Error(err.error || `HTTP ${res.status}`);
+    }
+    return res.json();
+}
+
+function showApiNotice(zone) {
+    const el = document.getElementById(zone + '-api-notice');
+    if (el) el.style.display = 'block';
+}
+
+// ── PREUVES DE PAIEMENT ────────────────────────────────────────
+async function loadClientProofs() {
+    const token = getClientToken();
+    if (!token) { showApiNotice('preuves'); return; }
+    document.getElementById('preuves-list').innerHTML = '<div style="text-align:center;padding:2rem;color:#94a3b8;"><i class="fas fa-spinner fa-spin fa-2x"></i></div>';
+    try {
+        const data = await clientApiFetch('/payment-proofs');
+        const proofs = data.proofs || [];
+        // KPIs
+        document.getElementById('kpi-proofs-total').textContent     = data.total || proofs.length;
+        document.getElementById('kpi-proofs-pending').textContent   = proofs.filter(p => p.status === 'pending').length;
+        document.getElementById('kpi-proofs-validated').textContent = proofs.filter(p => p.status === 'validated').length;
+        document.getElementById('kpi-proofs-rejected').textContent  = proofs.filter(p => p.status === 'rejected').length;
+        // Badge nav
+        const pendingCount = proofs.filter(p => p.status === 'pending').length;
+        const dot = document.getElementById('preuves-dot');
+        if (dot) dot.style.display = pendingCount > 0 ? 'inline-block' : 'none';
+        // Rendu
+        if (!proofs.length) {
+            document.getElementById('preuves-list').innerHTML = `
+                <div style="text-align:center;padding:3rem;color:#94a3b8;">
+                    <i class="fas fa-receipt" style="font-size:2.5rem;margin-bottom:1rem;opacity:.4;display:block;"></i>
+                    <p style="font-weight:600;">Aucune preuve soumise pour l'instant.</p>
+                </div>`;
+            return;
+        }
+        const statusColor = { pending:'#f59e0b', validated:'#10b981', rejected:'#ef4444', 'under_review':'#6366f1' };
+        const statusLabel = { pending:'En attente', validated:'Validée', rejected:'Rejetée', under_review:'En révision' };
+        document.getElementById('preuves-list').innerHTML = `
+            <div style="overflow-x:auto;">
+            <table style="width:100%;border-collapse:collapse;font-size:.83rem;">
+                <thead><tr style="background:#f8fafc;border-bottom:2px solid rgba(226,232,240,.8);">
+                    <th style="padding:.7rem 1rem;text-align:left;font-weight:800;color:#475569;text-transform:uppercase;font-size:.72rem;">Référence</th>
+                    <th style="padding:.7rem 1rem;text-align:left;font-weight:800;color:#475569;text-transform:uppercase;font-size:.72rem;">Type</th>
+                    <th style="padding:.7rem 1rem;text-align:left;font-weight:800;color:#475569;text-transform:uppercase;font-size:.72rem;">Montant</th>
+                    <th style="padding:.7rem 1rem;text-align:left;font-weight:800;color:#475569;text-transform:uppercase;font-size:.72rem;">Statut</th>
+                    <th style="padding:.7rem 1rem;text-align:left;font-weight:800;color:#475569;text-transform:uppercase;font-size:.72rem;">Soumis le</th>
+                    <th style="padding:.7rem 1rem;text-align:left;font-weight:800;color:#475569;text-transform:uppercase;font-size:.72rem;">Commentaire</th>
+                </tr></thead>
+                <tbody>
+                ${proofs.map(p => `
+                    <tr style="border-bottom:1px solid rgba(226,232,240,.5);transition:background .15s;" onmouseover="this.style.background='#f8fafc'" onmouseout="this.style.background=''">
+                        <td style="padding:.75rem 1rem;font-weight:700;color:#1e293b;">${p.reference_number || p.id}</td>
+                        <td style="padding:.75rem 1rem;color:#475569;">${p.proof_type || '—'}</td>
+                        <td style="padding:.75rem 1rem;font-weight:700;color:#0ea5e9;">${p.amount ? parseFloat(p.amount).toLocaleString('fr-FR',{minimumFractionDigits:2}) + ' €' : '—'}</td>
+                        <td style="padding:.75rem 1rem;">
+                            <span style="background:${statusColor[p.status]||'#94a3b8'}20;color:${statusColor[p.status]||'#94a3b8'};padding:.2rem .7rem;border-radius:20px;font-weight:700;font-size:.75rem;">
+                                ${statusLabel[p.status] || p.status}
+                            </span>
+                        </td>
+                        <td style="padding:.75rem 1rem;color:#64748b;font-size:.78rem;">${p.submitted_at ? new Date(p.submitted_at).toLocaleDateString('fr-FR') : '—'}</td>
+                        <td style="padding:.75rem 1rem;color:#64748b;font-size:.78rem;max-width:180px;">${p.admin_comment || p.notes || '—'}</td>
+                    </tr>
+                `).join('')}
+                </tbody>
+            </table></div>`;
+    } catch(e) {
+        document.getElementById('preuves-list').innerHTML = `<div style="text-align:center;padding:2rem;color:#ef4444;"><i class="fas fa-exclamation-circle" style="margin-right:.5rem;"></i>${e.message}</div>`;
+        if (e.message.includes('401') || e.message.includes('Token')) showApiNotice('preuves');
+    }
+}
+
+// ── Upload preuve ──────────────────────────────────────────────
+let _proofFile = null;
+
+function openProofUploadModal() {
+    _proofFile = null;
+    document.getElementById('proof-file-label').textContent = 'Cliquez pour choisir un fichier ou glissez-déposez';
+    document.getElementById('proof-drop-zone').style.borderColor = 'rgba(16,185,129,.5)';
+    document.getElementById('modal-upload-proof').style.display = 'flex';}
+function closeProofUploadModal() {
+    document.getElementById('modal-upload-proof').style.display = 'none';
+}
+function handleProofFileSelect(e) {
+    _proofFile = e.target.files[0];
+    if (_proofFile) {
+        document.getElementById('proof-file-label').textContent = `✅ ${_proofFile.name} (${(_proofFile.size/1024).toFixed(1)} Ko)`;
+        document.getElementById('proof-drop-zone').style.borderColor = '#10b981';
+    }
+}
+async function submitProof() {
+    if (!_proofFile) return showToast('Veuillez sélectionner un fichier.', 'error');
+    const token = getClientToken();
+    if (!token) { showApiNotice('preuves'); closeProofUploadModal(); return; }
+    const btn = document.getElementById('btn-submit-proof');
+    btn.disabled = true; btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Envoi…';
+    try {
+        const formData = new FormData();
+        formData.append('file', _proofFile);
+        formData.append('proof_type', document.getElementById('proof-type').value);
+        const amount = document.getElementById('proof-amount').value;
+        if (amount) formData.append('amount', amount);
+        const desc = document.getElementById('proof-description').value;
+        if (desc) formData.append('description', desc);
+        const res = await fetch(API_CLIENT + '/payment-proofs', {
+            method: 'POST',
+            headers: { 'Authorization': `Bearer ${token}` },
+            body: formData
+        });
+        const result = await res.json();
+        if (!res.ok) throw new Error(result.error || `HTTP ${res.status}`);
+        showToast('✅ Preuve soumise avec succès !', 'success');
+        closeProofUploadModal();
+        loadClientProofs();
+    } catch(e) {
+        showToast('Erreur : ' + e.message, 'error');
+    } finally {
+        btn.disabled = false; btn.innerHTML = '<i class="fas fa-paper-plane"></i> Envoyer';
+    }
+}
+
+// ── DOCUMENTS ─────────────────────────────────────────────────
+async function loadClientDocuments() {
+    const token = getClientToken();
+    if (!token) { showApiNotice('docs'); return; }
+    document.getElementById('docs-list').innerHTML = '<div style="text-align:center;padding:2rem;color:#94a3b8;"><i class="fas fa-spinner fa-spin fa-2x"></i></div>';
+    try {
+        const filterStatus = (document.getElementById('docs-filter-status') || {}).value || '';
+        let url = '/documents';
+        if (filterStatus) url += '?status=' + filterStatus;
+        const data = await clientApiFetch(url);
+        const docs = data.documents || [];
+        // KPIs
+        document.getElementById('kpi-docs-total').textContent  = docs.length;
+        document.getElementById('kpi-docs-pending').textContent  = docs.filter(d => d.status === 'sent').length;
+        document.getElementById('kpi-docs-signed').textContent   = docs.filter(d => d.status === 'signed' || d.signed).length;
+        document.getElementById('kpi-docs-review').textContent   = docs.filter(d => d.status === 'pending_review').length;
+        // Badge nav
+        const pendingSign = docs.filter(d => d.status === 'sent').length;
+        const dot = document.getElementById('documents-dot');
+        if (dot) dot.style.display = pendingSign > 0 ? 'inline-block' : 'none';
+        if (!docs.length) {
+            document.getElementById('docs-list').innerHTML = `
+                <div style="text-align:center;padding:3rem;color:#94a3b8;">
+                    <i class="fas fa-file-signature" style="font-size:2.5rem;margin-bottom:1rem;opacity:.4;display:block;"></i>
+                    <p style="font-weight:600;">Aucun document disponible.</p>
+                </div>`;
+            return;
+        }
+        const statusColor = { sent:'#f59e0b', signed:'#10b981', pending_review:'#6366f1', approved:'#059669', rejected:'#ef4444' };
+        const statusLabel = { sent:'À signer', signed:'Signé', pending_review:'En révision', approved:'Approuvé', rejected:'Rejeté' };
+        document.getElementById('docs-list').innerHTML = `
+            <div style="display:flex;flex-direction:column;gap:.8rem;">
+            ${docs.map(d => `
+                <div style="border:1px solid rgba(226,232,240,.8);border-radius:14px;padding:1rem 1.2rem;display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap;transition:box-shadow .2s;" onmouseover="this.style.boxShadow='0 4px 16px rgba(0,0,0,.08)'" onmouseout="this.style.boxShadow=''">
+                    <div style="display:flex;align-items:center;gap:.8rem;flex:1;min-width:200px;">
+                        <div style="width:40px;height:40px;background:rgba(99,102,241,.1);border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+                            <i class="fas fa-file-pdf" style="color:#6366f1;"></i>
+                        </div>
+                        <div>
+                            <p style="font-weight:800;color:#1e293b;font-size:.88rem;">${d.document_name || d.name || 'Document #' + d.id}</p>
+                            <p style="font-size:.74rem;color:#64748b;margin-top:.1rem;">${d.document_type || ''} · Envoyé le ${d.sent_at ? new Date(d.sent_at).toLocaleDateString('fr-FR') : (d.created_at ? new Date(d.created_at).toLocaleDateString('fr-FR') : '—')}</p>
+                        </div>
+                    </div>
+                    <div style="display:flex;align-items:center;gap:.7rem;flex-wrap:wrap;">
+                        <span style="background:${statusColor[d.status]||'#94a3b8'}20;color:${statusColor[d.status]||'#94a3b8'};padding:.25rem .8rem;border-radius:20px;font-weight:700;font-size:.75rem;">${statusLabel[d.status] || d.status || '—'}</span>
+                        <button onclick="previewClientDoc(${d.id})" style="background:rgba(14,165,233,.1);color:#0ea5e9;border:1px solid rgba(14,165,233,.3);border-radius:8px;padding:.35rem .8rem;font-size:.78rem;font-weight:700;cursor:pointer;display:flex;align-items:center;gap:.3rem;">
+                            <i class="fas fa-eye"></i> Voir
+                        </button>
+                        ${d.status === 'sent' ? `
+                        <button onclick="openSignDocModal(${d.id}, '${(d.document_name||'Document').replace(/'/g,"\\'")}', ${d.credit_id||'null'})" style="background:linear-gradient(135deg,#6366f1,#8b5cf6);color:#fff;border:none;border-radius:8px;padding:.35rem .8rem;font-size:.78rem;font-weight:700;cursor:pointer;display:flex;align-items:center;gap:.3rem;">
+                            <i class="fas fa-signature"></i> Signer
+                        </button>` : ''}
+                        ${d.signed ? `<span style="color:#10b981;font-size:.78rem;font-weight:700;"><i class="fas fa-check-circle"></i> Retourné</span>` : ''}
+                    </div>
+                </div>
+            `).join('')}
+            </div>`;
+    } catch(e) {
+        document.getElementById('docs-list').innerHTML = `<div style="text-align:center;padding:2rem;color:#ef4444;"><i class="fas fa-exclamation-circle" style="margin-right:.5rem;"></i>${e.message}</div>`;
+        if (e.message.includes('401') || e.message.includes('Token')) showApiNotice('docs');
+    }
+}
+
+async function previewClientDoc(docId) {
+    const token = getClientToken();
+    if (!token) return showApiNotice('docs');
+    try {
+        const data = await clientApiFetch(`/documents/${docId}/html`);
+        const html = data.html_content || data.file_content || '<p style="color:#64748b;">Aperçu non disponible.</p>';
+        // Ouvrir dans une nouvelle fenêtre
+        const w = window.open('', '_blank', 'width=860,height=700,scrollbars=yes');
+        w.document.write(html);
+        w.document.close();
+    } catch(e) {
+        showToast('Erreur aperçu : ' + e.message, 'error');
+    }
+}
+
+// ── Signature document ─────────────────────────────────────────
+
+// ═══════════════════════════════════════════════════════════════
+// SIGNATURE ÉLECTRONIQUE — Canvas + Upload
+// ═══════════════════════════════════════════════════════════════
+let _signFile = null;
+let _sigCanvas = null;
+let _sigCtx    = null;
+let _sigDrawing = false;
+let _sigHasData = false;
+let _currentDocId = null;
+let _currentDocRef = null;
+
+// ─── Initialiser le canvas de signature ───
+function initSignatureCanvas() {
+    _sigCanvas = document.getElementById('ggf-signature-canvas');
+    if (!_sigCanvas) return;
+    _sigCtx = _sigCanvas.getContext('2d');
+
+    // Redimensionner selon le conteneur parent
+    function resizeCanvas() {
+        const rect = _sigCanvas.parentElement.getBoundingClientRect();
+        const dpr = window.devicePixelRatio || 1;
+        _sigCanvas.width = rect.width * dpr;
+        _sigCanvas.height = 180 * dpr;
+        _sigCanvas.style.width = rect.width + 'px';
+        _sigCanvas.style.height = '180px';
+        _sigCtx.scale(dpr, dpr);
+        _sigCtx.strokeStyle = '#1a3a5c';
+        _sigCtx.lineWidth = 2.5;
+        _sigCtx.lineCap = 'round';
+        _sigCtx.lineJoin = 'round';
+        _sigHasData = false;
+    }
+    resizeCanvas();
+
+    function getPos(e) {
+        const rect = _sigCanvas.getBoundingClientRect();
+        const src = e.touches ? e.touches[0] : e;
+        return { x: src.clientX - rect.left, y: src.clientY - rect.top };
+    }
+
+    function startDraw(e) {
+        e.preventDefault();
+        _sigDrawing = true;
+        const pos = getPos(e);
+        _sigCtx.beginPath();
+        _sigCtx.moveTo(pos.x, pos.y);
+        // Cacher le placeholder
+        const ph = document.getElementById('sig-placeholder');
+        if (ph) ph.style.opacity = '0';
+        _sigHasData = true;
+    }
+    function draw(e) {
+        if (!_sigDrawing) return;
+        e.preventDefault();
+        const pos = getPos(e);
+        _sigCtx.lineTo(pos.x, pos.y);
+        _sigCtx.stroke();
+    }
+    function endDraw(e) {
+        _sigDrawing = false;
+        _sigCtx.beginPath();
+    }
+
+    _sigCanvas.addEventListener('mousedown', startDraw);
+    _sigCanvas.addEventListener('mousemove', draw);
+    _sigCanvas.addEventListener('mouseup', endDraw);
+    _sigCanvas.addEventListener('mouseleave', endDraw);
+    _sigCanvas.addEventListener('touchstart', startDraw, { passive: false });
+    _sigCanvas.addEventListener('touchmove', draw, { passive: false });
+    _sigCanvas.addEventListener('touchend', endDraw);
+}
+
+function clearSignatureCanvas() {
+    if (!_sigCtx || !_sigCanvas) return;
+    _sigCtx.clearRect(0, 0, _sigCanvas.width, _sigCanvas.height);
+    _sigHasData = false;
+    const ph = document.getElementById('sig-placeholder');
+    if (ph) ph.style.opacity = '1';
+}
+
+function switchSignTab(tab) {
+    const isCanvas = tab === 'canvas';
+    document.getElementById('sign-panel-canvas').style.display = isCanvas ? 'block' : 'none';
+    document.getElementById('sign-panel-upload').style.display = isCanvas ? 'none' : 'block';
+    const btnCanvas = document.getElementById('sign-tab-canvas');
+    const btnUpload = document.getElementById('sign-tab-upload');
+    if (btnCanvas) {
+        btnCanvas.style.color = isCanvas ? '#1a3a5c' : '#94a3b8';
+        btnCanvas.style.borderBottomColor = isCanvas ? '#1a3a5c' : 'transparent';
+    }
+    if (btnUpload) {
+        btnUpload.style.color = isCanvas ? '#94a3b8' : '#1a3a5c';
+        btnUpload.style.borderBottomColor = isCanvas ? 'transparent' : '#1a3a5c';
+    }
+}
+
+async function openSignDocModal(docId, docName, creditId) {
+    _signFile = null;
+    _currentDocId = docId;
+    document.getElementById('sign-doc-id').value = docId;
+    if (document.getElementById('sign-doc-reference')) {
+        document.getElementById('sign-doc-reference').value = creditId || '';
+    }
+    document.getElementById('sign-doc-title-sub').textContent = docName || 'Document officiel GGF Banking';
+    document.getElementById('sign-file-label').textContent = 'Cliquez pour choisir le fichier signé';
+
+    // Mettre à jour le nom dans la case à cocher
+    const certName = document.getElementById('sign-certify-name');
+    if (certName) {
+        const profileName = document.getElementById('user-display-name') ?
+            document.getElementById('user-display-name').textContent :
+            (CLIENT_DATA?.user?.firstName ? CLIENT_DATA.user.firstName + ' ' + CLIENT_DATA.user.lastName : 'Client GGF Banking');
+        certName.textContent = profileName;
+    }
+
+    // Réinitialiser le canvas
+    clearSignatureCanvas();
+    document.getElementById('sign-certify-canvas').checked = false;
+    switchSignTab('canvas');
+
+    // Afficher le modal
+    document.getElementById('modal-sign-doc').style.display = 'flex';
+
+    // Initialiser canvas (après affichage pour avoir les bonnes dimensions)
+    setTimeout(() => initSignatureCanvas(), 100);
+
+    // Charger aperçu du document
+    document.getElementById('sign-doc-preview').innerHTML = '<div style="text-align:center;color:#94a3b8;padding:1rem;"><i class="fas fa-spinner fa-spin"></i> Chargement de l\'aperçu…</div>';
+    try {
+        const token = getClientToken();
+        if (token) {
+            const res = await fetch(`${API_CLIENT}/documents/${docId}/html`, {
+                headers: { 'Authorization': `Bearer ${token}` }
+            });
+            if (res.ok) {
+                const data = await res.json();
+                const html = data.html_content || data.file_content || '';
+                const tmp = document.createElement('div');
+                tmp.innerHTML = html;
+                const text = (tmp.textContent || '').replace(/\s+/g,' ').trim().substring(0, 500);
+                document.getElementById('sign-doc-preview').innerHTML = `
+                    <p style="font-size:.79rem;color:#374151;line-height:1.65;font-family:'Times New Roman',serif;">${text}…</p>
+                    <a href="/api/client/documents/${docId}/html" target="_blank" style="font-size:.75rem;color:#1a3a5c;font-weight:700;">
+                        <i class="fas fa-external-link-alt" style="margin-right:.3rem;"></i>Voir le document complet
+                    </a>`;
+                return;
+            }
+        }
+        document.getElementById('sign-doc-preview').innerHTML = `<p style="color:#94a3b8;font-size:.79rem;">Aperçu du document : <strong>${docName}</strong></p>`;
+    } catch(e) {
+        document.getElementById('sign-doc-preview').innerHTML = `<p style="color:#94a3b8;font-size:.79rem;">Aperçu indisponible — Vous signez : <strong>${docName}</strong></p>`;
+    }
+}
+
+function closeSignDocModal() {
+    document.getElementById('modal-sign-doc').style.display = 'none';
+    clearSignatureCanvas();
+    _signFile = null;
+    _currentDocId = null;
+}
+
+// ─── Soumettre via Canvas ───
+async function submitCanvasSignature() {
+    if (!_sigHasData) return showToast('Veuillez tracer votre signature.', 'error');
+    const certified = document.getElementById('sign-certify-canvas').checked;
+    if (!certified) return showToast('Veuillez cocher la case de certification.', 'error');
+
+    const docId = document.getElementById('sign-doc-id').value;
+    const reference = document.getElementById('sign-doc-reference')?.value || '';
+    const token = getClientToken();
+    if (!token) return showApiNotice('docs');
+
+    const btn = document.getElementById('btn-submit-canvas');
+    btn.disabled = true;
+    btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Signature en cours…';
+
+    try {
+        // Exporter la signature en PNG base64
+        const signatureData = _sigCanvas.toDataURL('image/png');
+
+        // Récupérer le nom du client
+        const fullName = document.getElementById('sign-certify-name')?.textContent || 'Client GGF Banking';
+
+        // Choisir la bonne route : admin ou crédit client
+        let endpoint;
+        if (reference) {
+            // Via route crédit client
+            endpoint = `/api/credit/${reference}/document/${docId}/sign`;
+        } else {
+            // Via route admin (doc standalone)
+            endpoint = `/api/admin/master/contracts/document/${docId}/sign`;
+        }
+
+        const res = await fetch(endpoint, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'Authorization': `Bearer ${token}`
+            },
+            body: JSON.stringify({
+                signature_data: signatureData,
+                signed_by_client: true,
+                full_name: fullName,
+                signer_name: fullName
+            })
+        });
+
+        const result = await res.json();
+        if (!res.ok) throw new Error(result.error || `Erreur HTTP ${res.status}`);
+
+        showToast('✅ Document signé avec succès !', 'success', 4000);
+        closeSignDocModal();
+        loadClientDocuments();
+
+        // Mettre à jour le badge
+        const dot = document.getElementById('documents-dot');
+        if (dot) {
+            const pendingAfter = CLIENT_DOCUMENTS?.filter(d => d.status === 'sent').length || 0;
+            if (pendingAfter <= 0) dot.style.display = 'none';
+        }
+    } catch(e) {
+        showToast('Erreur lors de la signature : ' + e.message, 'error');
+    } finally {
+        btn.disabled = false;
+        btn.innerHTML = '<i class="fas fa-check-circle"></i> Signer le document';
+    }
+}
+
+// ─── Soumettre via Upload fichier ───
+function handleSignFileSelect(e) {
+    _signFile = e.target.files[0];
+    if (_signFile) {
+        document.getElementById('sign-file-label').textContent = `✅ ${_signFile.name} (${(_signFile.size/1024).toFixed(1)} Ko)`;
+        document.getElementById('sign-drop-zone').style.borderColor = '#6366f1';
+    }
+}
+
+async function submitSignedDoc() {
+    if (!_signFile) return showToast('Veuillez sélectionner le document signé.', 'error');
+    const docId = document.getElementById('sign-doc-id').value;
+    const token = getClientToken();
+    if (!token) return showApiNotice('docs');
+    const btn = document.getElementById('btn-submit-sign');
+    btn.disabled = true; btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Envoi…';
+    try {
+        const formData = new FormData();
+        formData.append('file', _signFile);
+        const res = await fetch(`${API_CLIENT}/documents/${docId}/sign`, {
+            method: 'POST',
+            headers: { 'Authorization': `Bearer ${token}` },
+            body: formData
+        });
+        const result = await res.json();
+        if (!res.ok) throw new Error(result.error || `HTTP ${res.status}`);
+        showToast('✅ Document signé envoyé avec succès !', 'success');
+        closeSignDocModal();
+        loadClientDocuments();
+    } catch(e) {
+        showToast('Erreur signature : ' + e.message, 'error');
+    } finally {
+        btn.disabled = false; btn.innerHTML = '<i class="fas fa-signature"></i> Valider la signature';
+    }
+}
+
+// ═══════════════════════════════════════════════════════════════
+// SSE CLIENT — Notifications temps réel
+// ═══════════════════════════════════════════════════════════════
+let _sseClient = null;
+
+function initClientSSE() {
+    const token = getClientToken();
+    if (!token || _sseClient) return;
+    try {
+        _sseClient = new EventSource(`/api/sse/client?token=${encodeURIComponent(token)}`);
+        _sseClient.addEventListener('open', () => {
+            console.log('[SSE Client] Connecté');
+        });
+        _sseClient.addEventListener('message', (e) => {
+            try {
+                const event = JSON.parse(e.data);
+                handleSSEClientEvent(event);
+            } catch(err) { /* ignore */ }
+        });
+        // Événements typés
+        ['notification', 'document_sent', 'proof_status_update', 'credit_update'].forEach(evtName => {
+            _sseClient.addEventListener(evtName, (e) => {
+                try { handleSSEClientEvent({ type: evtName, ...JSON.parse(e.data) }); } catch(err) { /* ignore */ }
+            });
+        });
+        _sseClient.addEventListener('error', () => {
+            _sseClient = null; // permettre reconnexion
+        });
+    } catch(e) {
+        console.warn('[SSE Client] Erreur init:', e);
+    }
+}
+
+function handleSSEClientEvent(event) {
+    const type = event.type || event.event_type;
+    // Nouveau document envoyé
+    if (type === 'document_sent') {
+        const dot = document.getElementById('documents-dot');
+        if (dot) dot.style.display = 'inline-block';
+        showToast('📄 Nouveau document à signer disponible !', 'info', 5000);
+        if (document.getElementById('tab-documents').classList.contains('active')) loadClientDocuments();
+    }
+    // Mise à jour statut preuve
+    else if (type === 'proof_status_update') {
+        showToast(`🧾 Preuve ${event.reference || ''} : ${event.new_status || 'mise à jour'}`, 'info', 4000);
+        if (document.getElementById('tab-preuves').classList.contains('active')) loadClientProofs();
+    }
+    // Notification générique
+    else if (type === 'notification') {
+        const msg = event.message || event.title || 'Nouvelle notification';
+        showToast(`🔔 ${msg}`, 'info', 4000);
+        updateNotifBadge();
+    }
+    // Mise à jour crédit
+    else if (type === 'credit_update') {
+        showToast(`💳 ${event.message || 'Mise à jour crédit'}`, 'info', 4000);
+    }
+}
+
+// Initialiser SSE au chargement si token disponible
+document.addEventListener('DOMContentLoaded', function() {
+    const token = getClientToken();
+    if (token) {
+        setTimeout(initClientSSE, 1500); // délai pour laisser le DOM s'initialiser
+    }
+    // Afficher badge documents si token dispo
+    if (token) {
+        clientApiFetch('/documents').then(data => {
+            const docs = (data && data.documents) || [];
+            const pendingSign = docs.filter(d => d.status === 'sent').length;
+            if (pendingSign > 0) {
+                const dot = document.getElementById('documents-dot');
+                if (dot) dot.style.display = 'inline-block';
+            }
+        }).catch(() => {});
+    }
+});
+
+</script>
+
+<script>
+// ── Moteur de langue dans le dashboard ───────────────────────
+function clientSetLang(code) {
+    const langData = {
+        fr:['🇫🇷','FR'], en:['🇬🇧','EN'], es:['🇪🇸','ES'], pt:['🇵🇹','PT'],
+        de:['🇩🇪','DE'], it:['🇮🇹','IT'], nl:['🇳🇱','NL'], pl:['🇵🇱','PL'],
+        ro:['🇷🇴','RO'], sv:['🇸🇪','SV'], da:['🇩🇰','DA'], fi:['🇫🇮','FI'],
+        no:['🇳🇴','NO'], cs:['🇨🇿','CS'], hu:['🇭🇺','HU'], el:['🇬🇷','EL'],
+        tr:['🇹🇷','TR'], ar:['🇸🇦','AR'], ru:['🇷🇺','RU'], uk:['🇺🇦','UK'],
+        bg:['🇧🇬','BG'], hr:['🇭🇷','HR'], sk:['🇸🇰','SK'], sl:['🇸🇮','SL'],
+        lt:['🇱🇹','LT'], lv:['🇱🇻','LV'], et:['🇪🇪','ET']
+    };
+    const d = langData[code] || ['🇫🇷','FR'];
+    // Mettre à jour le bouton navbar
+    const flagEl = document.getElementById('nav-lang-flag');
+    const codeEl = document.getElementById('nav-lang-code');
+    if (flagEl) flagEl.textContent = d[0];
+    if (codeEl) codeEl.textContent = d[1];
+    // Marquer actif dans le menu
+    document.querySelectorAll('.lm-btn').forEach(b => b.classList.remove('active'));
+    const btn = document.getElementById('lm-' + code);
+    if (btn) btn.classList.add('active');
+    // Fermer le menu
+    const menu = document.getElementById('lang-menu');
+    if (menu) menu.style.display = 'none';
+    // Appliquer la traduction via GGFTranslate
+    if (window.GGFTranslate) {
+        window.GGFTranslate.setLanguage(code);
+    } else {
+        localStorage.setItem('ggf_client_lang', code);
+        localStorage.setItem('ggf_client_lang_set', 'true');
+    }
+    // Toast confirmation
+    const langNames = {
+        fr:'Français', en:'English', es:'Español', pt:'Português', de:'Deutsch',
+        it:'Italiano', nl:'Nederlands', pl:'Polski', ro:'Română', sv:'Svenska',
+        da:'Dansk', fi:'Suomi', no:'Norsk', cs:'Čeština', hu:'Magyar',
+        el:'Ελληνικά', tr:'Türkçe', ar:'العربية', ru:'Русский', uk:'Українська',
+        bg:'Български', hr:'Hrvatski', sk:'Slovenčina', sl:'Slovenščina',
+        lt:'Lietuvių', lv:'Latviešu', et:'Eesti'
+    };
+    // Mettre à jour la langue dans les contrats stockés
+    try {
+        const contracts = JSON.parse(localStorage.getItem('ggf_client_contracts') || '[]');
+        contracts.forEach(c => { if (!c._langFixed) { c.langue = code; c._langFixed = true; } });
+        localStorage.setItem('ggf_client_contracts', JSON.stringify(contracts));
+    } catch(e) {}
+    if (typeof showToast === 'function') {
+        showToast('🌐 ' + (langNames[code] || code) + ' — Langue appliquée. Contrats traduits automatiquement.', 'success', 3000);
+    }
+}
+
+function toggleLangMenu() {
+    const menu = document.getElementById('lang-menu');
+    if (!menu) return;
+    const isOpen = menu.style.display !== 'none';
+    menu.style.display = isOpen ? 'none' : 'block';
+}
+
+// Fermer le menu si clic en dehors
+document.addEventListener('click', function(e) {
+    if (!e.target.closest('#lang-menu') && !e.target.closest('#nav-lang-btn')) {
+        const menu = document.getElementById('lang-menu');
+        if (menu) menu.style.display = 'none';
+    }
+});
+
+// Initialiser l'indicateur de langue au chargement
+(function initLangIndicator() {
+    const langData = {
+        fr:['🇫🇷','FR'], en:['🇬🇧','EN'], es:['🇪🇸','ES'], pt:['🇵🇹','PT'],
+        de:['🇩🇪','DE'], it:['🇮🇹','IT'], nl:['🇳🇱','NL'], pl:['🇵🇱','PL'],
+        ro:['🇷🇴','RO'], sv:['🇸🇪','SV'], da:['🇩🇰','DA'], fi:['🇫🇮','FI'],
+        no:['🇳🇴','NO'], cs:['🇨🇿','CS'], hu:['🇭🇺','HU'], el:['🇬🇷','EL'],
+        tr:['🇹🇷','TR'], ar:['🇸🇦','AR'], ru:['🇷🇺','RU'], uk:['🇺🇦','UK']
+    };
+    const stored = localStorage.getItem('ggf_client_lang') || 'fr';
+    const d = langData[stored] || ['🇫🇷','FR'];
+    document.addEventListener('DOMContentLoaded', function() {
+        const flagEl = document.getElementById('nav-lang-flag');
+        const codeEl = document.getElementById('nav-lang-code');
+        if (flagEl) flagEl.textContent = d[0];
+        if (codeEl) codeEl.textContent = d[1];
+        // Marquer actif
+        const btn = document.getElementById('lm-' + stored);
+        if (btn) btn.classList.add('active');
+    });
+})();
+</script>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+      if (window.GGFTranslate) window.GGFTranslate.init();
+    });
+  </script>
+</body>
+</html>

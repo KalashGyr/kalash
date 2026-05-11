@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="fr" id="html-root">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FAQ - GGF Banking</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script>tailwind.config = {theme: {extend: {colors: {'ggf': '#0A2F5C','gold': '#D4A017'}}}}</script>
+    <style>body {background: var(--gradient-primary);}</style>
+
+    <!-- GGF i18n: pages-i18n + auto-translate -->
+    <script src="/static/pages-i18n.js"></script>
+    <script src="/static/ggf-auto-translate.js"></script>
+    <link rel="stylesheet" href="/static/ggf-unified.css">
+    <script src="/static/csrf.js"></script>
+</head>
+<body class="min-h-screen text-white">
+    <nav class="bg-white/10 backdrop-blur-md border-b border-white/20">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <a href="/landing" class="flex items-center gap-3">
+                    <img src="/static/img/logo-ggf.png" alt="GGF" class="h-10 w-10 rounded-xl shadow-lg">
+                    <div><span class="font-bold text-xl">GGF</span><span class="text-yellow-300 text-xs block">Global Group Finance</span></div>
+                </a>
+                <div class="flex gap-4">
+                    <a href="/login" class="px-6 py-2 text-white hover:text-yellow-300 transition"><span data-t="nav.login">Connexion</span></a>
+                    <a href="/register" class="px-6 py-2 bg-gradient-to-r from-gold to-yellow-300 text-ggf rounded-lg font-semibold"><span data-t="nav.open_account">Ouvrir un compte</span></a>
+                </div>
+            </div>
+        </div>
+    </nav>
+    <section class="py-20">
+        <div class="max-w-4xl mx-auto px-4">
+            <div class="text-center mb-12">
+                <h1 class="text-5xl font-bold mb-4" data-t="faq.title">Questions Fréquentes (FAQ)</h1>
+                <p class="text-blue-200" data-t="faq.subtitle">Les réponses aux questions les plus posées par nos clients.</p>
+            </div>
+            <div class="bg-white/10 backdrop-blur-sm rounded-2xl p-8 border border-white/20 mb-4">
+                <h3 class="text-xl font-bold mb-3" data-t="faq.q1">💳 Quelle carte reçois-je à l'ouverture ?</h3>
+                <p class="text-blue-200" data-t="faq.a1">Vous recevez une <strong>carte virtuelle Visa gratuite</strong> immédiatement après validation de votre compte. Elle est utilisable pour tous vos paiements en ligne.</p>
+            </div>
+            <div class="bg-white/10 backdrop-blur-sm rounded-2xl p-8 border border-white/20 mb-4">
+                <h3 class="text-xl font-bold mb-3" data-t="faq.q2">⏱ Combien de temps prend l'ouverture ?</h3>
+                <p class="text-blue-200" data-t="faq.a2">L'inscription prend 2 minutes. La vérification KYC prend généralement <strong>moins de 24 heures</strong>. Vous recevez une notification par email dès que votre compte est activé.</p>
+            </div>
+            <div class="bg-white/10 backdrop-blur-sm rounded-2xl p-8 border border-white/20 mb-4">
+                <h3 class="text-xl font-bold mb-3" data-t="faq.q3">💰 Quels sont les frais ?</h3>
+                <p class="text-blue-200" data-t="faq.a3">• <strong>Ouverture</strong> : 25€ (unique)<br>• <strong>Maintenance</strong> : 9,99€/mois<br>• <strong>Virements SEPA</strong> : Gratuits et illimités<br>• <strong>Carte virtuelle</strong> : Gratuite<br>• <strong>Carte physique</strong> : 5€ (Classic) ou 15€ (Gold)</p>
+            </div>
+            <div class="bg-white/10 backdrop-blur-sm rounded-2xl p-8 border border-white/20 mb-4">
+                <h3 class="text-xl font-bold mb-3" data-t="faq.q4">🌍 Dans quels pays puis-je utiliser ma carte ?</h3>
+                <p class="text-blue-200" data-t="faq.a4">Votre carte Visa est acceptée dans <strong>plus de 220 pays</strong>. Les paiements en ligne sont possibles partout. Les retraits DAB sont disponibles dans le monde entier (frais variables selon le pays).</p>
+            </div>
+            <div class="bg-white/10 backdrop-blur-sm rounded-2xl p-8 border border-white/20 mb-4">
+                <h3 class="text-xl font-bold mb-3" data-t="faq.q5">🔒 Comment est sécurisé mon compte ?</h3>
+                <p class="text-blue-200" data-t="faq.a5">Nous utilisons :<br>• <strong>Authentification à 2 facteurs (2FA)</strong> obligatoire<br>• <strong>Cryptage bancaire AES-256</strong><br>• <strong>Notifications en temps réel</strong> pour chaque transaction<br>• <strong>Blocage instantané</strong> de la carte depuis l'app<br>• <strong>Protection 3D Secure</strong> pour les paiements en ligne</p>
+            </div>
+            <div class="bg-white/10 backdrop-blur-sm rounded-2xl p-8 border border-white/20 mb-4">
+                <h3 class="text-xl font-bold mb-3" data-t="faq.q6">📱 Y a-t-il une application mobile ?</h3>
+                <p class="text-blue-200" data-t="faq.a6">Actuellement, toute la gestion se fait via notre <strong>interface web responsive</strong> accessible depuis n'importe quel appareil. Une application mobile iOS et Android est en développement pour 2026.</p>
+            </div>
+            <div class="bg-white/10 backdrop-blur-sm rounded-2xl p-8 border border-white/20">
+                <h3 class="text-xl font-bold mb-3" data-t="faq.q7">📞 Comment contacter le support ?</h3>
+                <p class="text-blue-200" data-t="faq.a7">Support disponible <strong>24/7</strong> :<br>• Email : <a href="mailto:support@ggf-group.com" class="text-yellow-300 underline">support@ggf-group.com</a><br>• Téléphone : <a href="tel:+33176634159" class="text-yellow-300 underline">+33 1 76 63 41 59</a><br>• Chat en direct : depuis votre espace client</p>
+            </div>
+            <div class="text-center mt-12">
+                <p class="text-blue-200 mb-4" data-t="faq.no_answer">Vous ne trouvez pas la réponse ?</p>
+                <a href="/support-contact" class="inline-block px-8 py-4 bg-gradient-to-r from-gold to-yellow-300 text-ggf rounded-xl font-bold hover:shadow-lg transition"><span data-t="faq.contact_btn">Contactez-nous</span></a>
+            </div>
+        </div>
+    </section>
+    <footer class="bg-ggf/50 backdrop-blur-sm text-white py-12 border-t border-white/20">
+        <div class="max-w-7xl mx-auto px-4 text-center">
+            <p class="text-blue-200"><span data-t="footer.copyright">© 2014–2026 Global Group Finance. Tous droits réservés.</span></p>
+        </div>
+    </footer>
+
+  <script>
+    /* GGF i18n v3 — traduction en temps réel au changement de langue */
+    window.addEventListener('ggfLangChanged', function (e) {
+      if (window.GGFTranslate) window.GGFTranslate._translateDOM(e.detail.lang);
+    });
+  </script>
+</body>
+</html>

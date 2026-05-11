@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="fr" id="html-root">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GGF Banking</title>
+    <link rel="stylesheet" href="/static/ggf-unified.css">
+    <script src="https://cdn.tailwindcss.com"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="/static/js/ggf-animations.js" defer></script>
+    <script src="/static/csrf.js"></script>
+</head>
+<body class="min-h-screen">
+    <nav class="bg-white/10 backdrop-blur-md border-b border-white/20">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <a href="/landing" class="flex items-center gap-3">
+                    <img src="/static/img/logo-ggf.png" alt="GGF" class="h-10 w-10 rounded-xl shadow-lg">
+                    <div>
+                        <span class="font-bold text-xl text-white">GGF</span>
+                        <span class="text-yellow-300 text-xs block">Global Group Finance</span>
+                    </div>
+                </a>
+                <div class="flex gap-4">
+                    <a href="/login" class="px-6 py-2 text-white hover:text-yellow-300 transition"><span data-t="nav.login">Connexion</span></a>
+                    <a href="/register" class="px-6 py-2 bg-gradient-to-r from-gold to-yellow-300 text-ggf rounded-lg font-semibold hover:shadow-lg transition"><span data-t="nav.open_account">Ouvrir un compte</span></a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <section class="py-20 text-white">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-16">
+                <div class="inline-block p-4 bg-white/10 backdrop-blur-sm rounded-2xl mb-6">
+                    <i class="fas fa-credit-card text-6xl text-yellow-300"></i>
+                </div>
+                <h1 class="text-5xl font-bold mb-6" data-t="prod.cards.title">Cartes Bancaires GGF</h1>
+                <p class="text-xl text-blue-200 max-w-3xl mx-auto" data-t="prod.cards.subtitle">Carte virtuelle Visa incluse dès l'ouverture.</p>
+            </div>
+
+            <div class="grid md:grid-cols-3 gap-8 mb-16">
+                <!-- Virtuelle -->
+                <div class="card-3d group">
+                    <div class="card-inner bg-gradient-to-br from-blue-900 to-blue-700 rounded-2xl p-8 shadow-2xl border-2 border-blue-400/50 hover:border-yellow-300 transition">
+                        <div class="mb-6 flex justify-between items-start">
+                            <i class="fas fa-shield-alt text-4xl text-yellow-300"></i>
+                            <span class="px-3 py-1 bg-yellow-300 text-ggf text-xs font-bold rounded-full" data-t="card.virtual.badge">INSTANT</span>
+                        </div>
+                        <h3 class="text-2xl font-bold mb-4" data-t="card.virtual.title">Carte Virtuelle</h3>
+                        <div class="text-4xl font-bold text-yellow-300 mb-6">10€</div>
+                        <ul class="space-y-3 text-sm">
+                            <li><i class="fas fa-check text-yellow-300 mr-2"></i><span data-t="card.virtual.li1">Disponible instantanément</span></li>
+                            <li><i class="fas fa-check text-yellow-300 mr-2"></i><span data-t="card.virtual.li2">Paiements en ligne sécurisés</span></li>
+                            <li><i class="fas fa-check text-yellow-300 mr-2"></i><span data-t="card.virtual.li3">Numéro, CVV, date d'expiration</span></li>
+                            <li><i class="fas fa-check text-yellow-300 mr-2"></i><span data-t="card.virtual.li4">Activation/désactivation à la demande</span></li>
+                            <li><i class="fas fa-check text-yellow-300 mr-2"></i><span data-t="card.virtual.li5">Notifications en temps réel</span></li>
+                        </ul>
+                        <div class="mt-8">
+                            <a href="/register" class="block text-center py-3 bg-yellow-300 text-ggf rounded-lg font-bold hover:bg-yellow-400 transition" data-t="card.order">Commander</a>
+                        </div>
+                    </div>
+                </div>
+                <!-- Physique -->
+                <div class="card-3d group">
+                    <div class="card-inner bg-gradient-to-br from-gray-800 to-gray-600 rounded-2xl p-8 shadow-2xl border-2 border-gray-400/50 hover:border-yellow-300 transition">
+                        <div class="mb-6 flex justify-between items-start">
+                            <i class="fas fa-credit-card text-4xl text-yellow-300"></i>
+                            <span class="px-3 py-1 bg-gray-600 text-white text-xs font-bold rounded-full" data-t="card.physical.badge">7 JOURS</span>
+                        </div>
+                        <h3 class="text-2xl font-bold mb-4" data-t="card.physical.title">Carte Physique</h3>
+                        <div class="text-4xl font-bold text-yellow-300 mb-6">15€</div>
+                        <ul class="space-y-3 text-sm">
+                            <li><i class="fas fa-check text-yellow-300 mr-2"></i><span data-t="card.physical.li1">Livrée sous 7 jours ouvrés</span></li>
+                            <li><i class="fas fa-check text-yellow-300 mr-2"></i><span data-t="card.physical.li2">Paiements sans contact</span></li>
+                            <li><i class="fas fa-check text-yellow-300 mr-2"></i><span data-t="card.physical.li3">Retraits dans 220 pays</span></li>
+                            <li><i class="fas fa-check text-yellow-300 mr-2"></i><span data-t="card.physical.li4">Design personnalisable</span></li>
+                            <li><i class="fas fa-check text-yellow-300 mr-2"></i><span data-t="card.physical.li5">Puce EMV sécurisée</span></li>
+                        </ul>
+                        <div class="mt-8">
+                            <a href="/register" class="block text-center py-3 bg-yellow-300 text-ggf rounded-lg font-bold hover:bg-yellow-400 transition" data-t="card.order">Commander</a>
+                        </div>
+                    </div>
+                </div>
+                <!-- Gold -->
+                <div class="card-3d group">
+                    <div class="card-inner bg-gradient-to-br from-gold to-yellow-600 rounded-2xl p-8 shadow-2xl border-2 border-yellow-300 transform scale-105 hover:scale-110 transition-all">
+                        <div class="mb-6 flex justify-between items-start">
+                            <i class="fas fa-gem text-4xl text-ggf"></i>
+                            <div class="text-center">
+                                <div class="inline-block px-3 py-1 bg-ggf text-white text-xs font-bold rounded-full mb-1" data-t="card.gold.badge">PREMIUM</div>
+                                <div class="text-xs text-ggf font-semibold">⭐ VIP</div>
+                            </div>
+                        </div>
+                        <h3 class="text-2xl font-bold mb-4 text-ggf" data-t="card.gold.title">Carte Gold</h3>
+                        <div class="text-4xl font-bold text-ggf mb-6">25€</div>
+                        <ul class="space-y-3 text-sm text-ggf">
+                            <li><i class="fas fa-check mr-2"></i><span data-t="card.gold.li1">Tous les avantages Classic</span></li>
+                            <li><i class="fas fa-check mr-2"></i><span data-t="card.gold.li2">Assurance voyage mondiale</span></li>
+                            <li><i class="fas fa-check mr-2"></i><span data-t="card.gold.li3">Assistance premium 24/7</span></li>
+                            <li><i class="fas fa-check mr-2"></i><span data-t="card.gold.li4">Plafonds élevés</span></li>
+                            <li><i class="fas fa-check mr-2"></i><span data-t="card.gold.li5">Lounge aéroport</span></li>
+                        </ul>
+                        <div class="mt-8">
+                            <a href="/register" class="block text-center py-3 bg-ggf text-white rounded-lg font-bold hover:bg-blue-900 transition" data-t="card.order">Commander</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-white/10 backdrop-blur-sm rounded-2xl p-10 border border-white/20 mb-16">
+                <h2 class="text-3xl font-bold mb-8 text-center" data-t="card.features.title">Fonctionnalités Intelligentes</h2>
+                <div class="grid md:grid-cols-2 gap-6">
+                    <div class="flex items-start gap-4">
+                        <div class="w-12 h-12 bg-gradient-to-br from-gold to-yellow-300 rounded-lg flex items-center justify-center flex-shrink-0"><i class="fas fa-lock text-xl text-ggf"></i></div>
+                        <div>
+                            <h4 class="font-bold text-lg mb-2" data-t="card.f1.title">Blocage Instantané</h4>
+                            <p class="text-blue-200" data-t="card.f1.desc">Bloquez ou débloquez votre carte en un clic depuis l'app.</p>
+                        </div>
+                    </div>
+                    <div class="flex items-start gap-4">
+                        <div class="w-12 h-12 bg-gradient-to-br from-gold to-yellow-300 rounded-lg flex items-center justify-center flex-shrink-0"><i class="fas fa-bell text-xl text-ggf"></i></div>
+                        <div>
+                            <h4 class="font-bold text-lg mb-2" data-t="card.f2.title">Notifications en temps réel</h4>
+                            <p class="text-blue-200" data-t="card.f2.desc">Recevez une alerte pour chaque transaction. SMS, email et push instantanés.</p>
+                        </div>
+                    </div>
+                    <div class="flex items-start gap-4">
+                        <div class="w-12 h-12 bg-gradient-to-br from-gold to-yellow-300 rounded-lg flex items-center justify-center flex-shrink-0"><i class="fas fa-chart-line text-xl text-ggf"></i></div>
+                        <div>
+                            <h4 class="font-bold text-lg mb-2" data-t="card.f3.title">Gestion des plafonds</h4>
+                            <p class="text-blue-200" data-t="card.f3.desc">Définissez vos propres limites de paiement et de retrait.</p>
+                        </div>
+                    </div>
+                    <div class="flex items-start gap-4">
+                        <div class="w-12 h-12 bg-gradient-to-br from-gold to-yellow-300 rounded-lg flex items-center justify-center flex-shrink-0"><i class="fas fa-globe text-xl text-ggf"></i></div>
+                        <div>
+                            <h4 class="font-bold text-lg mb-2" data-t="card.f4.title">Paiements internationaux</h4>
+                            <p class="text-blue-200" data-t="card.f4.desc">Payez dans plus de 150 devises avec des frais de change compétitifs.</p>
+                        </div>
+                    </div>
+                    <div class="flex items-start gap-4">
+                        <div class="w-12 h-12 bg-gradient-to-br from-gold to-yellow-300 rounded-lg flex items-center justify-center flex-shrink-0"><i class="fas fa-mobile-alt text-xl text-ggf"></i></div>
+                        <div>
+                            <h4 class="font-bold text-lg mb-2" data-t="card.f5.title">Apple Pay &amp; Google Pay</h4>
+                            <p class="text-blue-200" data-t="card.f5.desc">Ajoutez votre carte à votre wallet mobile. Paiements sans contact depuis votre téléphone.</p>
+                        </div>
+                    </div>
+                    <div class="flex items-start gap-4">
+                        <div class="w-12 h-12 bg-gradient-to-br from-gold to-yellow-300 rounded-lg flex items-center justify-center flex-shrink-0"><i class="fas fa-shield-virus text-xl text-ggf"></i></div>
+                        <div>
+                            <h4 class="font-bold text-lg mb-2" data-t="card.f6.title">Protection 3D Secure</h4>
+                            <p class="text-blue-200" data-t="card.f6.desc">Tous vos paiements en ligne sont protégés par double authentification.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mt-16 text-center">
+                <a href="/register" class="inline-block px-12 py-5 bg-gradient-to-r from-gold to-yellow-300 text-ggf rounded-xl font-bold text-xl hover:shadow-lg transition" data-t="card.cta">Obtenir ma carte gratuite</a>
+                <p class="text-blue-200 mt-4" data-t="card.cta.note">Carte virtuelle disponible instantanément • Sans engagement</p>
+            </div>
+        </div>
+    </section>
+
+    <footer class="bg-ggf/50 backdrop-blur-sm text-white py-12 border-t border-white/20">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+            <p class="text-blue-200"><span data-t="footer.copyright">© 2014–2026 Global Group Finance. Tous droits réservés.</span></p>
+            <div class="mt-4 flex justify-center gap-6">
+                <a href="/landing" class="text-blue-200 hover:text-yellow-300 transition"><span data-t="nav.home">Accueil</span></a>
+                <a href="/legal-cgu" class="text-blue-200 hover:text-yellow-300 transition"><span data-t="nav.cgu">CGU</span></a>
+                <a href="/support-contact" class="text-blue-200 hover:text-yellow-300 transition"><span data-t="nav.contact">Contact</span></a>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        window.addEventListener('ggfLangChanged', function (e) {
+            if (window.GGFTranslate) window.GGFTranslate._translateDOM(e.detail.lang);
+        });
+    </script>
+</body>
+</html>

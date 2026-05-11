@@ -1,0 +1,678 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Crédit Rapide 2001 — Comparaison des taux — Partenaire GGF Banking</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        * { box-sizing: border-box; }
+        body { font-family: 'Inter', sans-serif; background: #f0f4f8; min-height: 100vh; margin: 0; }
+
+        /* Header gradient violet */
+        .page-header {
+            background: linear-gradient(135deg, #1e0546 0%, #3b0764 30%, #6d28d9 65%, #8b5cf6 100%);
+        }
+
+        /* Rate cards */
+        .rate-card {
+            background: white; border-radius: 20px; overflow: hidden;
+            border: 2px solid #e2e8f0; transition: all 0.3s;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06); position: relative;
+        }
+        .rate-card:hover { transform: translateY(-6px); }
+        .rate-card.best { border-color: #22c55e; box-shadow: 0 8px 30px rgba(34,197,94,0.2); }
+        .rate-card.standard { border-color: #8b5cf6; box-shadow: 0 8px 30px rgba(139,92,246,0.15); }
+        .rate-card.risk { border-color: #f97316; box-shadow: 0 8px 30px rgba(249,115,22,0.15); }
+
+        /* Best badge */
+        .best-badge {
+            position: absolute; top: -1px; right: 20px;
+            background: linear-gradient(135deg,#22c55e,#16a34a);
+            color: white; font-size: 0.65rem; font-weight: 800;
+            padding: 4px 12px; border-radius: 0 0 10px 10px;
+            text-transform: uppercase; letter-spacing: 0.06em;
+        }
+
+        /* Rate big display */
+        .rate-big {
+            font-size: 3.5rem; font-weight: 900; line-height: 1;
+        }
+        .rate-label {
+            font-size: 0.75rem; font-weight: 700; opacity: 0.7; margin-top: 2px;
+        }
+
+        /* Simulator */
+        .sim-box {
+            background: linear-gradient(135deg,#f5f3ff,#ede9fe);
+            border: 2px solid #ddd6fe; border-radius: 20px; padding: 28px;
+        }
+        .sim-result {
+            font-size: 2.2rem; font-weight: 900; line-height: 1;
+        }
+
+        /* Slider */
+        input[type=range] { -webkit-appearance: none; width: 100%; height: 7px; border-radius: 4px; outline: none; cursor: pointer; }
+        input[type=range].purple { background: linear-gradient(to right, #8b5cf6 0%, #8b5cf6 var(--val, 50%), #e2e8f0 var(--val, 50%), #e2e8f0 100%); }
+        input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 22px; height: 22px; border-radius: 50%; background: #8b5cf6; cursor: pointer; box-shadow: 0 2px 8px rgba(139,92,246,0.4); border: 2px solid white; }
+
+        /* Table */
+        .offers-table { width: 100%; border-collapse: separate; border-spacing: 0; }
+        .offers-table th { padding: 13px 18px; font-size: 0.73rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.07em; background: #f8fafc; }
+        .offers-table td { padding: 13px 18px; font-size: 0.83rem; border-bottom: 1px solid #f1f5f9; vertical-align: middle; }
+        .offers-table tr:last-child td { border-bottom: none; }
+        .offers-table tr:hover td { background: #faf5ff; }
+        .offers-table td.best-col { background: rgba(34,197,94,0.04); }
+        .rate-tag { display: inline-flex; align-items: center; gap: 5px; padding: 4px 12px; border-radius: 20px; font-size: 0.75rem; font-weight: 700; }
+
+        /* Profile selector */
+        .profile-btn {
+            padding: 10px 20px; border-radius: 12px; border: 2px solid #e2e8f0;
+            background: white; font-size: 0.82rem; font-weight: 700;
+            cursor: pointer; transition: all 0.2s; color: #374151;
+        }
+        .profile-btn.active { border-color: #8b5cf6; background: #f5f3ff; color: #6d28d9; }
+        .profile-btn:hover:not(.active) { border-color: #ddd6fe; background: #fafafe; }
+
+        /* GGF comparison card */
+        .ggf-compare {
+            background: linear-gradient(135deg,#f0f9ff,#e0f2fe);
+            border: 2px solid #bae6fd; border-radius: 20px; padding: 24px;
+        }
+
+        /* Info badge */
+        .info-alert {
+            display: flex; gap: 12px; padding: 14px 18px; border-radius: 14px;
+            font-size: 0.82rem; line-height: 1.6;
+        }
+
+        @keyframes fadeInUp { from { opacity:0; transform:translateY(20px); } to { opacity:1; transform:translateY(0); } }
+        .fade-in { animation: fadeInUp 0.4s ease forwards; opacity: 0; }
+        .d1 { animation-delay: 0.1s; } .d2 { animation-delay: 0.2s; } .d3 { animation-delay: 0.3s; }
+
+        @media (max-width: 768px) {
+            .rate-big { font-size: 2.8rem !important; }
+            .rates-grid { grid-template-columns: 1fr !important; }
+        }
+    </style>
+    <!-- GGF i18n: pages-i18n + auto-translate -->
+    <script src="/static/pages-i18n.js"></script>
+    <script src="/static/ggf-auto-translate.js"></script>
+    <link rel="stylesheet" href="/static/ggf-unified.css">
+    <script src="/static/csrf.js"></script>
+</head>
+<body>
+  <div id="google_translate_element" style="position:absolute;left:-9999px;top:-9999px;width:0;height:0;overflow:hidden;opacity:0;pointer-events:none;" aria-hidden="true"></div>
+
+<!-- ═══════════════════════════════════════════════════════════════════ -->
+<!--  HEADER                                                            -->
+<!-- ═══════════════════════════════════════════════════════════════════ -->
+<header class="page-header">
+    <nav style="max-width:1152px;margin:0 auto;padding:16px 24px;display:flex;align-items:center;justify-content:space-between;">
+        <a href="/credit-application" style="display:flex;align-items:center;gap:12px;text-decoration:none;color:white;">
+            <div style="width:42px;height:42px;border-radius:14px;background:rgba(255,255,255,0.15);border:1px solid rgba(255,255,255,0.3);display:flex;align-items:center;justify-content:center;">
+                <i class="fas fa-arrow-left" style="font-size:14px;"></i>
+            </div>
+            <div>
+                <div style="font-weight:900;font-size:0.95rem;">GGF Banking</div>
+                <div style="font-size:0.7rem;color:rgba(196,181,253,0.9);">Retour — Choix du crédit</div>
+            </div>
+        </a>
+        <div style="display:flex;align-items:center;gap:8px;">
+            <div style="padding:6px 14px;border-radius:50px;background:rgba(255,255,255,0.12);border:1px solid rgba(255,255,255,0.2);color:white;font-size:0.72rem;font-weight:700;display:flex;align-items:center;gap:6px;">
+                <span style="width:7px;height:7px;border-radius:50%;background:#a78bfa;"></span>
+                Partenaire officiel GGF Banking
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero -->
+    <div style="max-width:1152px;margin:0 auto;padding:20px 24px 50px;text-align:center;">
+        <div style="display:inline-flex;align-items:center;gap:8px;padding:6px 18px;border-radius:50px;background:rgba(255,255,255,0.1);border:1px solid rgba(255,255,255,0.2);color:white;font-size:0.75rem;font-weight:700;margin-bottom:20px;">
+            <span style="width:7px;height:7px;border-radius:50%;background:#a78bfa;"></span>
+            Crédit Rapide 2001 — Partenaire officiel GGF Banking
+        </div>
+        <h1 style="font-size:2.8rem;font-weight:900;color:white;margin-bottom:12px;line-height:1.1;">
+            Crédit Rapide 2001
+        </h1>
+        <p style="font-size:1rem;color:rgba(196,181,253,0.9);margin-bottom:30px;max-width:600px;margin-left:auto;margin-right:auto;">
+            Comparez les différentes offres de taux et vérifiez comment nous nous positionnons face au taux fixe GGF Banking (3,5%)
+        </p>
+
+        <!-- 3 rate pills en hero -->
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:16px;max-width:480px;margin:0 auto;">
+            <div style="padding:16px;border-radius:16px;background:rgba(255,255,255,0.1);border:1px solid rgba(255,255,255,0.2);">
+                <div style="font-size:2rem;font-weight:900;color:#4ade80;">3,90%</div>
+                <div style="font-size:0.68rem;color:rgba(196,181,253,0.85);font-weight:600;">Dès</div>
+            </div>
+            <div style="padding:16px;border-radius:16px;background:rgba(255,255,255,0.1);border:1px solid rgba(255,255,255,0.2);">
+                <div style="font-size:2rem;font-weight:900;color:#c4b5fd;">3,5%</div>
+                <div style="font-size:0.68rem;color:rgba(196,181,253,0.85);font-weight:600;">Standard</div>
+            </div>
+            <div style="padding:16px;border-radius:16px;background:rgba(255,255,255,0.1);border:1px solid rgba(255,255,255,0.2);">
+                <div style="font-size:2rem;font-weight:900;color:#fb923c;">4,0%</div>
+                <div style="font-size:0.68rem;color:rgba(196,181,253,0.85);font-weight:600;">Profil risque</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Wave -->
+    <div style="position:relative;height:40px;overflow:hidden;">
+        <svg viewBox="0 0 1440 40" preserveAspectRatio="none" style="position:absolute;bottom:0;width:100%;height:100%;">
+            <path d="M0,40 C360,10 1080,10 1440,40 L1440,40 L0,40 Z" fill="#f0f4f8"/>
+        </svg>
+    </div>
+</header>
+
+<!-- ═══════════════════════════════════════════════════════════════════ -->
+<!--  MAIN                                                              -->
+<!-- ═══════════════════════════════════════════════════════════════════ -->
+<main style="max-width:1152px;margin:0 auto;padding:40px 24px;">
+
+    <!-- ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ -->
+    <!--  INFO ALERT                         -->
+    <!-- ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ -->
+    <div class="info-alert" style="background:#faf5ff;border:1.5px solid #ddd6fe;margin-bottom:32px;">
+        <i class="fas fa-handshake" style="color:#7c3aed;font-size:1.1rem;flex-shrink:0;margin-top:2px;"></i>
+        <div>
+            <strong style="color:#4c1d95;">Crédit Rapide 2001 — Partenaire GGF Banking :</strong>
+            <span style="color:#5b21b6;"> Cette page présente les taux de Crédit Rapide 2001, notre partenaire de crédit externe. Les taux sont indicatifs et dépendent de votre profil. Pour une demande directe chez GGF Banking à taux fixe garanti 3,5%, <a href="/credit-form" style="color:#7c3aed;font-weight:700;">cliquez ici →</a></span>
+        </div>
+    </div>
+
+    <!-- ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ -->
+    <!--  SECTION 1 : 3 RATE CARDS           -->
+    <!-- ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ -->
+    <section style="margin-bottom:48px;">
+        <h2 style="font-size:1.3rem;font-weight:800;color:#0f172a;margin-bottom:24px;display:flex;align-items:center;gap:10px;">
+            <div style="width:36px;height:36px;border-radius:10px;background:linear-gradient(135deg,#7c3aed,#6d28d9);display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+                <i class="fas fa-percentage" style="color:white;font-size:13px;"></i>
+            </div>
+            Taux Crédit Rapide 2001 selon profil
+        </h2>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 rates-grid">
+
+            <!-- Taux 3.90% — MEILLEUR -->
+            <div class="rate-card best fade-in d1">
+                <div class="best-badge">⭐ Meilleur taux</div>
+                <div style="background:linear-gradient(135deg,#f0fdf4,#dcfce7);padding:32px 24px 24px;text-align:center;border-bottom:1px solid #bbf7d0;">
+                    <div style="width:64px;height:64px;border-radius:20px;background:linear-gradient(135deg,#22c55e,#16a34a);display:flex;align-items:center;justify-content:center;margin:0 auto 16px;">
+                        <i class="fas fa-star" style="color:white;font-size:22px;"></i>
+                    </div>
+                    <div class="rate-big" style="color:#15803d;">3,90%</div>
+                    <div class="rate-label" style="color:#16a34a;">Taux annuel effectif global (TAEG)</div>
+                    <div style="display:inline-flex;align-items:center;gap:6px;margin-top:12px;padding:6px 16px;border-radius:50px;background:#dcfce7;border:1.5px solid #86efac;">
+                        <i class="fas fa-check" style="color:#16a34a;font-size:11px;"></i>
+                        <span style="font-size:0.73rem;font-weight:700;color:#166534;">Profil excellent</span>
+                    </div>
+                </div>
+                <div style="padding:20px 24px;">
+                    <div style="margin-bottom:14px;">
+                        <div style="font-size:0.7rem;font-weight:800;color:#94a3b8;text-transform:uppercase;letter-spacing:0.06em;margin-bottom:6px;">Profil type requis</div>
+                        <div style="font-size:0.82rem;color:#374151;line-height:1.6;">
+                            Revenus stables ≥ 3 500€/mois · CDI ancienneté ≥ 2 ans · Apport ≥ 20% · Aucun incident bancaire
+                        </div>
+                    </div>
+                    <div style="margin-bottom:14px;">
+                        <div style="font-size:0.7rem;font-weight:800;color:#94a3b8;text-transform:uppercase;letter-spacing:0.06em;margin-bottom:6px;">Avantages</div>
+                        <ul style="list-style:none;padding:0;margin:0;font-size:0.82rem;color:#374151;">
+                            <li style="display:flex;align-items:center;gap:8px;padding:4px 0;"><i class="fas fa-check-circle" style="color:#22c55e;font-size:12px;flex-shrink:0;"></i>Taux le plus bas du marché</li>
+                            <li style="display:flex;align-items:center;gap:8px;padding:4px 0;"><i class="fas fa-check-circle" style="color:#22c55e;font-size:12px;flex-shrink:0;"></i>Mensualités réduites</li>
+                            <li style="display:flex;align-items:center;gap:8px;padding:4px 0;"><i class="fas fa-check-circle" style="color:#22c55e;font-size:12px;flex-shrink:0;"></i>Coût total optimisé</li>
+                        </ul>
+                    </div>
+                    <div style="padding:10px 14px;border-radius:12px;background:#fef9c3;border:1px solid #fde047;font-size:0.75rem;color:#713f12;">
+                        <i class="fas fa-exclamation-triangle mr-1" style="color:#ca8a04;"></i>
+                        Accordé uniquement aux meilleurs profils — critères stricts
+                    </div>
+                </div>
+                <div style="padding:0 24px 24px;">
+                    <button onclick="simulateRate(3.9, 'best')" style="width:100%;padding:12px;border-radius:12px;background:linear-gradient(135deg,#22c55e,#16a34a);color:white;font-weight:800;border:none;cursor:pointer;font-size:0.88rem;transition:all 0.2s;box-shadow:0 4px 12px rgba(34,197,94,0.3);"
+                        onmouseover="this.style.transform='scale(1.02)'" onmouseout="this.style.transform='scale(1)'">
+                        <i class="fas fa-calculator mr-2"></i>Simuler à 3,90%
+                    </button>
+                </div>
+            </div>
+
+            <!-- Taux 3.5% — STANDARD -->
+            <div class="rate-card standard fade-in d2">
+                <div style="background:linear-gradient(135deg,#f5f3ff,#ede9fe);padding:32px 24px 24px;text-align:center;border-bottom:1px solid #ddd6fe;">
+                    <div style="width:64px;height:64px;border-radius:20px;background:linear-gradient(135deg,#8b5cf6,#7c3aed);display:flex;align-items:center;justify-content:center;margin:0 auto 16px;">
+                        <i class="fas fa-balance-scale" style="color:white;font-size:22px;"></i>
+                    </div>
+                    <div class="rate-big" style="color:#6d28d9;">3,5%</div>
+                    <div class="rate-label" style="color:#7c3aed;">Taux annuel effectif global (TAEG)</div>
+                    <div style="display:inline-flex;align-items:center;gap:6px;margin-top:12px;padding:6px 16px;border-radius:50px;background:#ede9fe;border:1.5px solid #c4b5fd;">
+                        <i class="fas fa-equals" style="color:#7c3aed;font-size:11px;"></i>
+                        <span style="font-size:0.73rem;font-weight:700;color:#5b21b6;">Profil standard</span>
+                    </div>
+                </div>
+                <div style="padding:20px 24px;">
+                    <div style="margin-bottom:14px;">
+                        <div style="font-size:0.7rem;font-weight:800;color:#94a3b8;text-transform:uppercase;letter-spacing:0.06em;margin-bottom:6px;">Profil type</div>
+                        <div style="font-size:0.82rem;color:#374151;line-height:1.6;">
+                            Revenus réguliers · CDI ou CDD long · Apport 10–20% · Historique bancaire correct
+                        </div>
+                    </div>
+                    <div style="margin-bottom:14px;">
+                        <div style="font-size:0.7rem;font-weight:800;color:#94a3b8;text-transform:uppercase;letter-spacing:0.06em;margin-bottom:6px;">Caractéristiques</div>
+                        <ul style="list-style:none;padding:0;margin:0;font-size:0.82rem;color:#374151;">
+                            <li style="display:flex;align-items:center;gap:8px;padding:4px 0;"><i class="fas fa-check-circle" style="color:#8b5cf6;font-size:12px;flex-shrink:0;"></i>Taux identique à l'offre GGF</li>
+                            <li style="display:flex;align-items:center;gap:8px;padding:4px 0;"><i class="fas fa-check-circle" style="color:#8b5cf6;font-size:12px;flex-shrink:0;"></i>Accessible à la majorité des profils</li>
+                            <li style="display:flex;align-items:center;gap:8px;padding:4px 0;"><i class="fas fa-question-circle" style="color:#d97706;font-size:12px;flex-shrink:0;"></i>Frais variables selon l'établissement</li>
+                        </ul>
+                    </div>
+                    <div style="padding:10px 14px;border-radius:12px;background:#e0f2fe;border:1px solid #bae6fd;font-size:0.75rem;color:#0369a1;">
+                        <i class="fas fa-university mr-1" style="color:#0284c7;"></i>
+                        <strong>GGF Banking propose aussi 3,5%</strong> — frais dossier 0€, réponse 24h garantie
+                    </div>
+                </div>
+                <div style="padding:0 24px 24px;">
+                    <button onclick="simulateRate(3.5, 'standard')" style="width:100%;padding:12px;border-radius:12px;background:linear-gradient(135deg,#8b5cf6,#7c3aed);color:white;font-weight:800;border:none;cursor:pointer;font-size:0.88rem;transition:all 0.2s;box-shadow:0 4px 12px rgba(139,92,246,0.3);"
+                        onmouseover="this.style.transform='scale(1.02)'" onmouseout="this.style.transform='scale(1)'">
+                        <i class="fas fa-calculator mr-2"></i>Simuler à 3,5%
+                    </button>
+                </div>
+            </div>
+
+            <!-- Taux 4.0% — PROFIL RISQUE -->
+            <div class="rate-card risk fade-in d3">
+                <div style="background:linear-gradient(135deg,#fff7ed,#ffedd5);padding:32px 24px 24px;text-align:center;border-bottom:1px solid #fed7aa;">
+                    <div style="width:64px;height:64px;border-radius:20px;background:linear-gradient(135deg,#f97316,#ea580c);display:flex;align-items:center;justify-content:center;margin:0 auto 16px;">
+                        <i class="fas fa-shield-alt" style="color:white;font-size:22px;"></i>
+                    </div>
+                    <div class="rate-big" style="color:#c2410c;">4,0%</div>
+                    <div class="rate-label" style="color:#ea580c;">Taux annuel effectif global (TAEG)</div>
+                    <div style="display:inline-flex;align-items:center;gap:6px;margin-top:12px;padding:6px 16px;border-radius:50px;background:#ffedd5;border:1.5px solid #fdba74;">
+                        <i class="fas fa-exclamation-triangle" style="color:#ea580c;font-size:11px;"></i>
+                        <span style="font-size:0.73rem;font-weight:700;color:#9a3412;">Profil risque</span>
+                    </div>
+                </div>
+                <div style="padding:20px 24px;">
+                    <div style="margin-bottom:14px;">
+                        <div style="font-size:0.7rem;font-weight:800;color:#94a3b8;text-transform:uppercase;letter-spacing:0.06em;margin-bottom:6px;">Profil type</div>
+                        <div style="font-size:0.82rem;color:#374151;line-height:1.6;">
+                            Revenus irréguliers · CDD récent / indépendant · Apport faible · Incidents passés possibles
+                        </div>
+                    </div>
+                    <div style="margin-bottom:14px;">
+                        <div style="font-size:0.7rem;font-weight:800;color:#94a3b8;text-transform:uppercase;letter-spacing:0.06em;margin-bottom:6px;">Points d'attention</div>
+                        <ul style="list-style:none;padding:0;margin:0;font-size:0.82rem;color:#374151;">
+                            <li style="display:flex;align-items:center;gap:8px;padding:4px 0;"><i class="fas fa-exclamation-circle" style="color:#f97316;font-size:12px;flex-shrink:0;"></i>Taux plus élevé — coût total supérieur</li>
+                            <li style="display:flex;align-items:center;gap:8px;padding:4px 0;"><i class="fas fa-exclamation-circle" style="color:#f97316;font-size:12px;flex-shrink:0;"></i>Assurance emprunteur souvent obligatoire</li>
+                            <li style="display:flex;align-items:center;gap:8px;padding:4px 0;"><i class="fas fa-exclamation-circle" style="color:#f97316;font-size:12px;flex-shrink:0;"></i>Garantie ou caution fréquemment requise</li>
+                        </ul>
+                    </div>
+                    <div style="padding:10px 14px;border-radius:12px;background:#fef2f2;border:1px solid #fecaca;font-size:0.75rem;color:#991b1b;">
+                        <i class="fas fa-info-circle mr-1" style="color:#dc2626;"></i>
+                        Taux majoré en raison d'un risque de crédit plus élevé
+                    </div>
+                </div>
+                <div style="padding:0 24px 24px;">
+                    <button onclick="simulateRate(4.0, 'risk')" style="width:100%;padding:12px;border-radius:12px;background:linear-gradient(135deg,#f97316,#ea580c);color:white;font-weight:800;border:none;cursor:pointer;font-size:0.88rem;transition:all 0.2s;box-shadow:0 4px 12px rgba(249,115,22,0.3);"
+                        onmouseover="this.style.transform='scale(1.02)'" onmouseout="this.style.transform='scale(1)'">
+                        <i class="fas fa-calculator mr-2"></i>Simuler à 4,0%
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ -->
+    <!--  SECTION 2 : SIMULATEUR             -->
+    <!-- ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ -->
+    <section style="margin-bottom:48px;">
+        <h2 style="font-size:1.3rem;font-weight:800;color:#0f172a;margin-bottom:24px;display:flex;align-items:center;gap:10px;">
+            <div style="width:36px;height:36px;border-radius:10px;background:linear-gradient(135deg,#6366f1,#4f46e5);display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+                <i class="fas fa-calculator" style="color:white;font-size:13px;"></i>
+            </div>
+            Simulateur de mensualités
+        </h2>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+
+            <!-- Contrôles -->
+            <div style="background:white;border-radius:20px;padding:28px;border:1px solid #e2e8f0;box-shadow:0 2px 8px rgba(0,0,0,0.04);">
+        <h3 style="font-size:0.95rem;font-weight:700;color:#0f172a;margin-bottom:20px;">Votre projet avec Crédit Rapide 2001</h3>
+
+                <!-- Montant -->
+                <div style="margin-bottom:24px;">
+                    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+                        <label style="font-size:0.78rem;font-weight:700;color:#374151;">Montant du crédit</label>
+                        <span style="font-size:1.1rem;font-weight:900;color:#6d28d9;" id="amount-display">15 000 €</span>
+                    </div>
+                    <input type="range" id="amount-slider" class="purple" min="1000" max="150000" step="1000" value="15000"
+                        oninput="updateSimulator()" style="--val:9%;">
+                    <div style="display:flex;justify-content:space-between;font-size:0.68rem;color:#94a3b8;margin-top:4px;">
+                        <span>1 000 €</span><span>150 000 €</span>
+                    </div>
+                </div>
+
+                <!-- Durée -->
+                <div style="margin-bottom:24px;">
+                    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+                        <label style="font-size:0.78rem;font-weight:700;color:#374151;">Durée de remboursement</label>
+                        <span style="font-size:1.1rem;font-weight:900;color:#6d28d9;" id="duration-display">36 mois (3 ans)</span>
+                    </div>
+                    <input type="range" id="duration-slider" class="purple" min="12" max="120" step="12" value="36"
+                        oninput="updateSimulator()" style="--val:20%;">
+                    <div style="display:flex;justify-content:space-between;font-size:0.68rem;color:#94a3b8;margin-top:4px;">
+                        <span>12 mois</span><span>120 mois &mdash; <span style="color:#10b981;font-weight:700;">renouvelable</span></span>
+                    </div>
+                </div>
+
+                <!-- Sélecteur profil -->
+                <div style="margin-bottom:20px;">
+                    <label style="font-size:0.78rem;font-weight:700;color:#374151;display:block;margin-bottom:10px;">Votre profil de risque</label>
+                    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                        <button class="profile-btn active" id="profile-best" onclick="selectProfile('best', 3.9)">
+                            <i class="fas fa-star" style="color:#22c55e;margin-right:4px;font-size:11px;"></i>Excellent (3,90%)
+                        </button>
+                        <button class="profile-btn" id="profile-standard" onclick="selectProfile('standard', 3.5)">
+                            <i class="fas fa-equals" style="color:#8b5cf6;margin-right:4px;font-size:11px;"></i>Standard (3,5%)
+                        </button>
+                        <button class="profile-btn" id="profile-risk" onclick="selectProfile('risk', 4.0)">
+                            <i class="fas fa-exclamation" style="color:#f97316;margin-right:4px;font-size:11px;"></i>Risque (4,0%)
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Taux sélectionné -->
+                <div style="display:flex;align-items:center;gap:10px;padding:12px 16px;border-radius:12px;background:#f5f3ff;border:1.5px solid #ddd6fe;">
+                    <i class="fas fa-percentage" style="color:#7c3aed;"></i>
+                    <span style="font-size:0.82rem;color:#4c1d95;">Taux appliqué : </span>
+                    <span style="font-size:0.95rem;font-weight:900;color:#6d28d9;" id="applied-rate">3,90%</span>
+                    <span style="font-size:0.72rem;color:#7c3aed;">/ an (TAEG)</span>
+                </div>
+            </div>
+
+            <!-- Résultats -->
+            <div style="display:flex;flex-direction:column;gap:16px;">
+                <!-- Mensualité principale -->
+                <div class="sim-box">
+                    <div style="font-size:0.75rem;font-weight:800;color:#6d28d9;text-transform:uppercase;letter-spacing:0.06em;margin-bottom:8px;">Mensualité estimée</div>
+                    <div class="sim-result" style="color:#6d28d9;" id="sim-monthly">438 €</div>
+                    <div style="font-size:0.72rem;color:#7c3aed;margin-top:4px;">/mois — hors assurance</div>
+                    <hr style="border:none;border-top:1px solid #ddd6fe;margin:16px 0;">
+                    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+                        <div>
+                            <div style="font-size:0.68rem;font-weight:700;color:#94a3b8;text-transform:uppercase;">Coût total</div>
+                            <div style="font-size:1.1rem;font-weight:900;color:#374151;" id="sim-total">15 768 €</div>
+                        </div>
+                        <div>
+                            <div style="font-size:0.68rem;font-weight:700;color:#94a3b8;text-transform:uppercase;">Coût des intérêts</div>
+                            <div style="font-size:1.1rem;font-weight:900;color:#7c3aed;" id="sim-interest">768 €</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Comparaison 3 taux -->
+                <div style="background:white;border-radius:16px;padding:20px;border:1px solid #e2e8f0;">
+                    <div style="font-size:0.78rem;font-weight:700;color:#374151;margin-bottom:12px;">Comparaison des 3 taux</div>
+                    <div style="display:flex;flex-direction:column;gap:8px;" id="rate-comparison">
+                        <!-- Généré par JS -->
+                    </div>
+                </div>
+
+                <!-- CTA GGF vs Crédit Rapide 2001 -->
+                <div class="ggf-compare">
+                    <div style="display:flex;align-items:flex-start;gap:12px;margin-bottom:14px;">
+                        <div style="width:40px;height:40px;border-radius:12px;background:linear-gradient(135deg,#0ea5e9,#0284c7);display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+                            <i class="fas fa-university" style="color:white;"></i>
+                        </div>
+                        <div>
+                            <div style="font-weight:800;color:#0f172a;font-size:0.88rem;">GGF Banking — 3,5% fixe garanti</div>
+                            <div style="font-size:0.72rem;color:#0284c7;">Même taux que le profil standard Crédit Rapide 2001, avec 0€ frais et réponse 24h</div>
+                        </div>
+                    </div>
+                    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px;">
+                        <div style="text-align:center;padding:10px;border-radius:10px;background:white;">
+                            <div style="font-size:1.2rem;font-weight:900;color:#0284c7;" id="ggf-monthly-sim">438 €</div>
+                            <div style="font-size:0.67rem;color:#64748b;font-weight:600;">/mois</div>
+                        </div>
+                        <div style="text-align:center;padding:10px;border-radius:10px;background:white;">
+                            <div style="font-size:1.2rem;font-weight:900;color:#16a34a;">0 €</div>
+                            <div style="font-size:0.67rem;color:#64748b;font-weight:600;">Frais dossier</div>
+                        </div>
+                    </div>
+                    <a href="/credit-form" style="display:flex;align-items:center;justify-content:center;gap:8px;padding:12px;border-radius:12px;background:linear-gradient(135deg,#0ea5e9,#0284c7);color:white;font-weight:800;font-size:0.88rem;text-decoration:none;box-shadow:0 4px 12px rgba(14,165,233,0.3);transition:all 0.2s;"
+                        onmouseover="this.style.transform='scale(1.02)'" onmouseout="this.style.transform='scale(1)'">
+                        <i class="fas fa-arrow-right"></i> Faire ma demande chez GGF Banking
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ -->
+    <!--  SECTION 3 : TABLEAU DÉTAILLÉ       -->
+    <!-- ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ -->
+    <section style="margin-bottom:48px;">
+        <h2 style="font-size:1.3rem;font-weight:800;color:#0f172a;margin-bottom:24px;display:flex;align-items:center;gap:10px;">
+            <div style="width:36px;height:36px;border-radius:10px;background:linear-gradient(135deg,#f59e0b,#d97706);display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+                <i class="fas fa-table" style="color:white;font-size:13px;"></i>
+            </div>
+            Tableau récapitulatif — offres et conditions
+        </h2>
+
+        <div style="background:white;border-radius:20px;border:1px solid #e2e8f0;overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,0.04);">
+            <div style="overflow-x:auto;">
+                <table class="offers-table">
+                    <thead>
+                        <tr>
+                            <th style="text-align:left;color:#64748b;border-right:1px solid #f1f5f9;width:30%;">Critère</th>
+                            <th style="text-align:center;color:#16a34a;background:rgba(34,197,94,0.04);">
+                                <i class="fas fa-star mr-1"></i>Meilleur (3,90%)
+                            </th>
+                            <th style="text-align:center;color:#6d28d9;background:rgba(139,92,246,0.04);">
+                                <i class="fas fa-balance-scale mr-1"></i>Standard (3,5%)
+                            </th>
+                            <th style="text-align:center;color:#c2410c;background:rgba(249,115,22,0.04);">
+                                <i class="fas fa-shield-alt mr-1"></i>Risque (4,0%)
+                            </th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td style="font-weight:600;color:#374151;border-right:1px solid #f1f5f9;">TAEG</td>
+                            <td class="text-center best-col"><span class="rate-tag" style="background:#dcfce7;color:#166534;"><i class="fas fa-lock text-xs"></i>3,90% fixe</span></td>
+                            <td class="text-center" style="background:rgba(139,92,246,0.04);"><span class="rate-tag" style="background:#ede9fe;color:#5b21b6;">3,5% fixe</span></td>
+                            <td class="text-center" style="background:rgba(249,115,22,0.04);"><span class="rate-tag" style="background:#ffedd5;color:#9a3412;">4,0% fixe</span></td>
+                        </tr>
+                        <tr>
+                            <td style="font-weight:600;color:#374151;border-right:1px solid #f1f5f9;">Délai de réponse</td>
+                            <td class="text-center best-col text-sm text-gray-600">3 à 7 jours ouvrés</td>
+                            <td class="text-center text-sm text-gray-600" style="background:rgba(139,92,246,0.04);">2 à 5 jours ouvrés</td>
+                            <td class="text-center text-sm text-gray-600" style="background:rgba(249,115,22,0.04);">2 à 7 jours ouvrés</td>
+                        </tr>
+                        <tr>
+                            <td style="font-weight:600;color:#374151;border-right:1px solid #f1f5f9;">Frais de dossier</td>
+                            <td class="text-center best-col"><span class="rate-tag" style="background:#dcfce7;color:#166534;">0 – 0,5%</span></td>
+                            <td class="text-center" style="background:rgba(139,92,246,0.04);"><span class="rate-tag" style="background:#ede9fe;color:#5b21b6;">0 – 1%</span></td>
+                            <td class="text-center" style="background:rgba(249,115,22,0.04);"><span class="rate-tag" style="background:#ffedd5;color:#9a3412;">0,5 – 1,5%</span></td>
+                        </tr>
+                        <tr>
+                            <td style="font-weight:600;color:#374151;border-right:1px solid #f1f5f9;">Profil requis</td>
+                            <td class="text-center best-col text-sm" style="color:#166534;font-weight:600;">Excellent</td>
+                            <td class="text-center text-sm" style="background:rgba(139,92,246,0.04);color:#5b21b6;font-weight:600;">Standard</td>
+                            <td class="text-center text-sm" style="background:rgba(249,115,22,0.04);color:#9a3412;font-weight:600;">Risqué</td>
+                        </tr>
+                        <tr>
+                            <td style="font-weight:600;color:#374151;border-right:1px solid #f1f5f9;">Assurance emprunteur</td>
+                            <td class="text-center best-col text-sm text-gray-600">Optionnelle</td>
+                            <td class="text-center text-sm text-gray-600" style="background:rgba(139,92,246,0.04);">Recommandée</td>
+                            <td class="text-center text-sm" style="background:rgba(249,115,22,0.04);color:#9a3412;font-weight:600;">Souvent obligatoire</td>
+                        </tr>
+                        <tr>
+                            <td style="font-weight:600;color:#374151;border-right:1px solid #f1f5f9;">Garantie / Caution</td>
+                            <td class="text-center best-col text-sm text-gray-600">Rarement requise</td>
+                            <td class="text-center text-sm text-gray-600" style="background:rgba(139,92,246,0.04);">Selon montant</td>
+                            <td class="text-center text-sm" style="background:rgba(249,115,22,0.04);color:#c2410c;">Souvent requise</td>
+                        </tr>
+                        <tr>
+                            <td style="font-weight:600;color:#374151;border-right:1px solid #f1f5f9;">Accessible en ligne</td>
+                            <td class="text-center best-col"><i class="fas fa-question-circle" style="color:#d97706;font-size:1.1rem;"></i></td>
+                            <td class="text-center" style="background:rgba(139,92,246,0.04);"><i class="fas fa-check-circle" style="color:#22c55e;font-size:1.1rem;"></i></td>
+                            <td class="text-center" style="background:rgba(249,115,22,0.04);"><i class="fas fa-check-circle" style="color:#22c55e;font-size:1.1rem;"></i></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <div style="padding:12px 20px;background:#fffbeb;border-top:1px solid #fde68a;">
+                <p style="font-size:0.73rem;color:#92400e;margin:0;">
+                    <i class="fas fa-info-circle mr-1"></i>
+                    Données indicatives des taux Crédit Rapide 2001. Les taux réels dépendent de votre profil, de la politique de Crédit Rapide 2001 et des conditions de marché au moment de la demande.
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <!-- ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ -->
+    <!--  CTA RETOUR GGF                     -->
+    <!-- ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ -->
+    <section>
+        <div style="background:linear-gradient(135deg,#060f2a,#0c3584);border-radius:24px;padding:40px 32px;display:grid;grid-template-columns:1fr auto;gap:24px;align-items:center;" class="flex flex-col md:flex-row">
+            <div>
+                <div style="font-size:0.72rem;font-weight:800;color:#7dd3fc;text-transform:uppercase;letter-spacing:0.08em;margin-bottom:8px;">💡 Notre conseil</div>
+                <h3 style="font-size:1.4rem;font-weight:900;color:white;margin-bottom:8px;">GGF Banking ou Crédit Rapide 2001 ?</h3>
+                <p style="font-size:0.88rem;color:rgba(186,230,253,0.85);max-width:480px;line-height:1.6;">
+                    GGF Banking propose <strong style="color:white;">3,5% fixe garanti</strong>, zéro frais, réponse 24h. Crédit Rapide 2001 peut offrir <strong style="color:white;">3% pour les meilleurs profils</strong>. Comparez et choisissez !
+                </p>
+            </div>
+            <div style="flex-shrink:0;text-align:center;">
+                <a href="/credit-form" style="display:inline-flex;align-items:center;gap:10px;padding:14px 28px;border-radius:14px;background:linear-gradient(135deg,#0ea5e9,#0284c7);color:white;font-weight:800;font-size:0.95rem;text-decoration:none;box-shadow:0 6px 20px rgba(14,165,233,0.35);transition:all 0.2s;white-space:nowrap;"
+                    onmouseover="this.style.transform='scale(1.04)'" onmouseout="this.style.transform='scale(1)'">
+                    <i class="fas fa-university"></i>
+                    Demande GGF — 3,5% fixe
+                </a>
+                <p style="font-size:0.72rem;color:rgba(147,197,253,0.7);margin-top:8px;">Réponse 24h · 0€ frais · 100% en ligne</p>
+            </div>
+        </div>
+    </section>
+
+</main>
+
+<!-- Footer minimal -->
+<footer style="background:#060f2a;color:#64748b;padding:24px;text-align:center;margin-top:40px;">
+    <p style="font-size:0.72rem;margin:0;">
+        © 2024–2026 Crédit Rapide 2001 — Partenaire officiel GGF Banking S.A. —
+        Un crédit vous engage et doit être remboursé. Vérifiez vos capacités avant de vous engager.
+        <a href="/credit-application" style="color:#38bdf8;"> ← Retour au choix du crédit</a>
+    </p>
+</footer>
+
+<script>
+// Initialiser la traduction automatique dès le chargement
+document.addEventListener('DOMContentLoaded', function() {
+    if (window.GGFTranslate) window.GGFTranslate.init();
+});
+
+// ═══════════════════════════════════════════════════════════
+//  Config
+// ═══════════════════════════════════════════════════════════
+let currentRate = 3.9;
+
+// ═══════════════════════════════════════════════════════════
+//  Calculateur crédit (formule amortissement)
+// ═══════════════════════════════════════════════════════════
+function calculateLoan(amount, annualRate, months) {
+    if (annualRate === 0) {
+        const monthly = amount / months;
+        return { monthly, total: amount, interest: 0 };
+    }
+    const monthlyRate = annualRate / 100 / 12;
+    const monthly = amount * monthlyRate * Math.pow(1+monthlyRate,months) / (Math.pow(1+monthlyRate,months)-1);
+    const total = monthly * months;
+    const interest = total - amount;
+    return { monthly, total, interest };
+}
+
+function fmt(n) { return n.toLocaleString('fr-FR', {minimumFractionDigits:0, maximumFractionDigits:0}) + ' €'; }
+function fmtRate(r) { return r.toFixed(1).replace('.',',') + '%'; }
+
+// ═══════════════════════════════════════════════════════════
+//  Simulateur
+// ═══════════════════════════════════════════════════════════
+function updateSimulator() {
+    const amount = parseInt(document.getElementById('amount-slider').value);
+    const months = parseInt(document.getElementById('duration-slider').value);
+
+    // Update displays
+    document.getElementById('amount-display').textContent = fmt(amount).replace(' €','') + ' €';
+    document.getElementById('duration-display').textContent = months + ' mois (' + (months/12).toFixed(1).replace('.0','') + ' an' + (months>12?'s':'') + ')';
+
+    // Update slider gradients
+    const amtPct = ((amount-1000)/(150000-1000)*100).toFixed(1);
+    const durPct = ((months-12)/(120-12)*100).toFixed(1);
+    document.getElementById('amount-slider').style.setProperty('--val', amtPct + '%');
+    document.getElementById('duration-slider').style.setProperty('--val', durPct + '%');
+
+    // Calcul pour taux actuel
+    const result = calculateLoan(amount, currentRate, months);
+    document.getElementById('sim-monthly').textContent = fmt(result.monthly);
+    document.getElementById('sim-total').textContent = fmt(result.total);
+    document.getElementById('sim-interest').textContent = fmt(result.interest);
+
+    // Calcul GGF 3.5%
+    const ggf = calculateLoan(amount, 3.5, months);
+    document.getElementById('ggf-monthly-sim').textContent = fmt(ggf.monthly);
+
+    // Comparaison 3 taux
+    renderRateComparison(amount, months);
+}
+
+function renderRateComparison(amount, months) {
+    const rates = [
+        { r: 3.9, label: 'Meilleur (3,90%)', color: '#16a34a', bg: '#dcfce7' },
+        { r: 3.5, label: 'Standard (3,5%)', color: '#6d28d9', bg: '#ede9fe' },
+        { r: 4.0, label: 'Risque (4,0%)', color: '#c2410c', bg: '#ffedd5' },
+    ];
+    const minMonthly = Math.min(...rates.map(r => calculateLoan(amount, r.r, months).monthly));
+    const maxMonthly = Math.max(...rates.map(r => calculateLoan(amount, r.r, months).monthly));
+
+    const container = document.getElementById('rate-comparison');
+    if (!container) return;
+    container.innerHTML = rates.map(({r, label, color, bg}) => {
+        const calc = calculateLoan(amount, r.r, months);
+        const pct = maxMonthly > minMonthly ? ((calc.monthly - minMonthly)/(maxMonthly - minMonthly)*100) : 0;
+        const isActive = Math.abs(r - currentRate) < 0.01;
+        return `<div style="display:flex;align-items:center;gap:10px;padding:8px;border-radius:10px;background:${isActive ? bg : 'transparent'};border:1.5px solid ${isActive ? color+'40' : 'transparent'};">
+            <div style="width:28px;font-size:0.72rem;font-weight:800;color:${color};flex-shrink:0;">${fmtRate(r)}</div>
+            <div style="flex:1;height:8px;border-radius:4px;background:#f1f5f9;overflow:hidden;">
+                <div style="height:100%;width:${20+pct*0.8}%;background:${color};border-radius:4px;transition:width 0.4s;"></div>
+            </div>
+            <div style="font-size:0.82rem;font-weight:700;color:${color};width:70px;text-align:right;">${fmt(calc.monthly)}/m</div>
+        </div>`;
+    }).join('');
+}
+
+function selectProfile(type, rate) {
+    currentRate = rate;
+    ['best','standard','risk'].forEach(p => {
+        const btn = document.getElementById('profile-' + p);
+        if (btn) btn.classList.remove('active');
+    });
+    const btn = document.getElementById('profile-' + type);
+    if (btn) btn.classList.add('active');
+    document.getElementById('applied-rate').textContent = fmtRate(rate);
+    updateSimulator();
+}
+
+function simulateRate(rate, type) {
+    selectProfile(type, rate);
+    // Scroll vers le simulateur
+    const simSection = document.querySelector('.sim-box');
+    if (simSection) simSection.scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+
+// Init
+document.addEventListener('DOMContentLoaded', function() {
+    updateSimulator();
+});
+</script>
+</body>
+</html>

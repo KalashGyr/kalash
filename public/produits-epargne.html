@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="fr" id="html-root">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GGF Banking</title>
+    <link rel="stylesheet" href="/static/ggf-unified.css">
+    <script src="https://cdn.tailwindcss.com"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="/static/js/ggf-animations.js" defer></script>
+    <script src="/static/csrf.js"></script>
+</head>
+<body class="min-h-screen">
+    <nav class="bg-white/10 backdrop-blur-md border-b border-white/20">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <a href="/landing" class="flex items-center gap-3">
+                    <img src="/static/img/logo-ggf.png" alt="GGF" class="h-10 w-10 rounded-xl shadow-lg">
+                    <div>
+                        <span class="font-bold text-xl text-white">GGF</span>
+                        <span class="text-yellow-300 text-xs block">Global Group Finance</span>
+                    </div>
+                </a>
+                <div class="flex gap-4">
+                    <a href="/login" class="px-6 py-2 text-white hover:text-yellow-300 transition"><span data-t="nav.login">Connexion</span></a>
+                    <a href="/register" class="px-6 py-2 bg-gradient-to-r from-gold to-yellow-300 text-ggf rounded-lg font-semibold hover:shadow-lg transition"><span data-t="nav.open_account">Ouvrir un compte</span></a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <section class="py-20 text-white">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-16">
+                <div class="inline-block p-4 bg-white/10 backdrop-blur-sm rounded-2xl mb-6">
+                    <i class="fas fa-piggy-bank text-6xl text-yellow-300"></i>
+                </div>
+                <h1 class="text-5xl font-bold mb-6" data-t="prod.savings.title">Compte Épargne GGF</h1>
+                <p class="text-xl text-blue-200 max-w-3xl mx-auto" data-t="prod.savings.subtitle">Faites fructifier votre argent avec notre compte épargne rémunéré.</p>
+            </div>
+
+            <div class="grid md:grid-cols-3 gap-8 mb-16">
+                <div class="bg-gradient-to-br from-yellow-400/20 to-gold/20 backdrop-blur-sm p-8 rounded-2xl border-2 border-yellow-400/50 hover:border-gold transition">
+                    <div class="w-20 h-20 bg-gradient-to-br from-gold to-yellow-300 rounded-2xl flex items-center justify-center mb-4 shadow-lg">
+                        <i class="fas fa-percentage text-3xl text-ggf"></i>
+                    </div>
+                    <h3 class="text-2xl font-bold mb-3 text-yellow-300" data-t="sav.feat1.title">Taux attractif</h3>
+                    <p class="text-white font-medium" data-t="sav.feat1.desc">Taux d'intérêt de 3,5% fixe sur vos crédits.</p>
+                </div>
+                <div class="bg-gradient-to-br from-yellow-400/20 to-gold/20 backdrop-blur-sm p-8 rounded-2xl border-2 border-yellow-400/50 hover:border-gold transition">
+                    <div class="w-20 h-20 bg-gradient-to-br from-gold to-yellow-300 rounded-2xl flex items-center justify-center mb-4 shadow-lg">
+                        <i class="fas fa-shield-alt text-3xl text-ggf"></i>
+                    </div>
+                    <h3 class="text-2xl font-bold mb-3 text-yellow-300" data-t="sav.feat2.title">100% Sécurisé</h3>
+                    <p class="text-white font-medium" data-t="sav.feat2.desc">Votre argent est protégé par des systèmes de cryptage bancaire certifiés.</p>
+                </div>
+                <div class="bg-gradient-to-br from-yellow-400/20 to-gold/20 backdrop-blur-sm p-8 rounded-2xl border-2 border-yellow-400/50 hover:border-gold transition">
+                    <div class="w-20 h-20 bg-gradient-to-br from-gold to-yellow-300 rounded-2xl flex items-center justify-center mb-4 shadow-lg">
+                        <i class="fas fa-wallet text-3xl text-ggf"></i>
+                    </div>
+                    <h3 class="text-2xl font-bold mb-3 text-yellow-300" data-t="sav.feat3.title">Disponible</h3>
+                    <p class="text-white font-medium" data-t="sav.feat3.desc">Retirez votre argent à tout moment sans frais ni pénalité.</p>
+                </div>
+            </div>
+
+            <div class="bg-white/10 backdrop-blur-sm rounded-2xl p-10 border border-white/20 mb-16">
+                <h2 class="text-3xl font-bold mb-8 text-center" data-t="sav.rates.title">Taux d'Intérêt Progressifs</h2>
+                <div class="grid md:grid-cols-3 gap-6">
+                    <div class="bg-ggf/30 backdrop-blur-sm rounded-xl p-6 border border-gold/30">
+                        <div class="text-center mb-4">
+                            <div class="text-4xl font-bold text-yellow-300 mb-2">1,5%</div>
+                            <p class="text-blue-200" data-t="sav.tier1.label">Solde ≤ 10 000€</p>
+                        </div>
+                        <ul class="space-y-2 text-sm text-blue-200">
+                            <li><i class="fas fa-check text-yellow-300 mr-2"></i><span data-t="sav.li.monthly">Intérêts mensuels</span></li>
+                            <li><i class="fas fa-check text-yellow-300 mr-2"></i><span data-t="sav.li.nocommit">Sans engagement</span></li>
+                            <li><i class="fas fa-check text-yellow-300 mr-2"></i><span data-t="sav.li.available">Disponibilité totale</span></li>
+                        </ul>
+                    </div>
+                    <div class="bg-gradient-to-br from-gold/20 to-yellow-300/20 backdrop-blur-sm rounded-xl p-6 border-2 border-gold transform scale-105">
+                        <div class="text-center mb-4">
+                            <div class="inline-block px-3 py-1 bg-gold text-ggf text-xs font-bold rounded-full mb-2" data-t="sav.popular">POPULAIRE</div>
+                            <div class="text-4xl font-bold text-yellow-300 mb-2">2,0%</div>
+                            <p class="text-blue-200" data-t="sav.tier2.label">Solde 10 000€ - 50 000€</p>
+                        </div>
+                        <ul class="space-y-2 text-sm text-blue-200">
+                            <li><i class="fas fa-check text-yellow-300 mr-2"></i><span data-t="sav.li.monthly">Intérêts mensuels</span></li>
+                            <li><i class="fas fa-check text-yellow-300 mr-2"></i><span data-t="sav.li.freetransfer">Virements gratuits</span></li>
+                            <li><i class="fas fa-check text-yellow-300 mr-2"></i><span data-t="sav.li.priority">Support prioritaire</span></li>
+                        </ul>
+                    </div>
+                    <div class="bg-ggf/30 backdrop-blur-sm rounded-xl p-6 border border-gold/30">
+                        <div class="text-center mb-4">
+                            <div class="text-4xl font-bold text-yellow-300 mb-2">2,5%</div>
+                            <p class="text-blue-200" data-t="sav.tier3.label">Solde &gt; 50 000€</p>
+                        </div>
+                        <ul class="space-y-2 text-sm text-blue-200">
+                            <li><i class="fas fa-check text-yellow-300 mr-2"></i><span data-t="sav.li.premium">Taux premium</span></li>
+                            <li><i class="fas fa-check text-yellow-300 mr-2"></i><span data-t="sav.li.advisor">Conseiller dédié</span></li>
+                            <li><i class="fas fa-check text-yellow-300 mr-2"></i><span data-t="sav.li.exclusive">Services exclusifs</span></li>
+                        </ul>
+                    </div>
+                </div>
+                <p class="text-center text-blue-200 text-sm mt-8" data-t="sav.rates.note">* Taux bruts annuels hors prélèvements sociaux et fiscaux. Sous réserve de conditions.</p>
+            </div>
+
+            <div class="bg-gradient-to-br from-yellow-400/10 to-gold/10 backdrop-blur-sm rounded-2xl p-10 border-2 border-yellow-400/50">
+                <div class="text-center mb-8">
+                    <div class="inline-block p-4 bg-gradient-to-br from-gold to-yellow-300 rounded-2xl mb-4">
+                        <i class="fas fa-calculator text-4xl text-ggf"></i>
+                    </div>
+                    <h2 class="text-3xl font-bold" data-t="sav.sim.title">Simulez Vos Gains</h2>
+                    <p class="text-yellow-300 mt-2 font-semibold" data-t="sav.sim.rate">Taux d'intérêt crédit : 3,5% fixe par an</p>
+                </div>
+                <div class="max-w-2xl mx-auto">
+                    <div class="mb-8">
+                        <label class="block text-lg mb-3 font-semibold" data-t="sav.sim.amount">💰 Montant du crédit</label>
+                        <div class="flex items-center gap-4">
+                            <input type="range" id="montant" min="1000" max="100000" value="10000" step="1000" class="flex-1 h-3 bg-gold/30 rounded-lg appearance-none cursor-pointer">
+                            <span id="montant-value" class="text-2xl font-bold text-yellow-300 w-32 text-right">10 000€</span>
+                        </div>
+                    </div>
+                    <div class="mb-8">
+                        <label class="block text-lg mb-3 font-semibold" data-t="sav.sim.duration">📅 Durée (années)</label>
+                        <div class="flex items-center gap-4">
+                            <input type="range" id="duree" min="1" max="10" value="5" step="1" class="flex-1 h-3 bg-gold/30 rounded-lg appearance-none cursor-pointer">
+                            <span id="duree-value" class="text-2xl font-bold text-yellow-300 w-32 text-right">5 ans</span>
+                        </div>
+                    </div>
+                    <div class="bg-gradient-to-br from-gold/30 to-yellow-300/30 rounded-xl p-8 border-2 border-gold shadow-2xl">
+                        <div class="text-center">
+                            <p class="text-lg text-white mb-2 font-semibold" data-t="sav.sim.cost">💸 Coût total des intérêts</p>
+                            <div id="gains-total" class="text-5xl font-bold text-yellow-300 mb-4">+1 750€</div>
+                            <p class="text-white font-semibold" data-t="sav.sim.total">Montant à rembourser : <span id="montant-final" class="text-yellow-300 font-bold text-2xl">11 750€</span></p>
+                            <p class="text-blue-200 text-sm mt-4" data-t="sav.sim.note">* Taux fixe garanti de 3,5% par an</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mt-16 text-center">
+                <a href="/register" class="inline-block px-12 py-5 bg-gradient-to-r from-gold to-yellow-300 text-ggf rounded-xl font-bold text-xl hover:shadow-lg transition" data-t="sav.cta">Ouvrir mon compte épargne</a>
+                <p class="text-blue-200 mt-4" data-t="sav.cta.note">Ouverture gratuite • Disponible immédiatement</p>
+            </div>
+        </div>
+    </section>
+
+    <footer class="bg-ggf/50 backdrop-blur-sm text-white py-12 border-t border-white/20">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+            <p class="text-blue-200"><span data-t="footer.copyright">© 2014–2026 Global Group Finance. Tous droits réservés.</span></p>
+            <div class="mt-4 flex justify-center gap-6">
+                <a href="/landing" class="text-blue-200 hover:text-yellow-300 transition"><span data-t="nav.home">Accueil</span></a>
+                <a href="/legal-cgu" class="text-blue-200 hover:text-yellow-300 transition"><span data-t="nav.cgu">CGU</span></a>
+                <a href="/legal-confidentialite" class="text-blue-200 hover:text-yellow-300 transition"><span data-t="nav.privacy">Confidentialité</span></a>
+                <a href="/support-contact" class="text-blue-200 hover:text-yellow-300 transition"><span data-t="nav.contact">Contact</span></a>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        const montantSlider = document.getElementById('montant');
+        const dureeSlider = document.getElementById('duree');
+        const montantValueEl = document.getElementById('montant-value');
+        const dureeValueEl = document.getElementById('duree-value');
+        const gainsTotalEl = document.getElementById('gains-total');
+        const montantFinalEl = document.getElementById('montant-final');
+        function calculerGains() {
+            const m = parseInt(montantSlider.value);
+            const d = parseInt(dureeSlider.value);
+            const lang = (window.GGFTranslate && window.GGFTranslate.currentLang) || 'fr';
+            const interets = Math.round(m * 0.035 * d);
+            montantValueEl.textContent = m.toLocaleString() + '€';
+            dureeValueEl.textContent = d + ' ' + (lang === 'de' ? 'J.' : lang === 'en' ? 'yr' : lang === 'es' ? 'a.' : 'an') + (d > 1 && lang === 'fr' ? 's' : '');
+            gainsTotalEl.textContent = '+' + interets.toLocaleString() + '€';
+            montantFinalEl.textContent = (m + interets).toLocaleString() + '€';
+        }
+        montantSlider.addEventListener('input', calculerGains);
+        dureeSlider.addEventListener('input', calculerGains);
+        calculerGains();
+        window.addEventListener('ggfLangChanged', function (e) {
+            if (window.GGFTranslate) window.GGFTranslate._translateDOM(e.detail.lang);
+            calculerGains();
+        });
+    </script>
+</body>
+</html>

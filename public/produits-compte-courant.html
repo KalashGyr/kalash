@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="fr" id="html-root">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GGF Banking</title>
+    <link rel="stylesheet" href="/static/ggf-unified.css">
+    <script src="https://cdn.tailwindcss.com"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="/static/js/ggf-animations.js" defer></script>
+    <script src="/static/csrf.js"></script>
+</head>
+<body class="min-h-screen">
+    <nav class="bg-white/10 backdrop-blur-md border-b border-white/20">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <a href="/landing" class="flex items-center gap-3">
+                    <img src="/static/img/logo-ggf.png" alt="GGF" class="h-10 w-10 rounded-xl shadow-lg">
+                    <div>
+                        <span class="font-bold text-xl text-white">GGF</span>
+                        <span class="text-yellow-300 text-xs block">Global Group Finance</span>
+                    </div>
+                </a>
+                <div class="flex gap-4">
+                    <a href="/login" class="px-6 py-2 text-white hover:text-yellow-300 transition"><span data-t="nav.login">Connexion</span></a>
+                    <a href="/register" class="px-6 py-2 bg-gradient-to-r from-gold to-yellow-300 text-ggf rounded-lg font-semibold hover:shadow-lg transition"><span data-t="nav.open_account">Ouvrir un compte</span></a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <section class="py-20 text-white">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-16">
+                <div class="inline-block p-4 bg-white/10 backdrop-blur-sm rounded-2xl mb-6">
+                    <i class="fas fa-university text-6xl text-yellow-300"></i>
+                </div>
+                <h1 class="text-5xl font-bold mb-6" data-t="prod.checking.title">Compte Courant GGF</h1>
+                <p class="text-xl text-blue-200 max-w-3xl mx-auto" data-t="prod.checking.subtitle">Le compte bancaire qui s'adapte à votre vie quotidienne.</p>
+            </div>
+
+            <div class="grid md:grid-cols-3 gap-8 mb-16">
+                <div class="bg-gradient-to-br from-yellow-400/20 to-gold/20 backdrop-blur-sm p-8 rounded-2xl border-2 border-yellow-400/50 hover:border-gold transition">
+                    <div class="w-20 h-20 bg-gradient-to-br from-gold to-yellow-300 rounded-2xl flex items-center justify-center mb-4 shadow-lg">
+                        <i class="fas fa-euro-sign text-3xl text-ggf"></i>
+                    </div>
+                    <h3 class="text-2xl font-bold mb-3 text-yellow-300" data-t="cc.feat1.title">0€ de frais</h3>
+                    <p class="text-white font-medium" data-t="cc.feat1.desc">Pas de frais de tenue de compte. Ouverture gratuite en 5 minutes.</p>
+                </div>
+                <div class="bg-gradient-to-br from-yellow-400/20 to-gold/20 backdrop-blur-sm p-8 rounded-2xl border-2 border-yellow-400/50 hover:border-gold transition">
+                    <div class="w-20 h-20 bg-gradient-to-br from-gold to-yellow-300 rounded-2xl flex items-center justify-center mb-4 shadow-lg">
+                        <i class="fas fa-globe-europe text-3xl text-ggf"></i>
+                    </div>
+                    <h3 class="text-2xl font-bold mb-3 text-yellow-300" data-t="cc.feat2.title">IBAN International</h3>
+                    <p class="text-white font-medium" data-t="cc.feat2.desc">Recevez et envoyez des virements dans 80 pays. SEPA inclus.</p>
+                </div>
+                <div class="bg-gradient-to-br from-yellow-400/20 to-gold/20 backdrop-blur-sm p-8 rounded-2xl border-2 border-yellow-400/50 hover:border-gold transition">
+                    <div class="w-20 h-20 bg-gradient-to-br from-gold to-yellow-300 rounded-2xl flex items-center justify-center mb-4 shadow-lg">
+                        <i class="fas fa-mobile-alt text-3xl text-ggf"></i>
+                    </div>
+                    <h3 class="text-2xl font-bold mb-3 text-yellow-300" data-t="cc.feat3.title">Application Mobile</h3>
+                    <p class="text-white font-medium" data-t="cc.feat3.desc">Gérez votre compte 24/7 depuis votre smartphone. iOS &amp; Android.</p>
+                </div>
+            </div>
+
+            <div class="bg-white/10 backdrop-blur-sm rounded-2xl p-10 border border-white/20">
+                <h2 class="text-3xl font-bold mb-8 text-center" data-t="cc.services.title">Services Inclus</h2>
+                <div class="grid md:grid-cols-2 gap-6">
+                    <div class="flex items-start gap-4">
+                        <i class="fas fa-check-circle text-2xl text-yellow-300 mt-1"></i>
+                        <div>
+                            <h4 class="font-bold text-lg mb-2" data-t="cc.svc1.title">Carte Visa Internationale</h4>
+                            <p class="text-blue-200" data-t="cc.svc1.desc">Carte bancaire virtuelle incluse. Paiements en ligne sécurisés.</p>
+                        </div>
+                    </div>
+                    <div class="flex items-start gap-4">
+                        <i class="fas fa-check-circle text-2xl text-yellow-300 mt-1"></i>
+                        <div>
+                            <h4 class="font-bold text-lg mb-2" data-t="cc.svc2.title">Virements SEPA</h4>
+                            <p class="text-blue-200" data-t="cc.svc2.desc">Virements instantanés vers toute l'Europe. Gratuits et illimités.</p>
+                        </div>
+                    </div>
+                    <div class="flex items-start gap-4">
+                        <i class="fas fa-check-circle text-2xl text-yellow-300 mt-1"></i>
+                        <div>
+                            <h4 class="font-bold text-lg mb-2" data-t="cc.svc3.title">RIB Français</h4>
+                            <p class="text-blue-200" data-t="cc.svc3.desc">Domiciliation bancaire en France. Prélèvements automatiques.</p>
+                        </div>
+                    </div>
+                    <div class="flex items-start gap-4">
+                        <i class="fas fa-check-circle text-2xl text-yellow-300 mt-1"></i>
+                        <div>
+                            <h4 class="font-bold text-lg mb-2" data-t="cc.svc4.title">Notifications en temps réel</h4>
+                            <p class="text-blue-200" data-t="cc.svc4.desc">Soyez informé de chaque opération instantanément par email et SMS.</p>
+                        </div>
+                    </div>
+                    <div class="flex items-start gap-4">
+                        <i class="fas fa-check-circle text-2xl text-yellow-300 mt-1"></i>
+                        <div>
+                            <h4 class="font-bold text-lg mb-2" data-t="cc.svc5.title">Support 24/7</h4>
+                            <p class="text-blue-200" data-t="cc.svc5.desc">Assistance par chat, email et téléphone, 7j/7.</p>
+                        </div>
+                    </div>
+                    <div class="flex items-start gap-4">
+                        <i class="fas fa-check-circle text-2xl text-yellow-300 mt-1"></i>
+                        <div>
+                            <h4 class="font-bold text-lg mb-2" data-t="cc.svc6.title">Sécurité maximale</h4>
+                            <p class="text-blue-200" data-t="cc.svc6.desc">Authentification à 2 facteurs. Données cryptées.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mt-16 bg-white/10 backdrop-blur-sm rounded-2xl p-10 border border-white/20">
+                <h2 class="text-3xl font-bold mb-8 text-center" data-t="cc.pricing.title">Tarifs Transparents</h2>
+                <div class="grid md:grid-cols-3 gap-6">
+                    <div class="text-center">
+                        <div class="text-5xl font-bold text-yellow-300 mb-2">0€</div>
+                        <p class="text-blue-200" data-t="cc.price1">Ouverture de compte</p>
+                    </div>
+                    <div class="text-center">
+                        <div class="text-5xl font-bold text-yellow-300 mb-2">25€</div>
+                        <p class="text-blue-200" data-t="cc.price2">Frais d'ouverture (unique)</p>
+                    </div>
+                    <div class="text-center">
+                        <div class="text-5xl font-bold text-yellow-300 mb-2">9,99€/mois</div>
+                        <p class="text-blue-200" data-t="cc.price3">Maintenance mensuelle</p>
+                    </div>
+                </div>
+                <div class="mt-8 text-center">
+                    <p class="text-blue-200 mb-6" data-t="cc.pricing.note">Virements SEPA illimités • Carte virtuelle incluse • Support prioritaire</p>
+                    <a href="/register" class="inline-block px-8 py-4 bg-gradient-to-r from-gold to-yellow-300 text-ggf rounded-xl font-bold text-lg hover:shadow-lg transition" data-t="cc.cta">Ouvrir mon compte gratuit</a>
+                </div>
+            </div>
+
+            <div class="mt-16">
+                <h2 class="text-3xl font-bold mb-8 text-center" data-t="cc.how.title">Comment ça marche ?</h2>
+                <div class="grid md:grid-cols-4 gap-6">
+                    <div class="text-center">
+                        <div class="w-20 h-20 bg-gradient-to-br from-gold to-yellow-300 rounded-full flex items-center justify-center text-3xl font-bold text-ggf mx-auto mb-4">1</div>
+                        <h4 class="font-bold mb-2" data-t="cc.step1.title">Inscription</h4>
+                        <p class="text-blue-200 text-sm" data-t="cc.step1.desc">Remplissez le formulaire en 2 minutes</p>
+                    </div>
+                    <div class="text-center">
+                        <div class="w-20 h-20 bg-gradient-to-br from-gold to-yellow-300 rounded-full flex items-center justify-center text-3xl font-bold text-ggf mx-auto mb-4">2</div>
+                        <h4 class="font-bold mb-2" data-t="cc.step2.title">Vérification</h4>
+                        <p class="text-blue-200 text-sm" data-t="cc.step2.desc">Téléchargez votre pièce d'identité (KYC)</p>
+                    </div>
+                    <div class="text-center">
+                        <div class="w-20 h-20 bg-gradient-to-br from-gold to-yellow-300 rounded-full flex items-center justify-center text-3xl font-bold text-ggf mx-auto mb-4">3</div>
+                        <h4 class="font-bold mb-2" data-t="cc.step3.title">Activation</h4>
+                        <p class="text-blue-200 text-sm" data-t="cc.step3.desc">Votre compte est activé en moins de 24h</p>
+                    </div>
+                    <div class="text-center">
+                        <div class="w-20 h-20 bg-gradient-to-br from-gold to-yellow-300 rounded-full flex items-center justify-center text-3xl font-bold text-ggf mx-auto mb-4">4</div>
+                        <h4 class="font-bold mb-2" data-t="cc.step4.title">Profitez</h4>
+                        <p class="text-blue-200 text-sm" data-t="cc.step4.desc">Recevez votre IBAN et votre carte virtuelle</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <footer class="bg-ggf/50 backdrop-blur-sm text-white py-12 border-t border-white/20">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+            <p class="text-blue-200"><span data-t="footer.copyright">© 2014–2026 Global Group Finance. Tous droits réservés.</span></p>
+            <div class="mt-4 flex justify-center gap-6">
+                <a href="/landing" class="text-blue-200 hover:text-yellow-300 transition"><span data-t="nav.home">Accueil</span></a>
+                <a href="/legal-cgu" class="text-blue-200 hover:text-yellow-300 transition"><span data-t="nav.cgu">CGU</span></a>
+                <a href="/legal-confidentialite" class="text-blue-200 hover:text-yellow-300 transition"><span data-t="nav.privacy">Confidentialité</span></a>
+                <a href="/support-contact" class="text-blue-200 hover:text-yellow-300 transition"><span data-t="nav.contact">Contact</span></a>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        window.addEventListener('ggfLangChanged', function (e) {
+            if (window.GGFTranslate) window.GGFTranslate._translateDOM(e.detail.lang);
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="fr" id="html-root">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title data-t="claim.title">Réclamations - GGF Banking</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script>tailwind.config = {theme: {extend: {colors: {'ggf': '#0A2F5C','gold': '#D4A017'}}}}</script>
+    <style>body {background: var(--gradient-primary);}</style>
+
+    <!-- GGF i18n: pages-i18n + auto-translate -->
+    <script src="/static/pages-i18n.js"></script>
+    <script src="/static/ggf-auto-translate.js"></script>
+    <link rel="stylesheet" href="/static/ggf-unified.css">
+    <script src="/static/csrf.js"></script>
+</head>
+<body class="min-h-screen text-white">
+
+    <nav class="bg-white/10 backdrop-blur-md border-b border-white/20">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <a href="/landing" class="flex items-center gap-3">
+                    <img src="/static/img/logo-ggf.png" alt="GGF" class="h-10 w-10 rounded-xl shadow-lg">
+                    <div>
+                        <span class="font-bold text-xl">GGF</span>
+                        <span class="text-yellow-300 text-xs block">Global Group Finance</span>
+                    </div>
+                </a>
+                <div class="flex gap-4">
+                    <a href="/login" class="px-6 py-2 text-white hover:text-yellow-300 transition"><span data-t="nav.login">Connexion</span></a>
+                    <a href="/register" class="px-6 py-2 bg-gradient-to-r from-gold to-yellow-300 text-ggf rounded-lg font-semibold"><span data-t="nav.open_account">Ouvrir un compte</span></a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <section class="py-20">
+        <div class="max-w-4xl mx-auto px-4">
+
+            <!-- Hero -->
+            <div class="text-center mb-12">
+                <div class="inline-block p-4 bg-white/10 backdrop-blur-sm rounded-2xl mb-6">
+                    <i class="fas fa-exclamation-triangle text-6xl text-yellow-300"></i>
+                </div>
+                <h1 class="text-5xl font-bold mb-4" data-t="claim.title">Déposer une Réclamation</h1>
+                <p class="text-blue-200" data-t="claim.subtitle">Nous prenons vos réclamations au sérieux. Chaque demande est traitée avec attention.</p>
+            </div>
+
+            <!-- Formulaire -->
+            <div class="bg-white/10 backdrop-blur-sm rounded-2xl p-8 border border-white/20 mb-8">
+                <h2 class="text-2xl font-bold mb-6" data-t="claim.form.title">Formulaire de Réclamation</h2>
+                <form id="claim-form" class="space-y-4">
+
+                    <div>
+                        <label class="block mb-2" data-t="claim.f.account">Numéro de compte *</label>
+                        <input type="text" required
+                               data-t-placeholder="claim.f.account.ph"
+                               placeholder="Ex: FR76 XXXX XXXX XXXX XXXX XXXX XXX"
+                               class="w-full px-4 py-3 rounded-lg bg-white/5 border border-white/20 focus:border-gold focus:outline-none">
+                    </div>
+
+                    <div>
+                        <label class="block mb-2" data-t="claim.f.email">Email *</label>
+                        <input type="email" required
+                               class="w-full px-4 py-3 rounded-lg bg-white/5 border border-white/20 focus:border-gold focus:outline-none">
+                    </div>
+
+                    <div>
+                        <label class="block mb-2" data-t="claim.f.type">Type de réclamation *</label>
+                        <select id="claim-type" required class="w-full px-4 py-3 rounded-lg bg-ggf border border-white/20 focus:border-gold focus:outline-none">
+                            <option value="" data-t="claim.f.type.select">Sélectionnez</option>
+                            <option data-t="claim.f.type.unauth">Transaction non autorisée</option>
+                            <option data-t="claim.f.type.fees">Frais incorrects</option>
+                            <option data-t="claim.f.type.card">Problème de carte</option>
+                            <option data-t="claim.f.type.transfer">Virement non reçu</option>
+                            <option data-t="claim.f.type.support">Service client</option>
+                            <option data-t="claim.f.type.other">Autre</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label class="block mb-2" data-t="claim.f.desc">Description détaillée *</label>
+                        <textarea required rows="6"
+                                  data-t-placeholder="claim.f.desc.ph"
+                                  placeholder="Décrivez votre problème en détail..."
+                                  class="w-full px-4 py-3 rounded-lg bg-white/5 border border-white/20 focus:border-gold focus:outline-none resize-none"></textarea>
+                    </div>
+
+                    <div>
+                        <label class="block mb-2" data-t="claim.f.attach">Pièces jointes (captures d'écran, relevés...)</label>
+                        <input type="file" multiple class="w-full px-4 py-3 rounded-lg bg-white/5 border border-white/20">
+                    </div>
+
+                    <button type="submit" class="w-full py-4 bg-gradient-to-r from-gold to-yellow-300 text-ggf rounded-lg font-bold hover:shadow-lg transition">
+                        <i class="fas fa-paper-plane mr-2"></i>
+                        <span data-t="claim.f.submit">Envoyer la réclamation</span>
+                    </button>
+                </form>
+            </div>
+
+            <!-- Processus de traitement -->
+            <div class="bg-white/10 backdrop-blur-sm rounded-2xl p-8 border border-white/20">
+                <h2 class="text-2xl font-bold mb-4" data-t="claim.process.title">Processus de traitement</h2>
+                <div class="space-y-4">
+
+                    <!-- Étape 1 -->
+                    <div class="flex items-start gap-4">
+                        <div class="w-10 h-10 bg-gradient-to-br from-gold to-yellow-300 rounded-full flex items-center justify-center font-bold text-ggf flex-shrink-0">1</div>
+                        <div>
+                            <h4 class="font-bold mb-1" data-t="claim.step1.title">Réception (immédiat)</h4>
+                            <p class="text-blue-200 text-sm" data-t="claim.step1.desc">Vous recevez un email de confirmation avec un numéro de dossier.</p>
+                        </div>
+                    </div>
+
+                    <!-- Étape 2 -->
+                    <div class="flex items-start gap-4">
+                        <div class="w-10 h-10 bg-gradient-to-br from-gold to-yellow-300 rounded-full flex items-center justify-center font-bold text-ggf flex-shrink-0">2</div>
+                        <div>
+                            <h4 class="font-bold mb-1" data-t="claim.step2.title">Analyse (48h)</h4>
+                            <p class="text-blue-200 text-sm" data-t="claim.step2.desc">Notre équipe examine votre dossier en détail.</p>
+                        </div>
+                    </div>
+
+                    <!-- Étape 3 -->
+                    <div class="flex items-start gap-4">
+                        <div class="w-10 h-10 bg-gradient-to-br from-gold to-yellow-300 rounded-full flex items-center justify-center font-bold text-ggf flex-shrink-0">3</div>
+                        <div>
+                            <h4 class="font-bold mb-1" data-t="claim.step3.title">Réponse (10 jours max)</h4>
+                            <p class="text-blue-200 text-sm" data-t="claim.step3.desc">Vous recevez une réponse détaillée avec les solutions proposées.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <p class="text-yellow-300 mt-6 text-sm" data-t="claim.mediator">⚖️ Si la réponse ne vous satisfait pas, vous pouvez saisir le Médiateur bancaire.</p>
+            </div>
+        </div>
+    </section>
+
+    <footer class="bg-ggf/50 backdrop-blur-sm text-white py-12 border-t border-white/20">
+        <div class="max-w-7xl mx-auto px-4 text-center">
+            <p class="text-blue-200"><span data-t="footer.copyright">© 2014–2026 Global Group Finance. Tous droits réservés.</span></p>
+            <div class="mt-4 flex justify-center gap-6">
+                <a href="/landing" class="text-blue-200 hover:text-yellow-300 transition"><span data-t="nav.home">Accueil</span></a>
+                <a href="/support-contact" class="text-blue-200 hover:text-yellow-300 transition"><span data-t="nav.contact">Contact</span></a>
+                <a href="/support-aide" class="text-blue-200 hover:text-yellow-300 transition"><span data-t="aide.title">Aide</span></a>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        document.getElementById('claim-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            alert('✅ Votre réclamation a été enregistrée. Numéro de dossier: REC-' + Math.random().toString(36).substring(7).toUpperCase() + '\n\nVous recevrez une réponse sous 10 jours.');
+            this.reset();
+        });
+
+        // Traduire les options du select au changement de langue
+        function translateSelectOptions(lang) {
+            if (!window.GGF_PAGE_I18N) return;
+            var select = document.getElementById('claim-type');
+            if (!select) return;
+            select.querySelectorAll('option[data-t]').forEach(function(opt) {
+                var key = opt.getAttribute('data-t');
+                var dict = window.GGF_PAGE_I18N[key];
+                if (dict) {
+                    opt.textContent = dict[lang] || dict['fr'] || opt.textContent;
+                }
+            });
+        }
+
+        // Traduire les placeholders au changement de langue
+        function translatePlaceholders(lang) {
+            if (!window.GGF_PAGE_I18N) return;
+            document.querySelectorAll('[data-t-placeholder]').forEach(function(el) {
+                var key = el.getAttribute('data-t-placeholder');
+                var dict = window.GGF_PAGE_I18N[key];
+                if (dict) {
+                    el.placeholder = dict[lang] || dict['fr'] || el.placeholder;
+                }
+            });
+        }
+
+        // Initialiser placeholders et options à la lecture du localStorage
+        document.addEventListener('DOMContentLoaded', function() {
+            var lang = localStorage.getItem('ggf_client_lang') || localStorage.getItem('ggf_lang') || 'fr';
+            translateSelectOptions(lang);
+            translatePlaceholders(lang);
+        });
+
+        // Réagir aux changements de langue
+        window.addEventListener('ggfLangChanged', function(e) {
+            if (window.GGFTranslate) window.GGFTranslate._translateDOM(e.detail.lang);
+            translateSelectOptions(e.detail.lang);
+            translatePlaceholders(e.detail.lang);
+        });
+    </script>
+</body>
+</html>

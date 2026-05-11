@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="fr" id="html-root">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CGU - GGF Banking</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script>tailwind.config = {theme: {extend: {colors: {'ggf': '#0A2F5C','gold': '#D4A017'}}}}</script>
+    <style>body {background: var(--gradient-primary);}</style>
+
+    <!-- GGF i18n: pages-i18n + auto-translate -->
+    <script src="/static/pages-i18n.js"></script>
+    <script src="/static/ggf-auto-translate.js"></script>
+    <link rel="stylesheet" href="/static/ggf-unified.css">
+    <script src="/static/csrf.js"></script>
+</head>
+<body class="min-h-screen text-white">
+  <div id="google_translate_element" style="position:absolute;left:-9999px;top:-9999px;width:0;height:0;overflow:hidden;opacity:0;pointer-events:none;" aria-hidden="true"></div>
+    <nav class="bg-white/10 backdrop-blur-md border-b border-white/20">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <a href="/landing" class="flex items-center gap-3">
+                    <img src="/static/img/logo-ggf.png" alt="GGF" class="h-10 w-10 rounded-xl shadow-lg">
+                    <div><span class="font-bold text-xl">GGF</span><span class="text-yellow-300 text-xs block">Global Group Finance</span></div>
+                </a>
+                <div class="flex gap-4">
+                    <a href="/login" class="px-6 py-2 text-white hover:text-yellow-300 transition"><span data-t="nav.login">Connexion</span></a>
+                    <a href="/register" class="px-6 py-2 bg-gradient-to-r from-gold to-yellow-300 text-ggf rounded-lg font-semibold"><span data-t="nav.open_account">Ouvrir un compte</span></a>
+                </div>
+            </div>
+        </div>
+    </nav>
+    <section class="py-20">
+        <div class="max-w-4xl mx-auto px-4">
+            <h1 class="text-5xl font-bold mb-8 text-center" data-t="cgu.title">Conditions Générales d'Utilisation (CGU)</h1>
+            <p class="text-blue-200 text-center mb-12" data-t="cgu.updated">Dernière mise à jour : 02 mai 2026</p>
+
+            <div class="bg-white/10 backdrop-blur-sm rounded-2xl p-8 border border-white/20 space-y-6">
+                <div>
+                    <h2 class="text-2xl font-bold mb-3" data-t="cgu.s1.title">1. Objet</h2>
+                    <p class="text-blue-200" data-t="cgu.s1.body">Les présentes Conditions Générales d'Utilisation (CGU) régissent l'utilisation des services bancaires en ligne proposés par GGF Banking (Global Group Finance), société anonyme au capital de 10 000 000 €, immatriculée au RCS de Paris sous le numéro XXX XXX XXX, dont le siège social est situé au 123 Avenue des Champs-Élysées, 75008 Paris, France.</p>
+                </div>
+
+                <div>
+                    <h2 class="text-2xl font-bold mb-3" data-t="cgu.s2.title">2. Acceptation des CGU</h2>
+                    <p class="text-blue-200" data-t="cgu.s2.body">L'utilisation des services de GGF Banking implique l'acceptation pleine et entière des présentes CGU. Le client déclare avoir pris connaissance des CGU et les accepter sans réserve lors de la création de son compte.</p>
+                </div>
+
+                <div>
+                    <h2 class="text-2xl font-bold mb-3" data-t="cgu.s3.title">3. Ouverture de compte</h2>
+                    <p class="text-blue-200 mb-3" data-t="cgu.s3.intro">Pour ouvrir un compte, le client doit :</p>
+                    <ul class="list-disc list-inside space-y-2 text-blue-200 ml-4">
+                        <li data-t="cgu.s3.li1">Être âgé d'au moins 18 ans</li>
+                        <li data-t="cgu.s3.li2">Résider dans l'un des 80 pays couverts par GGF Banking</li>
+                        <li data-t="cgu.s3.li3">Fournir une pièce d'identité valide</li>
+                        <li data-t="cgu.s3.li4">Valider son adresse email et son numéro de téléphone</li>
+                        <li data-t="cgu.s3.li5">Compléter le processus de vérification KYC (Know Your Customer)</li>
+                    </ul>
+                </div>
+
+                <div>
+                    <h2 class="text-2xl font-bold mb-3" data-t="cgu.s4.title">4. Services proposés</h2>
+                    <p class="text-blue-200 mb-3" data-t="cgu.s4.intro">GGF Banking propose les services suivants :</p>
+                    <ul class="list-disc list-inside space-y-2 text-blue-200 ml-4">
+                        <li data-t="cgu.s4.li1">Compte courant avec IBAN international</li>
+                        <li data-t="cgu.s4.li2">Compte épargne rémunéré</li>
+                        <li data-t="cgu.s4.li3">Carte bancaire virtuelle Visa</li>
+                        <li data-t="cgu.s4.li4">Carte bancaire physique Visa (Classic et Gold)</li>
+                        <li data-t="cgu.s4.li5">Virements SEPA et internationaux</li>
+                        <li data-t="cgu.s4.li6">Crédits à la consommation</li>
+                    </ul>
+                </div>
+
+                <div>
+                    <h2 class="text-2xl font-bold mb-3" data-t="cgu.s5.title">5. Tarification</h2>
+                    <p class="text-blue-200 mb-3" data-t="cgu.s5.intro">Les tarifs appliqués sont les suivants :</p>
+                    <ul class="list-disc list-inside space-y-2 text-blue-200 ml-4">
+                        <li data-t="cgu.s5.li1"><strong>Frais d'ouverture</strong> : 25€ (paiement unique)</li>
+                        <li data-t="cgu.s5.li2"><strong>Frais de tenue de compte</strong> : 10€/mois</li>
+                        <li data-t="cgu.s5.li3"><strong>Virements SEPA</strong> : Gratuits et illimités</li>
+                        <li data-t="cgu.s5.li4"><strong>Carte virtuelle</strong> : Gratuite</li>
+                        <li data-t="cgu.s5.li5"><strong>Carte physique Classic</strong> : 5€</li>
+                        <li data-t="cgu.s5.li6"><strong>Carte Gold Premium</strong> : 15€</li>
+                    </ul>
+                    <p class="text-blue-200 mt-3" data-t="cgu.s5.note">La grille tarifaire complète est disponible sur <a href="/legal-tarifs" class="text-yellow-300 underline">www.ggf-vitale.com/legal-tarifs</a>.</p>
+                </div>
+
+                <div>
+                    <h2 class="text-2xl font-bold mb-3" data-t="cgu.s6.title">6. Obligations du client</h2>
+                    <p class="text-blue-200 mb-3" data-t="cgu.s6.intro">Le client s'engage à :</p>
+                    <ul class="list-disc list-inside space-y-2 text-blue-200 ml-4">
+                        <li data-t="cgu.s6.li1">Fournir des informations exactes et à jour</li>
+                        <li data-t="cgu.s6.li2">Préserver la confidentialité de ses identifiants</li>
+                        <li data-t="cgu.s6.li3">Informer immédiatement GGF Banking en cas de perte ou vol de carte</li>
+                        <li data-t="cgu.s6.li4">Utiliser les services conformément à la loi</li>
+                        <li data-t="cgu.s6.li5">Ne pas effectuer d'opérations frauduleuses</li>
+                    </ul>
+                </div>
+
+                <div>
+                    <h2 class="text-2xl font-bold mb-3" data-t="cgu.s7.title">7. Responsabilité</h2>
+                    <p class="text-blue-200" data-t="cgu.s7.body">GGF Banking s'engage à mettre en œuvre tous les moyens nécessaires pour assurer la sécurité et la continuité des services. Toutefois, la responsabilité de GGF Banking ne saurait être engagée en cas de force majeure, de faute du client ou de défaillance d'un tiers (opérateurs réseau, fournisseurs de services de paiement, etc.).</p>
+                </div>
+
+                <div>
+                    <h2 class="text-2xl font-bold mb-3" data-t="cgu.s8.title">8. Protection des données</h2>
+                    <p class="text-blue-200" data-t="cgu.s8.body">Conformément au RGPD (Règlement Général sur la Protection des Données), les données personnelles des clients sont collectées, traitées et stockées de manière sécurisée. Pour plus d'informations, consultez notre <a href="/legal-confidentialite" class="text-yellow-300 underline">Politique de confidentialité</a>.</p>
+                </div>
+
+                <div>
+                    <h2 class="text-2xl font-bold mb-3" data-t="cgu.s9.title">9. Clôture de compte</h2>
+                    <p class="text-blue-200" data-t="cgu.s9.body">Le client peut clôturer son compte à tout moment en adressant une demande écrite à GGF Banking. GGF Banking se réserve le droit de clôturer un compte en cas de manquement grave aux présentes CGU, après notification préalable au client.</p>
+                </div>
+
+                <div>
+                    <h2 class="text-2xl font-bold mb-3" data-t="cgu.s10.title">10. Droit applicable et juridiction</h2>
+                    <p class="text-blue-200" data-t="cgu.s10.body">Les présentes CGU sont soumises au droit français. En cas de litige, et à défaut de résolution amiable, les tribunaux français seront seuls compétents.</p>
+                </div>
+
+                <div>
+                    <h2 class="text-2xl font-bold mb-3" data-t="cgu.s11.title">11. Contact</h2>
+                    <p class="text-blue-200" data-t="cgu.s11.body">Pour toute question relative aux présentes CGU :<br>
+                    Email : <a href="mailto:legal@ggf-vitale.com" class="text-yellow-300 underline">legal@ggf-vitale.com</a><br>
+                    Adresse : GGF Banking, 123 Avenue des Champs-Élysées, 75008 Paris, France</p>
+                </div>
+            </div>
+        </div>
+    </section>
+    <footer class="bg-ggf/50 backdrop-blur-sm text-white py-12 border-t border-white/20">
+        <div class="max-w-7xl mx-auto px-4 text-center">
+            <p class="text-blue-200"><span data-t="footer.copyright">© 2014–2026 Global Group Finance. Tous droits réservés.</span></p>
+            <div class="mt-4 flex justify-center gap-6">
+                <a href="/landing" class="text-blue-200 hover:text-yellow-300 transition"><span data-t="nav.home">Accueil</span></a>
+                <a href="/legal-confidentialite" class="text-blue-200 hover:text-yellow-300 transition"><span data-t="nav.privacy">Confidentialité</span></a>
+                <a href="/legal-mentions" class="text-blue-200 hover:text-yellow-300 transition"><span data-t="nav.legal">Mentions légales</span></a>
+            </div>
+        </div>
+    </footer>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+      if (window.GGFTranslate) window.GGFTranslate.init();
+    });
+  </script>
+</body>
+</html>

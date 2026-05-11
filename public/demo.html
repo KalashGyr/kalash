@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🎯 Mode Démo - GGF Banking</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css" rel="stylesheet">
+<script>
+tailwind.config = {
+  theme: {
+    extend: {
+      colors: {
+        ggf: { 50:'#eff6ff',100:'#dbeafe',500:'#0A2F5C',600:'#082a52',700:'#062347' },
+        gold: { 400:'#FACC15',500:'#D4A017',600:'#B8860B' }
+      }
+    }
+  }
+}
+</script>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap');
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Inter',sans-serif;background:linear-gradient(135deg,#0A2F5C 0%,#1a4a8a 50%,#0A2F5C 100%);min-height:100vh}
+.glass{background:rgba(255,255,255,.1);backdrop-filter:blur(20px);border:1px solid rgba(255,255,255,.15)}
+.gradient-gold{background:linear-gradient(135deg,#D4A017,#FACC15,#D4A017)}
+.card-hover{transition:all .3s ease}
+.card-hover:hover{transform:translateY(-4px);box-shadow:0 20px 60px rgba(212,160,23,.3)}
+.pulse-glow{animation:pulse-glow 2s ease-in-out infinite}
+@keyframes pulse-glow{0%,100%{box-shadow:0 0 20px rgba(212,160,23,.3)}50%{box-shadow:0 0 40px rgba(212,160,23,.6)}}
+.credential-box{background:rgba(10,47,92,.8);border:2px solid rgba(212,160,23,.3);border-radius:12px;padding:1rem;font-family:monospace;position:relative;overflow:hidden}
+.credential-box::before{content:'';position:absolute;top:0;left:-100%;width:100%;height:100%;background:linear-gradient(90deg,transparent,rgba(212,160,23,.2),transparent);animation:shimmer 3s infinite}
+@keyframes shimmer{to{left:100%}}
+.copy-success{position:fixed;top:20px;right:20px;background:#22c55e;color:white;padding:12px 24px;border-radius:8px;box-shadow:0 4px 12px rgba(34,197,94,.4);animation:slideIn .3s ease;z-index:1000}
+@keyframes slideIn{from{transform:translateX(400px);opacity:0}to{transform:translateX(0);opacity:1}}
+.badge{display:inline-flex;align-items:center;gap:6px;padding:4px 12px;border-radius:9999px;font-size:12px;font-weight:600}
+.badge-success{background:rgba(34,197,94,.2);color:#22c55e;border:1px solid rgba(34,197,94,.4)}
+.badge-warning{background:rgba(250,204,21,.2);color:#facc15;border:1px solid rgba(250,204,21,.4)}
+.badge-info{background:rgba(59,130,246,.2);color:#3b82f6;border:1px solid rgba(59,130,246,.4)}
+</style>
+
+    <!-- GGF i18n: pages-i18n + auto-translate -->
+    <script src="/static/pages-i18n.js"></script>
+    <script src="/static/ggf-auto-translate.js"></script>
+    <link rel="stylesheet" href="/static/ggf-unified.css">
+    <script src="/static/csrf.js"></script>
+</head>
+<body class="p-6">
+  <div id="google_translate_element" style="position:absolute;left:-9999px;top:-9999px;width:0;height:0;overflow:hidden;opacity:0;pointer-events:none;" aria-hidden="true"></div>
+
+<!-- Notification de copie -->
+<div id="copyNotif" class="copy-success" style="display:none">
+  <i class="fas fa-check-circle mr-2"></i>
+  <span id="copyText">Copié !</span>
+</div>
+
+<div class="max-w-6xl mx-auto">
+  
+  <!-- Bandeau Sécurité Admin -->
+  <div class="glass rounded-xl p-4 mb-6 border-l-4 border-red-500">
+    <div class="flex items-center gap-3">
+      <div class="w-10 h-10 bg-red-500/20 rounded-full flex items-center justify-center">
+        <i class="fas fa-shield-alt text-red-400 text-lg"></i>
+      </div>
+      <div class="flex-1">
+        <h3 class="text-white font-bold text-sm">🔒 ACCÈS RESTREINT - ADMINISTRATEURS UNIQUEMENT</h3>
+        <p class="text-red-200 text-xs">Cette page contient des identifiants de démonstration sensibles. Accès réservé aux administrateurs authentifiés.</p>
+      </div>
+      <span class="badge" style="background:rgba(239,68,68,.2);color:#ef4444;border:1px solid rgba(239,68,68,.4)">
+        <i class="fas fa-user-shield"></i>Admin Only
+      </span>
+    </div>
+  </div>
+  
+  <!-- Header -->
+  <div class="text-center mb-8">
+    <a href="/landing" class="inline-flex items-center gap-3 mb-4 hover:opacity-80 transition">
+      <div class="w-14 h-14 rounded-xl overflow-hidden shadow-xl"><img src="/static/img/logo-ggf.png" alt="GGF" class="w-full h-full object-cover"></div>
+      <div class="text-left">
+        <span class="text-white font-bold text-3xl">GGF Banking</span>
+        <span class="text-blue-300 text-sm block">Global Group Finance</span>
+      </div>
+    </a>
+    <h1 class="text-4xl font-bold text-white mb-3">🎯 Mode Démonstration</h1>
+    <p class="text-blue-200 text-lg">Testez toutes les fonctionnalités de GGF Banking</p>
+    <div class="flex items-center justify-center gap-3 mt-4">
+      <span class="badge badge-success"><i class="fas fa-check"></i>Accès Instantané</span>
+      <span class="badge badge-info"><i class="fas fa-shield-alt"></i>100% Sécurisé</span>
+      <span class="badge badge-warning"><i class="fas fa-rocket"></i>Toutes Fonctionnalités</span>
+    </div>
+  </div>
+
+  <!-- Grid des cartes -->
+  <div class="grid md:grid-cols-2 gap-6 mb-8">
+    
+    <!-- CLIENT DEMO -->
+    <div class="glass rounded-2xl p-8 card-hover">
+      <div class="flex items-start justify-between mb-6">
+        <div>
+          <div class="w-16 h-16 gradient-gold rounded-2xl flex items-center justify-center mb-4 pulse-glow">
+            <i class="fas fa-user text-3xl text-ggf-700"></i>
+          </div>
+          <h2 class="text-2xl font-bold text-white mb-2">👤 Compte Client</h2>
+          <p class="text-blue-200 text-sm">Testez l'interface client complète</p>
+        </div>
+      </div>
+
+      <!-- Identifiants -->
+      <div class="space-y-3 mb-6">
+        <div class="credential-box">
+          <div class="text-xs text-gold-400 mb-1">📧 Email</div>
+          <div class="flex items-center justify-between">
+            <code class="text-white text-sm" id="client-email">demo-client@ggf-banking.com</code>
+            <button onclick="copyText('client-email')" class="text-gold-400 hover:text-gold-300 transition">
+              <i class="fas fa-copy"></i>
+            </button>
+          </div>
+        </div>
+        
+        <div class="credential-box">
+          <div class="text-xs text-gold-400 mb-1">🔑 Mot de passe</div>
+          <div class="flex items-center justify-between">
+            <code class="text-white text-sm" id="client-pass">Demo123456!</code>
+            <button onclick="copyText('client-pass')" class="text-gold-400 hover:text-gold-300 transition">
+              <i class="fas fa-copy"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Actions -->
+      <div class="space-y-3">
+        <button onclick="autoLogin('client')" class="w-full gradient-gold text-ggf-700 font-bold py-3.5 rounded-xl hover:opacity-90 transition shadow-lg">
+          <i class="fas fa-rocket mr-2"></i>Connexion Automatique
+        </button>
+        <a href="/auth" class="block w-full bg-white/10 text-white text-center font-semibold py-3 rounded-xl hover:bg-white/20 transition border border-white/20">
+          <i class="fas fa-sign-in-alt mr-2"></i>Connexion Manuelle
+        </a>
+      </div>
+
+      <!-- Infos compte -->
+      <div class="mt-6 pt-6 border-t border-white/20">
+        <div class="text-xs text-blue-300 space-y-2">
+          <div class="flex justify-between">
+            <span>💼 Compte Courant :</span>
+            <span class="text-white font-mono">-35.00 EUR</span>
+          </div>
+          <div class="flex justify-between">
+            <span>💰 Compte Épargne :</span>
+            <span class="text-white font-mono">0.00 EUR</span>
+          </div>
+          <div class="flex justify-between">
+            <span>💳 Carte Virtuelle :</span>
+            <span class="text-green-400">● Active</span>
+          </div>
+          <div class="mt-3 pt-3 border-t border-white/10">
+            <div class="text-gold-400 font-semibold mb-1">IBAN Principal</div>
+            <code class="text-white text-xs">FR76 3000 6000 1100 1234 5678 901</code>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ADMIN DEMO -->
+    <div class="glass rounded-2xl p-8 card-hover">
+      <div class="flex items-start justify-between mb-6">
+        <div>
+          <div class="w-16 h-16 bg-gradient-to-br from-purple-600 to-blue-600 rounded-2xl flex items-center justify-center mb-4 pulse-glow">
+            <i class="fas fa-shield-alt text-3xl text-white"></i>
+          </div>
+          <h2 class="text-2xl font-bold text-white mb-2">🛡️ Panel Admin</h2>
+          <p class="text-blue-200 text-sm">Accédez au panel d'administration</p>
+        </div>
+      </div>
+
+      <!-- Identifiants -->
+      <div class="space-y-3 mb-6">
+        <div class="credential-box">
+          <div class="text-xs text-gold-400 mb-1">📧 Email</div>
+          <div class="flex items-center justify-between">
+            <code class="text-white text-sm" id="admin-email">demo-admin@ggf-banking.com</code>
+            <button onclick="copyText('admin-email')" class="text-gold-400 hover:text-gold-300 transition">
+              <i class="fas fa-copy"></i>
+            </button>
+          </div>
+        </div>
+        
+        <div class="credential-box">
+          <div class="text-xs text-gold-400 mb-1">🔑 Mot de passe</div>
+          <div class="flex items-center justify-between">
+            <code class="text-white text-sm" id="admin-pass">AdminDemo123456!</code>
+            <button onclick="copyText('admin-pass')" class="text-gold-400 hover:text-gold-300 transition">
+              <i class="fas fa-copy"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Actions -->
+      <div class="space-y-3">
+        <button onclick="autoLogin('admin')" class="w-full bg-gradient-to-r from-purple-600 to-blue-600 text-white font-bold py-3.5 rounded-xl hover:opacity-90 transition shadow-lg">
+          <i class="fas fa-rocket mr-2"></i>Connexion Automatique
+        </button>
+        <a href="/admin-login" class="block w-full bg-white/10 text-white text-center font-semibold py-3 rounded-xl hover:bg-white/20 transition border border-white/20">
+          <i class="fas fa-sign-in-alt mr-2"></i>Connexion Manuelle
+        </a>
+      </div>
+
+      <!-- Pouvoirs admin -->
+      <div class="mt-6 pt-6 border-t border-white/20">
+        <div class="text-xs text-blue-300 space-y-2">
+          <div class="flex items-center gap-2">
+            <i class="fas fa-check text-green-400 w-4"></i>
+            <span>Dashboard avec statistiques temps réel</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <i class="fas fa-check text-green-400 w-4"></i>
+            <span>Gestion utilisateurs & validation KYC</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <i class="fas fa-check text-green-400 w-4"></i>
+            <span>Validation demandes de crédit</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <i class="fas fa-check text-green-400 w-4"></i>
+            <span>Config paiements (Crypto, PayPal)</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <i class="fas fa-check text-green-400 w-4"></i>
+            <span>Logs de sécurité & bannissement IP</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <i class="fas fa-check text-green-400 w-4"></i>
+            <span>Statistiques & graphiques avancés</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Fonctionnalités testables -->
+  <div class="glass rounded-2xl p-8 mb-8">
+    <h3 class="text-2xl font-bold text-white mb-6 flex items-center gap-3">
+      <i class="fas fa-rocket text-gold-400"></i>
+      Fonctionnalités Testables
+    </h3>
+    <div class="grid md:grid-cols-3 gap-6">
+      
+      <!-- Client Features -->
+      <div>
+        <h4 class="text-lg font-bold text-gold-400 mb-3">👤 Espace Client</h4>
+        <ul class="text-sm text-blue-200 space-y-2">
+          <li><i class="fas fa-circle text-gold-400 text-xs mr-2"></i>Tableau de bord financier</li>
+          <li><i class="fas fa-circle text-gold-400 text-xs mr-2"></i>Consultation de comptes</li>
+          <li><i class="fas fa-circle text-gold-400 text-xs mr-2"></i>Historique des transactions</li>
+          <li><i class="fas fa-circle text-gold-400 text-xs mr-2"></i>Virements (internes/externes)</li>
+          <li><i class="fas fa-circle text-gold-400 text-xs mr-2"></i>Gestion des cartes</li>
+          <li><i class="fas fa-circle text-gold-400 text-xs mr-2"></i>Demande de crédit avec simulateur</li>
+          <li><i class="fas fa-circle text-gold-400 text-xs mr-2"></i>Téléchargement RIB/IBAN</li>
+          <li><i class="fas fa-circle text-gold-400 text-xs mr-2"></i>Notifications en temps réel</li>
+          <li><i class="fas fa-circle text-gold-400 text-xs mr-2"></i>Paramètres & sécurité</li>
+        </ul>
+      </div>
+
+      <!-- Admin Features -->
+      <div>
+        <h4 class="text-lg font-bold text-purple-400 mb-3">🛡️ Panel Admin</h4>
+        <ul class="text-sm text-blue-200 space-y-2">
+          <li><i class="fas fa-circle text-purple-400 text-xs mr-2"></i>Dashboard avec KPIs</li>
+          <li><i class="fas fa-circle text-purple-400 text-xs mr-2"></i>Gestion des utilisateurs</li>
+          <li><i class="fas fa-circle text-purple-400 text-xs mr-2"></i>Validation documents KYC</li>
+          <li><i class="fas fa-circle text-purple-400 text-xs mr-2"></i>Approbation des crédits</li>
+          <li><i class="fas fa-circle text-purple-400 text-xs mr-2"></i>Config moyens de paiement</li>
+          <li><i class="fas fa-circle text-purple-400 text-xs mr-2"></i>Modification des soldes</li>
+          <li><i class="fas fa-circle text-purple-400 text-xs mr-2"></i>Logs de sécurité</li>
+          <li><i class="fas fa-circle text-purple-400 text-xs mr-2"></i>Statistiques & graphiques</li>
+          <li><i class="fas fa-circle text-purple-400 text-xs mr-2"></i>Bannissement IP</li>
+        </ul>
+      </div>
+
+      <!-- Technical Features -->
+      <div>
+        <h4 class="text-lg font-bold text-green-400 mb-3">⚙️ Technique</h4>
+        <ul class="text-sm text-blue-200 space-y-2">
+          <li><i class="fas fa-circle text-green-400 text-xs mr-2"></i>Support multilingue (18 langues)</li>
+          <li><i class="fas fa-circle text-green-400 text-xs mr-2"></i>Interface responsive mobile</li>
+          <li><i class="fas fa-circle text-green-400 text-xs mr-2"></i>Authentification 2FA</li>
+          <li><i class="fas fa-circle text-green-400 text-xs mr-2"></i>Chiffrement des données</li>
+          <li><i class="fas fa-circle text-green-400 text-xs mr-2"></i>Rate limiting API</li>
+          <li><i class="fas fa-circle text-green-400 text-xs mr-2"></i>Détection des menaces</li>
+          <li><i class="fas fa-circle text-green-400 text-xs mr-2"></i>Protection CSRF</li>
+          <li><i class="fas fa-circle text-green-400 text-xs mr-2"></i>Sessions sécurisées JWT</li>
+          <li><i class="fas fa-circle text-green-400 text-xs mr-2"></i>Logs d'audit complets</li>
+        </ul>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- URLs de référence -->
+  <div class="glass rounded-2xl p-8">
+    <h3 class="text-2xl font-bold text-white mb-6 flex items-center gap-3">
+      <i class="fas fa-link text-gold-400"></i>
+      URLs de Référence
+    </h3>
+    <div class="grid md:grid-cols-2 gap-6">
+      <div>
+        <h4 class="text-lg font-semibold text-gold-400 mb-3">🌐 Production</h4>
+        <div class="space-y-2 text-sm">
+          <a href="https://www.ggf-banking.com" target="_blank" class="block text-blue-200 hover:text-white transition">
+            <i class="fas fa-home w-6"></i>Site principal
+          </a>
+          <a href="https://www.ggf-banking.com/auth" target="_blank" class="block text-blue-200 hover:text-white transition">
+            <i class="fas fa-user w-6"></i>Login client
+          </a>
+          <a href="https://www.ggf-banking.com/admin-login" target="_blank" class="block text-blue-200 hover:text-white transition">
+            <i class="fas fa-shield-alt w-6"></i>Login admin
+          </a>
+          <a href="https://www.ggf-banking.com/api" target="_blank" class="block text-blue-200 hover:text-white transition">
+            <i class="fas fa-code w-6"></i>API
+          </a>
+        </div>
+      </div>
+      <div>
+        <h4 class="text-lg font-semibold text-blue-400 mb-3">🔧 Sandbox (Test)</h4>
+        <div class="space-y-2 text-sm">
+          <a href="https://3000-ir5b0qayn9iyeghmmq2xe-d0b9e1e2.sandbox.novita.ai" target="_blank" class="block text-blue-200 hover:text-white transition">
+            <i class="fas fa-home w-6"></i>Site principal
+          </a>
+          <a href="https://3000-ir5b0qayn9iyeghmmq2xe-d0b9e1e2.sandbox.novita.ai/auth" target="_blank" class="block text-blue-200 hover:text-white transition">
+            <i class="fas fa-user w-6"></i>Login client
+          </a>
+          <a href="https://3000-ir5b0qayn9iyeghmmq2xe-d0b9e1e2.sandbox.novita.ai/admin-login" target="_blank" class="block text-blue-200 hover:text-white transition">
+            <i class="fas fa-shield-alt w-6"></i>Login admin
+          </a>
+          <a href="https://github.com/KalashGyr/ggf-banking" target="_blank" class="block text-blue-200 hover:text-white transition">
+            <i class="fab fa-github w-6"></i>GitHub Repository
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <div class="text-center mt-8">
+    <p class="text-blue-300 text-sm">
+      <i class="fas fa-shield-alt mr-2"></i>
+      Les comptes démo sont sécurisés et réinitialisables
+    </p>
+    <p class="text-blue-400 text-xs mt-2">
+      Documentation complète disponible dans <code class="bg-white/10 px-2 py-1 rounded">ACCES_DEMO_COMPTES.md</code>
+    </p>
+  </div>
+
+</div>
+
+<script>
+// Copier le texte dans le presse-papiers
+function copyText(elementId) {
+  const element = document.getElementById(elementId);
+  const text = element.textContent;
+  
+  navigator.clipboard.writeText(text).then(() => {
+    showNotification(`${text.includes('@') ? 'Email' : 'Mot de passe'} copié !`);
+  }).catch(err => {
+    console.error('Erreur de copie:', err);
+    showNotification('Erreur de copie', 'error');
+  });
+}
+
+// Afficher notification
+function showNotification(message, type = 'success') {
+  const notif = document.getElementById('copyNotif');
+  const text = document.getElementById('copyText');
+  
+  text.textContent = message;
+  notif.style.display = 'flex';
+  
+  if (type === 'error') {
+    notif.style.background = '#ef4444';
+  }
+  
+  setTimeout(() => {
+    notif.style.display = 'none';
+    notif.style.background = '#22c55e';
+  }, 2000);
+}
+
+// Connexion automatique
+async function autoLogin(accountType) {
+  const credentials = {
+    client: {
+      email: 'demo-client@ggf-banking.com',
+      password: 'Demo123456!',
+      redirectUrl: '/app'
+    },
+    admin: {
+      email: 'demo-admin@ggf-banking.com',
+      password: 'AdminDemo123456!',
+      redirectUrl: '/admin'
+    }
+  };
+  
+  const creds = credentials[accountType];
+  
+  // Afficher un loader
+  showNotification(`⏳ Connexion en cours...`, 'info');
+  
+  try {
+    // Envoyer la requête de connexion
+    const endpoint = accountType === 'admin' ? '/api/admin/auth/login' : '/api/auth/login';
+    
+    const response = await fetch(endpoint, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        email: creds.email,
+        password: creds.password
+      })
+    });
+    
+    const data = await response.json();
+    
+    if (data.success || response.ok) {
+      // Sauvegarder le token si présent
+      if (data.token) {
+        localStorage.setItem('authToken', data.token);
+      }
+      
+      // Sauvegarder les données utilisateur
+      if (data.user || data.admin) {
+        localStorage.setItem('userData', JSON.stringify(data.user || data.admin));
+      }
+      
+      showNotification('✅ Connexion réussie ! Redirection...', 'success');
+      
+      // Rediriger après 1 seconde
+      setTimeout(() => {
+        window.location.href = creds.redirectUrl;
+      }, 1000);
+      
+    } else {
+      throw new Error(data.message || 'Erreur de connexion');
+    }
+    
+  } catch (error) {
+    console.error('Erreur auto-login:', error);
+    showNotification(`❌ ${error.message}`, 'error');
+    
+    // En cas d'échec, rediriger vers la page de login avec les identifiants pré-remplis
+    setTimeout(() => {
+      const loginUrl = accountType === 'admin' ? '/admin-login' : '/auth';
+      window.location.href = `${loginUrl}?demo=${accountType}`;
+    }, 2000);
+  }
+}
+
+// Pré-remplir les identifiants si paramètre "demo" est présent dans l'URL
+window.addEventListener('DOMContentLoaded', () => {
+  const urlParams = new URLSearchParams(window.location.search);
+  const demoType = urlParams.get('demo');
+  
+  if (demoType === 'client') {
+    document.getElementById('login-email').value = 'demo-client@ggf-banking.com';
+    document.getElementById('login-password').value = 'Demo123456!';
+  } else if (demoType === 'admin') {
+    document.getElementById('email').value = 'demo-admin@ggf-banking.com';
+    document.getElementById('password').value = 'AdminDemo123456!';
+  }
+});
+</script>
+
+</body>
+</html>

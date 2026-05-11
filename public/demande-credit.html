@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="fr" id="html-root">
+<head>
+    <meta charset="UTF-8">
+  <meta name="robots" content="noindex, nofollow, noarchive">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Demande de Crédit - GGF Banking</title>
+    <link rel="stylesheet" href="/static/ggf-unified.css">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="/static/js/ggf-animations.js" defer></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/signature_pad/4.1.7/signature_pad.umd.min.js"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'ggf': '#0A2F5C',
+                        'gold': '#D4A017'
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background: var(--gradient-primary);
+        }
+        
+        .step-indicator {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 2rem;
+            position: relative;
+        }
+        
+        .step-indicator::before {
+            content: '';
+            position: absolute;
+            top: 20px;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: rgba(255, 255, 255, 0.2);
+            z-index: 0;
+        }
+        
+        .step {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            position: relative;
+            z-index: 1;
+            flex: 1;
+        }
+        
+        .step-number {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.1);
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            margin-bottom: 0.5rem;
+            transition: all 0.3s;
+        }
+        
+        .step.active .step-number {
+            background: linear-gradient(135deg, #D4A017, #FACC15);
+            border-color: #D4A017;
+            color: #0A2F5C;
+            box-shadow: 0 0 20px rgba(212, 160, 23, 0.5);
+        }
+        
+        .step.completed .step-number {
+            background: linear-gradient(135deg, #10B981, #34D399);
+            border-color: #10B981;
+            color: white;
+        }
+        
+        .step-label {
+            font-size: 0.75rem;
+            color: rgba(255, 255, 255, 0.7);
+            text-align: center;
+            max-width: 100px;
+        }
+        
+        .step.active .step-label {
+            color: #FACC15;
+            font-weight: 600;
+        }
+        
+        .signature-pad {
+            border: 2px dashed rgba(255, 255, 255, 0.3);
+            border-radius: 0.5rem;
+            background: rgba(255, 255, 255, 0.05);
+            cursor: crosshair;
+        }
+        
+        .fee-card {
+            background: rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(20px);
+            border: 2px solid rgba(255, 255, 255, 0.15);
+            border-radius: 1rem;
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+            transition: all 0.3s;
+        }
+        
+        .fee-card:hover {
+            border-color: #D4A017;
+            box-shadow: 0 10px 30px rgba(212, 160, 23, 0.2);
+        }
+        
+        .upload-zone {
+            border: 2px dashed rgba(255, 255, 255, 0.3);
+            border-radius: 1rem;
+            padding: 2rem;
+            text-align: center;
+            background: rgba(255, 255, 255, 0.05);
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .upload-zone:hover {
+            border-color: #D4A017;
+            background: rgba(212, 160, 23, 0.1);
+        }
+        
+        .upload-zone.dragover {
+            border-color: #FACC15;
+            background: rgba(250, 204, 21, 0.1);
+        }
+    </style>
+
+    <!-- GGF i18n: pages-i18n + auto-translate -->
+    <script src="/static/pages-i18n.js"></script>
+    <script src="/static/ggf-auto-translate.js"></script>
+    <script src="/static/csrf.js"></script>
+</head>
+<body class="min-h-screen">
+  <div id="google_translate_element" style="position:absolute;left:-9999px;top:-9999px;width:0;height:0;overflow:hidden;opacity:0;pointer-events:none;" aria-hidden="true"></div>
+    <!-- Navigation -->
+    <nav class="bg-white/10 backdrop-blur-md border-b border-white/20">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <a href="/landing" class="flex items-center gap-3">
+                    <img src="/static/img/logo-ggf.png" alt="GGF" class="h-10 w-10 rounded-xl shadow-lg">
+                    <div>
+                        <span class="font-bold text-xl text-white">GGF</span>
+                        <span class="text-yellow-300 text-xs block">Global Group Finance</span>
+                    </div>
+                </a>
+                <div class="flex gap-4">
+                    <a href="/client-dashboard" class="px-6 py-2 text-white hover:text-yellow-300 transition">
+                        <i class="fas fa-arrow-left mr-2"></i>Retour au Dashboard
+                    </a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <section class="py-12 text-white">
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+            <!-- Header -->
+            <div class="text-center mb-12 animate-fade-in-up">
+                <div class="inline-block p-4 bg-gradient-to-br from-gold to-yellow-300 rounded-2xl mb-6">
+                    <i class="fas fa-hand-holding-usd text-5xl text-ggf"></i>
+                </div>
+                <h1 class="text-4xl font-bold mb-4">Demande de Crédit</h1>
+                <p class="text-blue-200 text-lg">Suivez les étapes pour obtenir votre crédit rapidement et en toute sécurité</p>
+            </div>
+
+            <!-- Step Indicator -->
+            <div class="step-indicator animate-fade-in-up delay-100">
+                <div class="step" data-step="1">
+                    <div class="step-number">1</div>
+                    <div class="step-label">Demande</div>
+                </div>
+                <div class="step" data-step="2">
+                    <div class="step-number">2</div>
+                    <div class="step-label">Frais de dossier</div>
+                </div>
+                <div class="step" data-step="3">
+                    <div class="step-number">3</div>
+                    <div class="step-label">Assurance</div>
+                </div>
+                <div class="step" data-step="4">
+                    <div class="step-number">4</div>
+                    <div class="step-label">Frais de virement</div>
+                </div>
+                <div class="step" data-step="5">
+                    <div class="step-number">5</div>
+                    <div class="step-label">Crédit accordé</div>
+                </div>
+            </div>
+
+            <!-- Step Content Container -->
+            <div id="step-content" class="glass-card animate-fade-in-up delay-200">
+                <!-- Step 1: Demande de crédit -->
+                <div id="step-1-content" class="step-content">
+                    <h2 class="text-2xl font-bold mb-6 flex items-center">
+                        <i class="fas fa-file-contract text-yellow-300 mr-3"></i>
+                        Formulaire de Demande de Crédit
+                    </h2>
+                    
+                    <form id="credit-form" class="space-y-6">
+                        <!-- Informations personnelles -->
+                        <div>
+                            <h3 class="text-lg font-semibold mb-4 text-yellow-300">📋 Informations Personnelles</h3>
+                            <div class="grid md:grid-cols-2 gap-4">
+                                <div class="form-group">
+                                    <label class="form-label">Nom complet *</label>
+                                    <input type="text" id="fullName" class="form-input" placeholder="Ex: Jean Dupont" required>
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label">Email *</label>
+                                    <input type="email" id="email" class="form-input" placeholder="exemple@email.com" required>
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label">Téléphone *</label>
+                                    <input type="tel" id="phone" class="form-input" placeholder="+33 6 12 34 56 78" required>
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label">Date de naissance *</label>
+                                    <input type="date" id="birthdate" class="form-input" required>
+                                </div>
+                                <div class="form-group md:col-span-2">
+                                    <label class="form-label">Adresse complète *</label>
+                                    <input type="text" id="address" class="form-input" placeholder="123 Rue de Paris, 75001 Paris" required>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Détails du crédit -->
+                        <div>
+                            <h3 class="text-lg font-semibold mb-4 text-yellow-300">💰 Détails du Crédit</h3>
+                            <div class="grid md:grid-cols-2 gap-4">
+                                <div class="form-group">
+                                    <label class="form-label">Montant souhaité (€) *</label>
+                                    <input type="number" id="loanAmount" class="form-input" placeholder="10000" min="1000" max="100000" step="1000" required>
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label">Durée (mois) *</label>
+                                    <select id="loanDuration" class="form-input" required>
+                                        <option value="">Sélectionner...</option>
+                                        <option value="12">12 mois</option>
+                                        <option value="24">24 mois</option>
+                                        <option value="36">36 mois</option>
+                                        <option value="48">48 mois</option>
+                                        <option value="60">60 mois</option>
+                                    </select>
+                                </div>
+                                <div class="form-group md:col-span-2">
+                                    <label class="form-label">Raison du crédit *</label>
+                                    <select id="loanPurpose" class="form-input" required>
+                                        <option value="">Sélectionner...</option>
+                                        <option value="personal">Projet personnel</option>
+                                        <option value="home">Rénovation maison</option>
+                                        <option value="car">Achat véhicule</option>
+                                        <option value="business">Projet professionnel</option>
+                                        <option value="other">Autre</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Situation professionnelle -->
+                        <div>
+                            <h3 class="text-lg font-semibold mb-4 text-yellow-300">💼 Situation Professionnelle</h3>
+                            <div class="grid md:grid-cols-2 gap-4">
+                                <div class="form-group">
+                                    <label class="form-label">Profession *</label>
+                                    <input type="text" id="profession" class="form-input" placeholder="Ex: Ingénieur" required>
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label">Revenus mensuels (€) *</label>
+                                    <input type="number" id="monthlyIncome" class="form-input" placeholder="3000" min="1000" required>
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label">Type de contrat *</label>
+                                    <select id="contractType" class="form-input" required>
+                                        <option value="">Sélectionner...</option>
+                                        <option value="cdi">CDI</option>
+                                        <option value="cdd">CDD</option>
+                                        <option value="freelance">Indépendant</option>
+                                        <option value="retired">Retraité</option>
+                                        <option value="other">Autre</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label">Employeur</label>
+                                    <input type="text" id="employer" class="form-input" placeholder="Nom de l'entreprise">
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Résumé du crédit -->
+                        <div class="bg-gradient-to-br from-yellow-400/10 to-gold/10 rounded-xl p-6 border-2 border-yellow-400/30">
+                            <h3 class="text-lg font-semibold mb-4 text-yellow-300">📊 Résumé de votre crédit</h3>
+                            <div class="grid md:grid-cols-3 gap-4 text-center">
+                                <div>
+                                    <div class="text-3xl font-bold text-yellow-300" id="summary-amount">0 €</div>
+                                    <div class="text-sm text-blue-200">Montant emprunté</div>
+                                </div>
+                                <div>
+                                    <div class="text-3xl font-bold text-yellow-300" id="summary-rate">3.5%</div>
+                                    <div class="text-sm text-blue-200">Taux annuel</div>
+                                </div>
+                                <div>
+                                    <div class="text-3xl font-bold text-yellow-300" id="summary-monthly">0 €/mois</div>
+                                    <div class="text-sm text-blue-200">Mensualité</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary btn-large w-full">
+                            <i class="fas fa-paper-plane mr-2"></i>
+                            Soumettre la demande
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Les autres étapes seront générées dynamiquement -->
+                <div id="dynamic-step-content" style="display: none;"></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-ggf/50 backdrop-blur-sm text-white py-8 border-t border-white/20 mt-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+            <p class="text-blue-200"><span data-t="footer.copyright">© 2014–2026 Global Group Finance. Tous droits réservés.</span></p>
+            <div class="mt-4 flex justify-center gap-6 text-sm">
+                <a href="/legal-cgu" class="text-blue-200 hover:text-yellow-300 transition"><span data-t="nav.cgu">CGU</span></a>
+                <a href="/legal-confidentialite" class="text-blue-200 hover:text-yellow-300 transition"><span data-t="nav.privacy">Confidentialité</span></a>
+                <a href="/support-contact" class="text-blue-200 hover:text-yellow-300 transition">Contact</a>
+            </div>
+        </div>
+    </footer>
+
+    <script src="/static/js/credit-workflow.js"></script>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+      if (window.GGFTranslate) window.GGFTranslate.init();
+    });
+  </script>
+</body>
+</html>

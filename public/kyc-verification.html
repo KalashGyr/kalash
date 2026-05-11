@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="fr" id="html-root">
+<head>
+<meta charset="UTF-8">
+  <meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GGF - Verification KYC</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css" rel="stylesheet">
+<script>tailwind.config={theme:{extend:{colors:{ggf:{50:'#eff6ff',100:'#dbeafe',500:'#0A2F5C',600:'#082a52',700:'#062347'},gold:{400:'#FACC15',500:'#D4A017'}}}}}</script>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+body{font-family:'Inter',sans-serif}
+.gradient-hero{background:linear-gradient(135deg,#0A2F5C 0%,#1a4a8a 50%,#0A2F5C 100%)}
+.gradient-gold{background:linear-gradient(135deg,#D4A017,#FACC15,#D4A017)}
+.upload-zone{border:2px dashed #cbd5e1;transition:all .3s;cursor:pointer}
+.upload-zone:hover,.upload-zone.drag-over{border-color:#D4A017;background:rgba(212,160,23,0.05)}
+.upload-zone.has-file{border-color:#22c55e;background:rgba(34,197,94,0.05)}
+.camera-preview{max-height:300px;border-radius:1rem;object-fit:cover}
+.step-card{transition:all .3s}
+.step-card.completed{opacity:0.7}
+.toast{animation:slideIn .3s ease}
+@keyframes slideIn{from{transform:translateX(100%);opacity:0}to{transform:translateX(0);opacity:1}}
+</style>
+
+    <!-- GGF i18n: pages-i18n + auto-translate -->
+    <script src="/static/pages-i18n.js"></script>
+    <script src="/static/ggf-auto-translate.js"></script>
+    <link rel="stylesheet" href="/static/ggf-unified.css">
+    <script src="/static/csrf.js"></script>
+</head>
+<body class="bg-gray-50 min-h-screen">
+  <div id="google_translate_element" style="position:absolute;left:-9999px;top:-9999px;width:0;height:0;overflow:hidden;opacity:0;pointer-events:none;" aria-hidden="true"></div>
+<script src="/static/i18n.js"></script>
+<script src="/static/lang-selector.js"></script>
+<script src="/static/kyc-quality-checker.js"></script>
+
+<!-- Header -->
+<header class="gradient-hero text-white py-4 px-6 flex items-center justify-between">
+  <div class="flex items-center gap-3">
+    <div class="w-10 h-10 rounded-xl gradient-gold flex items-center justify-center">
+      <span class="text-ggf-500 font-black text-lg">G</span>
+    </div>
+    <div>
+      <span class="font-bold text-lg">GGF</span>
+      <span class="text-blue-300 text-xs block" data-t="kyc.header_subtitle">Verification d'identite</span>
+    </div>
+  </div>
+  <button onclick="logoutKyc()" class="text-blue-300 hover:text-white text-sm"><i class="fas fa-sign-out-alt mr-1"></i><span data-t="kyc.logout">Deconnexion</span></button>
+  <button onclick="changeLangKyc()" class="text-blue-300 hover:text-white text-sm ml-3"><i class="fas fa-globe mr-1"></i><span id="current-lang-name"></span></button>
+</header>
+
+<!-- Toasts -->
+<div id="toasts" class="fixed top-4 right-4 space-y-3 z-50"></div>
+
+<main class="max-w-2xl mx-auto p-6 pb-20">
+  <!-- Progress bar -->
+  <div class="mb-8">
+    <div class="flex items-center justify-between mb-2">
+      <span class="text-sm font-semibold text-gray-700"><span data-t="kyc.step_of">Etape</span> <span id="current-step-num">1</span> / 3</span>
+      <span class="text-sm text-gray-500" id="step-label" data-t="kyc.step1_label">Document d'identite</span>
+    </div>
+    <div class="w-full bg-gray-200 rounded-full h-2">
+      <div id="progress-bar" class="gradient-gold h-2 rounded-full transition-all" style="width:33%"></div>
+    </div>
+  </div>
+
+  <!-- Intro banner -->
+  <div id="kyc-intro" class="bg-white rounded-2xl shadow-lg p-6 mb-6 border border-gray-200">
+    <div class="flex items-start gap-4">
+      <div class="w-14 h-14 rounded-2xl bg-blue-100 flex items-center justify-center flex-shrink-0">
+        <i class="fas fa-id-card text-blue-600 text-xl"></i>
+      </div>
+      <div>
+        <h1 class="text-xl font-bold text-gray-800 mb-2" data-t="kyc.intro_title">Verification de votre identite</h1>
+        <p class="text-sm text-gray-600 mb-3" data-t="kyc.intro_desc">Pour la securite de votre compte et conformement a la reglementation bancaire, nous devons verifier votre identite. Veuillez fournir les documents suivants :</p>
+        <div class="grid grid-cols-3 gap-3 text-center">
+          <div class="bg-blue-50 rounded-xl p-3">
+            <i class="fas fa-id-card text-blue-500 text-lg mb-1"></i>
+            <p class="text-xs font-semibold text-gray-700" data-t="kyc.id_label">Piece d'identite</p>
+          </div>
+          <div class="bg-orange-50 rounded-xl p-3">
+            <i class="fas fa-file-invoice text-orange-500 text-lg mb-1"></i>
+            <p class="text-xs font-semibold text-gray-700" data-t="kyc.address_label">Justificatif de domicile</p>
+          </div>
+          <div class="bg-purple-50 rounded-xl p-3">
+            <i class="fas fa-camera text-purple-500 text-lg mb-1"></i>
+            <p class="text-xs font-semibold text-gray-700" data-t="kyc.selfie_label">Selfie</p>
+          </div>
+        </div>
+        <p class="text-xs text-gray-400 mt-3"><i class="fas fa-info-circle mr-1"></i><span data-t="kyc.formats_info">Formats acceptes : JPEG, PNG, PDF - Taille max : 5 Mo</span></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- STEP 1: Identity Document -->
+  <div id="kyc-step-1" class="bg-white rounded-2xl shadow-lg p-6 mb-6 step-card">
+    <div class="flex items-center gap-3 mb-4">
+      <div class="w-10 h-10 rounded-xl bg-blue-100 flex items-center justify-center">
+        <i class="fas fa-id-card text-blue-600" id="step1-icon"></i>
+      </div>
+      <div class="flex-1">
+        <h2 class="font-bold text-gray-800" data-t="kyc.step1_title">1. Piece d'identite</h2>
+        <p class="text-xs text-gray-500" data-t="kyc.step1_desc">Passeport, carte nationale d'identite ou permis de conduire</p>
+      </div>
+      <span id="step1-badge" class="hidden text-xs px-3 py-1 rounded-full bg-green-100 text-green-600 font-semibold"><i class="fas fa-check mr-1"></i><span data-t="kyc.sent">Envoye</span></span>
+    </div>
+    
+    <div id="step1-form">
+      <div class="mb-4">
+        <label class="text-sm font-semibold text-gray-700 block mb-1" data-t="kyc.doc_type_label">Type de document</label>
+        <select id="kyc-doc-type" class="w-full px-4 py-3 rounded-xl border border-gray-200 focus:ring-2 focus:ring-ggf-500 outline-none">
+        </select>
+      </div>
+      <div class="mb-4">
+        <label class="text-sm font-semibold text-gray-700 block mb-1" data-t="kyc.doc_number">Numero du document</label>
+        <input type="text" id="kyc-doc-number" placeholder="ABC123456" class="w-full px-4 py-3 rounded-xl border border-gray-200 focus:ring-2 focus:ring-ggf-500 outline-none">
+      </div>
+      
+      <!-- Upload zone with camera option -->
+      <div class="space-y-3">
+        <div class="flex gap-2">
+          <button type="button" onclick="openCamera('identity')" class="flex-1 bg-blue-50 hover:bg-blue-100 text-blue-700 font-semibold py-3 rounded-xl transition text-sm">
+            <i class="fas fa-camera mr-2"></i><span data-t="kyc.take_photo">Prendre en photo</span>
+          </button>
+          <label class="flex-1 bg-gray-50 hover:bg-gray-100 text-gray-700 font-semibold py-3 rounded-xl transition text-sm text-center cursor-pointer">
+            <i class="fas fa-folder-open mr-2"></i><span data-t="kyc.choose_file">Choisir un fichier</span>
+            <input type="file" id="kyc-identity-file" accept="image/jpeg,image/png,application/pdf" class="hidden" onchange="handleFileSelect('identity', this)">
+          </label>
+        </div>
+        <div id="identity-preview" class="hidden"></div>
+        <div id="identity-quality" class=""></div>
+      </div>
+      
+      <button type="button" onclick="uploadDoc('identity')" id="btn-upload-identity" class="w-full mt-4 gradient-gold text-ggf-500 font-bold py-3 rounded-xl hover:opacity-90 transition disabled:opacity-50" disabled>
+        <i class="fas fa-upload mr-2"></i><span data-t="kyc.upload_identity">Envoyer le document</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- STEP 2: Proof of Address -->
+  <div id="kyc-step-2" class="bg-white rounded-2xl shadow-lg p-6 mb-6 step-card opacity-50 pointer-events-none">
+    <div class="flex items-center gap-3 mb-4">
+      <div class="w-10 h-10 rounded-xl bg-orange-100 flex items-center justify-center">
+        <i class="fas fa-file-invoice text-orange-600" id="step2-icon"></i>
+      </div>
+      <div class="flex-1">
+        <h2 class="font-bold text-gray-800" data-t="kyc.step2_title">2. Justificatif de domicile</h2>
+        <p class="text-xs text-gray-500" data-t="kyc.step2_full_desc">Facture de moins de 3 mois, avis d'imposition, attestation</p>
+      </div>
+      <span id="step2-badge" class="hidden text-xs px-3 py-1 rounded-full bg-green-100 text-green-600 font-semibold"><i class="fas fa-check mr-1"></i><span data-t="kyc.sent">Envoye</span></span>
+    </div>
+    
+    <div id="step2-form">
+      <div class="space-y-3">
+        <div class="flex gap-2">
+          <button type="button" onclick="openCamera('address')" class="flex-1 bg-orange-50 hover:bg-orange-100 text-orange-700 font-semibold py-3 rounded-xl transition text-sm">
+            <i class="fas fa-camera mr-2"></i><span data-t="kyc.take_photo">Prendre en photo</span>
+          </button>
+          <label class="flex-1 bg-gray-50 hover:bg-gray-100 text-gray-700 font-semibold py-3 rounded-xl transition text-sm text-center cursor-pointer">
+            <i class="fas fa-folder-open mr-2"></i><span data-t="kyc.choose_file">Choisir un fichier</span>
+            <input type="file" id="kyc-address-file" accept="image/jpeg,image/png,application/pdf" class="hidden" onchange="handleFileSelect('address', this)">
+          </label>
+        </div>
+        <div id="address-preview" class="hidden"></div>
+        <div id="address-quality" class=""></div>
+      </div>
+      
+      <button type="button" onclick="uploadDoc('address')" id="btn-upload-address" class="w-full mt-4 gradient-gold text-ggf-500 font-bold py-3 rounded-xl hover:opacity-90 transition disabled:opacity-50" disabled>
+        <i class="fas fa-upload mr-2"></i><span data-t="kyc.upload_address">Envoyer le justificatif</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- STEP 3: Selfie -->
+  <div id="kyc-step-3" class="bg-white rounded-2xl shadow-lg p-6 mb-6 step-card opacity-50 pointer-events-none">
+    <div class="flex items-center gap-3 mb-4">
+      <div class="w-10 h-10 rounded-xl bg-purple-100 flex items-center justify-center">
+        <i class="fas fa-camera text-purple-600" id="step3-icon"></i>
+      </div>
+      <div class="flex-1">
+        <h2 class="font-bold text-gray-800" data-t="kyc.step3_title">3. Selfie de verification</h2>
+        <p class="text-xs text-gray-500" data-t="kyc.step3_full_desc">Photo de votre visage, claire et bien eclairee (obligatoire)</p>
+      </div>
+      <span id="step3-badge" class="hidden text-xs px-3 py-1 rounded-full bg-green-100 text-green-600 font-semibold"><i class="fas fa-check mr-1"></i><span data-t="kyc.sent">Envoye</span></span>
+    </div>
+    
+    <div id="step3-form">
+      <div class="bg-purple-50 rounded-xl p-4 mb-4">
+        <p class="text-sm text-purple-800"><i class="fas fa-exclamation-circle mr-2"></i><strong>Important :</strong> <span data-t="kyc.selfie_important">Le selfie est obligatoire pour la verification visuelle de votre identite. Assurez-vous que votre visage est clairement visible.</span></p>
+      </div>
+      <div class="space-y-3">
+        <div class="flex gap-2">
+          <button type="button" onclick="openCamera('selfie')" class="flex-1 bg-purple-50 hover:bg-purple-100 text-purple-700 font-semibold py-3 rounded-xl transition text-sm">
+            <i class="fas fa-camera mr-2"></i><span data-t="kyc.take_selfie">Prendre un selfie</span>
+          </button>
+          <label class="flex-1 bg-gray-50 hover:bg-gray-100 text-gray-700 font-semibold py-3 rounded-xl transition text-sm text-center cursor-pointer">
+            <i class="fas fa-image mr-2"></i><span data-t="kyc.choose_photo">Choisir une photo</span>
+            <input type="file" id="kyc-selfie-file" accept="image/jpeg,image/png" capture="user" class="hidden" onchange="handleFileSelect('selfie', this)">
+          </label>
+        </div>
+        <div id="selfie-preview" class="hidden"></div>
+        <div id="selfie-quality" class=""></div>
+      </div>
+      
+      <button type="button" onclick="uploadDoc('selfie')" id="btn-upload-selfie" class="w-full mt-4 gradient-gold text-ggf-500 font-bold py-3 rounded-xl hover:opacity-90 transition disabled:opacity-50" disabled>
+        <i class="fas fa-upload mr-2"></i><span data-t="kyc.upload_selfie">Envoyer le selfie</span>
+      </button>
+    </div>
+  </div>
+</main>
+
+<!-- Camera Modal -->
+<div id="camera-modal" class="hidden fixed inset-0 bg-black/80 z-50 flex items-center justify-center p-4">
+  <div class="bg-white rounded-2xl max-w-lg w-full overflow-hidden">
+    <div class="p-4 border-b flex items-center justify-between">
+      <h3 class="font-bold text-gray-800"><i class="fas fa-camera mr-2 text-gold-500"></i><span data-t="kyc.camera_title">Prise de photo</span></h3>
+      <button onclick="closeCamera()" class="text-gray-400 hover:text-gray-600"><i class="fas fa-times text-xl"></i></button>
+    </div>
+    <div class="p-4">
+      <video id="camera-video" autoplay playsinline class="w-full rounded-xl bg-gray-900" style="max-height:350px;object-fit:cover"></video>
+      <canvas id="camera-canvas" class="hidden"></canvas>
+      <div class="flex gap-3 mt-4">
+        <button onclick="capturePhoto()" class="flex-1 gradient-gold text-ggf-500 font-bold py-3 rounded-xl hover:opacity-90 transition">
+          <i class="fas fa-camera mr-2"></i><span data-t="kyc.capture">Capturer</span>
+        </button>
+        <button onclick="switchCameraFacing()" id="btn-switch-camera" class="px-4 bg-gray-100 rounded-xl hover:bg-gray-200 transition">
+          <i class="fas fa-sync-alt"></i>
+        </button>
+        <button onclick="closeCamera()" class="px-6 bg-gray-100 text-gray-600 font-semibold py-3 rounded-xl hover:bg-gray-200 transition" data-t="cancel">Annuler</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+let token = localStorage.getItem('ggf_token');
+let currentUser = JSON.parse(localStorage.getItem('ggf_user') || 'null');
+if (!token) window.location.href = '/login';
+
+let cameraStream = null;
+let cameraTarget = '';
+let currentFacing = 'user'; // 'user' for selfie, 'environment' for back
+let uploadedDocs = { identity: false, address: false, selfie: false };
+let fileBlobs = { identity: null, address: null, selfie: null };
+
+function toast(msg, type = 'success') {
+  const el = document.createElement('div');
+  el.className = `toast p-4 rounded-xl shadow-lg flex items-center gap-3 text-sm font-medium max-w-sm ${type === 'success' ? 'bg-green-500 text-white' : type === 'error' ? 'bg-red-500 text-white' : 'bg-blue-500 text-white'}`;
+  el.innerHTML = `<i class="fas ${type === 'success' ? 'fa-check-circle' : type === 'error' ? 'fa-exclamation-circle' : 'fa-info-circle'}"></i><span>${msg}</span>`;
+  document.getElementById('toasts').appendChild(el);
+  setTimeout(() => el.remove(), 4000);
+}
+
+// Populate document types based on country
+function populateDocTypes() {
+  const cc = currentUser?.countryCode || 'FR';
+  const docs = getKycDocsForCountry(cc);
+  const lang = ggfGetLang() || 'fr';
+  const sel = document.getElementById('kyc-doc-type');
+  sel.innerHTML = docs.identity.map(d => {
+    const label = d.label[lang] || d.label['fr'] || d.label['en'] || d.type;
+    return `<option value="${d.type}">${label}</option>`;
+  }).join('');
+}
+populateDocTypes();
+
+// File select handler
+function handleFileSelect(type, input) {
+  if (!input.files[0]) return;
+  const file = input.files[0];
+  
+  // Validate mime type
+  const allowed = type === 'selfie' ? ['image/jpeg', 'image/png', 'image/jpg'] : ['image/jpeg', 'image/png', 'image/jpg', 'application/pdf'];
+  if (!allowed.includes(file.type)) {
+    toast(type === 'selfie' ? t('kyc.format_selfie_error') : t('kyc.format_doc_error'), 'error');
+    input.value = '';
+    return;
+  }
+  if (file.size > 5 * 1024 * 1024) {
+    toast(t('kyc.file_too_large'), 'error');
+    input.value = '';
+    return;
+  }
+  
+  fileBlobs[type] = file;
+  showPreview(type, file);
+  checkQuality(type, file);
+}
+
+function showPreview(type, file) {
+  const preview = document.getElementById(type + '-preview');
+  preview.classList.remove('hidden');
+  
+  if (file.type.startsWith('image/')) {
+    const url = URL.createObjectURL(file);
+    preview.innerHTML = `
+      <div class="relative inline-block">
+        <img src="${url}" class="camera-preview w-full rounded-xl border border-gray-200">
+        <button onclick="clearFile('${type}')" class="absolute top-2 right-2 w-8 h-8 bg-red-500 text-white rounded-full hover:bg-red-600 transition"><i class="fas fa-times"></i></button>
+      </div>
+      <p class="text-xs text-gray-500 mt-1"><i class="fas fa-file mr-1"></i>${file.name} (${(file.size/1024).toFixed(0)} Ko)</p>`;
+  } else {
+    preview.innerHTML = `
+      <div class="bg-gray-50 rounded-xl p-4 flex items-center gap-3">
+        <i class="fas fa-file-pdf text-red-500 text-3xl"></i>
+        <div class="flex-1">
+          <p class="font-semibold text-gray-800 text-sm">${file.name}</p>
+          <p class="text-xs text-gray-400">${(file.size/1024).toFixed(0)} Ko</p>
+        </div>
+        <button onclick="clearFile('${type}')" class="text-red-400 hover:text-red-600"><i class="fas fa-trash"></i></button>
+      </div>`;
+  }
+}
+
+function clearFile(type) {
+  fileBlobs[type] = null;
+  document.getElementById(type + '-preview').classList.add('hidden');
+  document.getElementById(type + '-preview').innerHTML = '';
+  document.getElementById(type + '-quality').innerHTML = '';
+  const fileInput = document.getElementById('kyc-' + type + '-file');
+  if (fileInput) fileInput.value = '';
+  document.getElementById('btn-upload-' + type).disabled = true;
+}
+
+async function checkQuality(type, file) {
+  const qualityDiv = document.getElementById(type + '-quality');
+  qualityDiv.innerHTML = '<p class="text-sm text-blue-500"><i class="fas fa-spinner fa-spin mr-1"></i>' + t('kyc.checking') + '</p>';
+  
+  const result = await KycQualityChecker.checkQuality(file);
+  
+  if (result.ok) {
+    qualityDiv.innerHTML = '<p class="text-sm text-green-600"><i class="fas fa-check-circle mr-1"></i>' + t('kyc.quality_validated') + ' (' + result.score + '/100)</p>';
+    document.getElementById('btn-upload-' + type).disabled = false;
+  } else {
+    const errHtml = result.errors.map(e => '<li class="text-red-500 text-xs"><i class="fas fa-times-circle mr-1"></i>' + e + '</li>').join('');
+    qualityDiv.innerHTML = '<ul class="space-y-1">' + errHtml + '</ul>';
+    clearFile(type);
+  }
+}
+
+// Camera functions
+function openCamera(type) {
+  cameraTarget = type;
+  currentFacing = type === 'selfie' ? 'user' : 'environment';
+  startCamera();
+  document.getElementById('camera-modal').classList.remove('hidden');
+}
+
+async function startCamera() {
+  try {
+    if (cameraStream) { cameraStream.getTracks().forEach(t => t.stop()); }
+    cameraStream = await navigator.mediaDevices.getUserMedia({ 
+      video: { facingMode: currentFacing, width: { ideal: 1280 }, height: { ideal: 720 } },
+      audio: false 
+    });
+    document.getElementById('camera-video').srcObject = cameraStream;
+  } catch(e) {
+    toast(t('kyc.camera_error'), 'error');
+    closeCamera();
+  }
+}
+
+function switchCameraFacing() {
+  currentFacing = currentFacing === 'user' ? 'environment' : 'user';
+  startCamera();
+}
+
+function capturePhoto() {
+  const video = document.getElementById('camera-video');
+  const canvas = document.getElementById('camera-canvas');
+  canvas.width = video.videoWidth;
+  canvas.height = video.videoHeight;
+  canvas.getContext('2d').drawImage(video, 0, 0);
+  
+  canvas.toBlob((blob) => {
+    const file = new File([blob], cameraTarget + '_photo.jpg', { type: 'image/jpeg' });
+    fileBlobs[cameraTarget] = file;
+    showPreview(cameraTarget, file);
+    checkQuality(cameraTarget, file);
+    closeCamera();
+  }, 'image/jpeg', 0.92);
+}
+
+function closeCamera() {
+  if (cameraStream) { cameraStream.getTracks().forEach(t => t.stop()); cameraStream = null; }
+  document.getElementById('camera-modal').classList.add('hidden');
+}
+
+// Upload document
+async function uploadDoc(type) {
+  const btn = document.getElementById('btn-upload-' + type);
+  btn.disabled = true;
+  btn.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i>' + t('kyc.sending');
+  
+  let docType, docNumber = '';
+  if (type === 'identity') {
+    docType = document.getElementById('kyc-doc-type').value;
+    docNumber = document.getElementById('kyc-doc-number').value;
+  } else if (type === 'address') {
+    docType = 'proof_of_address';
+  } else {
+    docType = 'selfie';
+  }
+  
+  const formData = new FormData();
+  formData.append('document', fileBlobs[type]);
+  formData.append('documentType', docType);
+  formData.append('documentNumber', docNumber);
+  
+  try {
+    const res = await fetch('/api/kyc/upload', {
+      method: 'POST',
+      headers: { 'Authorization': 'Bearer ' + token },
+      body: formData
+    });
+    const data = await res.json();
+    if (data.success) {
+      uploadedDocs[type] = true;
+      markStepComplete(type);
+      toast(t('kyc.upload_success'));
+      
+      // Check if all done
+      if (uploadedDocs.identity && uploadedDocs.address && uploadedDocs.selfie) {
+        setTimeout(() => {
+          window.location.href = '/pending-approval';
+        }, 1500);
+      }
+    } else {
+      toast(data.error || t('kyc.error_upload'), 'error');
+      btn.disabled = false;
+    }
+  } catch(e) {
+    toast(t('kyc.server_error'), 'error');
+    btn.disabled = false;
+  }
+  
+  const labels = { identity: t('kyc.upload_identity'), address: t('kyc.upload_address'), selfie: t('kyc.upload_selfie') };
+  btn.innerHTML = '<i class="fas fa-upload mr-2"></i>' + labels[type];
+}
+
+function markStepComplete(type) {
+  const stepNum = type === 'identity' ? 1 : type === 'address' ? 2 : 3;
+  const stepEl = document.getElementById('kyc-step-' + stepNum);
+  const formEl = document.getElementById('step' + stepNum + '-form');
+  const badge = document.getElementById('step' + stepNum + '-badge');
+  const icon = document.getElementById('step' + stepNum + '-icon');
+  
+  if (formEl) formEl.classList.add('hidden');
+  badge.classList.remove('hidden');
+  icon.className = 'fas fa-check text-green-600';
+  stepEl.classList.add('completed');
+  
+  // Enable next step
+  const nextStepNum = stepNum + 1;
+  if (nextStepNum <= 3) {
+    const nextStep = document.getElementById('kyc-step-' + nextStepNum);
+    nextStep.classList.remove('opacity-50', 'pointer-events-none');
+  }
+  
+  // Update progress
+  const completed = Object.values(uploadedDocs).filter(Boolean).length;
+  document.getElementById('current-step-num').textContent = Math.min(completed + 1, 3);
+  document.getElementById('progress-bar').style.width = ((completed / 3) * 100) + '%';
+  const labels = [t('kyc.step1_label'), t('kyc.step2_label'), t('kyc.step3_label')];
+  document.getElementById('step-label').textContent = completed >= 3 ? t('kyc.done') : labels[completed];
+}
+
+function logoutKyc() {
+  fetch('/api/auth/logout', { method: 'POST', headers: { 'Authorization': 'Bearer ' + token, 'Content-Type': 'application/json' } }).catch(() => {});
+  localStorage.removeItem('ggf_token');
+  localStorage.removeItem('ggf_user');
+  window.location.href = '/login';
+}
+
+// Check if user already has some docs submitted
+async function checkExistingDocs() {
+  try {
+    const res = await fetch('/api/kyc/status', { headers: { 'Authorization': 'Bearer ' + token } });
+    const data = await res.json();
+    
+    // If already approved, go to dashboard
+    if (data.kycVerified) {
+      window.location.href = '/dashboard';
+      return;
+    }
+    
+    // If docs submitted, go to waiting page
+    if (data.kycStatus === 'documents_submitted' || data.kycStatus === 'under_review') {
+      const docs = data.documents || [];
+      const hasIdentity = docs.some(d => d.documentType !== 'proof_of_address' && d.documentType !== 'selfie');
+      const hasAddress = docs.some(d => d.documentType === 'proof_of_address');
+      const hasSelfie = docs.some(d => d.documentType === 'selfie');
+      
+      if (hasIdentity && hasAddress && hasSelfie) {
+        window.location.href = '/pending-approval';
+        return;
+      }
+      
+      // Mark completed steps
+      if (hasIdentity) { uploadedDocs.identity = true; markStepComplete('identity'); }
+      if (hasAddress) { uploadedDocs.address = true; markStepComplete('address'); }
+      if (hasSelfie) { uploadedDocs.selfie = true; markStepComplete('selfie'); }
+    }
+  } catch(e) {}
+}
+
+
+function applyKycTranslations() {
+  document.querySelectorAll('[data-t]').forEach(el => {
+    const key = el.getAttribute('data-t');
+    const val = t(key);
+    if (val && val !== key) el.textContent = val;
+  });
+  populateDocTypes();
+  // Update lang button
+  const lang = ggfGetLang() || 'fr';
+  const langInfo = GGF_LANG_LIST.find(l => l.code === lang);
+  const btn = document.getElementById('current-lang-name');
+  if (btn && langInfo) btn.textContent = langInfo.flag + ' ' + langInfo.name;
+}
+
+function changeLangKyc() {
+  localStorage.removeItem('ggf_lang');
+  showLanguageSelector(() => { applyKycTranslations(); });
+}
+
+// Init translations
+showLanguageSelector(() => { applyKycTranslations(); });
+if (ggfGetLang()) { applyKycTranslations(); }
+
+checkExistingDocs();
+</script>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+      if (window.GGFTranslate) window.GGFTranslate.init();
+    });
+  </script>
+</body></html>

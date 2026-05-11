@@ -1,0 +1,528 @@
+/* ═══════════════════════════════════════════════════════════════════
+   GGF Banking — Revolut-inspired Design System v2
+   Dark navy base, gold accents, clean cards, purple primary
+   Thème sombre complet pour client + admin
+   ═══════════════════════════════════════════════════════════════════ */
+
+:root {
+  --ggf-navy:         #0A2F5C;
+  --ggf-navy-light:   #1a4a8a;
+  --ggf-navy-dark:    #062347;
+  --ggf-gold:         #D4A017;
+  --ggf-gold-light:   #FACC15;
+  --ggf-gold-dark:    #B8860B;
+  --ggf-bg:           #f5f7fa;
+  --ggf-card:         #ffffff;
+  --ggf-text:         #1a1a2e;
+  --ggf-text-muted:   #6b7280;
+  --ggf-border:       #e5e7eb;
+  --ggf-success:      #10b981;
+  --ggf-danger:       #ef4444;
+  --ggf-warning:      #f59e0b;
+  --ggf-info:         #3b82f6;
+  --ggf-radius:       12px;
+  --ggf-radius-lg:    16px;
+  --ggf-radius-sm:    8px;
+  --ggf-shadow:       0 1px 3px rgba(0,0,0,.08), 0 1px 2px rgba(0,0,0,.06);
+  --ggf-shadow-md:    0 4px 6px rgba(0,0,0,.07), 0 2px 4px rgba(0,0,0,.06);
+  --ggf-shadow-lg:    0 10px 25px rgba(0,0,0,.1), 0 4px 10px rgba(0,0,0,.06);
+  --ggf-shadow-xl:    0 20px 50px rgba(0,0,0,.15);
+
+  --ggf-primary:      #6C5CE7;
+  --ggf-primary-light:#a29bfe;
+  --ggf-primary-dark: #4834d4;
+
+  --ggf-font:         'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+}
+
+/* ── Dark theme (admin) ──────────────────────────────────────────── */
+.ggf-dark {
+  --ggf-bg:           #0f172a;
+  --ggf-card:         #1e293b;
+  --ggf-text:         #f1f5f9;
+  --ggf-text-muted:   #94a3b8;
+  --ggf-border:       #334155;
+  --ggf-shadow:       0 1px 3px rgba(0,0,0,.3);
+  --ggf-shadow-md:    0 4px 6px rgba(0,0,0,.4);
+  --ggf-shadow-lg:    0 10px 25px rgba(0,0,0,.5);
+  --ggf-shadow-xl:    0 20px 50px rgba(0,0,0,.6);
+}
+
+/* ── Mixin-like: apply dark to admin-panel automatically ──────────── */
+body:not(.ggf-body) {
+  /* admin-panel-full.html uses its own CSS variables — keep compatibility */
+}
+
+/* ── Language selector full-screen (landing) ─────────────────── */
+.ggf-lang-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 99999;
+  background: linear-gradient(135deg, #0A2F5C 0%, #1a4a8a 50%, #0A2F5C 100%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  animation: ggf-fadeIn .5s ease both;
+}
+.ggf-lang-overlay.fade-out {
+  opacity: 0;
+  transform: scale(1.05);
+  transition: opacity .6s ease, transform .6s ease;
+  pointer-events: none;
+}
+.ggf-lang-overlay .inner {
+  max-width: 800px;
+  width: 90%;
+  text-align: center;
+  padding: 40px 20px;
+}
+.ggf-lang-overlay .logo {
+  width: 64px;
+  height: 64px;
+  border-radius: 16px;
+  margin: 0 auto 24px;
+  overflow: hidden;
+  box-shadow: 0 0 40px rgba(255,255,255,.1);
+}
+.ggf-lang-overlay h1 {
+  color: #fff;
+  font-size: 28px;
+  font-weight: 800;
+  margin-bottom: 8px;
+  letter-spacing: -.5px;
+}
+.ggf-lang-overlay p {
+  color: rgba(255,255,255,.6);
+  font-size: 15px;
+  margin-bottom: 32px;
+}
+.ggf-lang-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 8px;
+  max-height: 55vh;
+  overflow-y: auto;
+  padding: 4px;
+}
+.ggf-lang-grid::-webkit-scrollbar { width: 4px; }
+.ggf-lang-grid::-webkit-scrollbar-thumb { background: rgba(255,255,255,.2); border-radius: 4px; }
+.ggf-lang-btn {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 16px;
+  background: rgba(255,255,255,.08);
+  border: 1px solid rgba(255,255,255,.1);
+  border-radius: 12px;
+  color: #fff;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all .25s ease;
+  text-align: left;
+}
+.ggf-lang-btn:hover {
+  background: rgba(255,255,255,.15);
+  border-color: rgba(255,255,255,.25);
+  transform: translateY(-2px);
+  box-shadow: 0 8px 25px rgba(0,0,0,.2);
+}
+.ggf-lang-btn .flag {
+  font-size: 22px;
+  line-height: 1;
+  flex-shrink: 0;
+}
+.ggf-lang-btn .name {
+  flex: 1;
+  font-size: 13px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ggf-lang-btn.selected {
+  background: rgba(212,160,23,.2);
+  border-color: var(--ggf-gold);
+}
+.ggf-lang-skip {
+  margin-top: 24px;
+  color: rgba(255,255,255,.4);
+  font-size: 13px;
+  cursor: pointer;
+  transition: color .2s;
+  background: none;
+  border: none;
+  text-decoration: underline;
+}
+.ggf-lang-skip:hover { color: rgba(255,255,255,.7); }
+
+@media (max-width: 600px) {
+  .ggf-lang-overlay h1 { font-size: 22px; }
+  .ggf-lang-grid { grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 6px; }
+  .ggf-lang-btn { padding: 10px 12px; font-size: 13px; }
+  .ggf-lang-btn .flag { font-size: 18px; }
+}
+
+/* ── Base ────────────────────────────────────────────────────── */
+.ggf-body {
+  background: var(--ggf-bg);
+  color: var(--ggf-text);
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ── Cards ────────────────────────────────────────────────────── */
+.ggf-card {
+  background: var(--ggf-card);
+  border-radius: var(--ggf-radius-lg);
+  box-shadow: var(--ggf-shadow);
+  border: 1px solid var(--ggf-border);
+  transition: box-shadow .2s ease, transform .2s ease;
+}
+.ggf-card:hover {
+  box-shadow: var(--ggf-shadow-md);
+}
+
+.ggf-card-flat {
+  background: var(--ggf-card);
+  border-radius: var(--ggf-radius-lg);
+  border: 1px solid var(--ggf-border);
+}
+
+/* ── Buttons ──────────────────────────────────────────────────── */
+.ggf-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 20px;
+  border-radius: var(--ggf-radius);
+  font-weight: 600;
+  font-size: 14px;
+  border: none;
+  cursor: pointer;
+  transition: all .2s ease;
+  text-decoration: none;
+  line-height: 1.4;
+}
+.ggf-btn-primary {
+  background: var(--ggf-primary);
+  color: #fff;
+}
+.ggf-btn-primary:hover {
+  background: var(--ggf-primary-dark);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(108,92,231,.3);
+}
+.ggf-btn-gold {
+  background: linear-gradient(135deg, var(--ggf-gold), var(--ggf-gold-light));
+  color: var(--ggf-navy);
+}
+.ggf-btn-gold:hover {
+  opacity: .9;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(212,160,23,.3);
+}
+.ggf-btn-outline {
+  background: transparent;
+  color: var(--ggf-navy);
+  border: 2px solid var(--ggf-navy);
+}
+.ggf-btn-outline:hover {
+  background: var(--ggf-navy);
+  color: #fff;
+}
+.ggf-btn-ghost {
+  background: transparent;
+  color: var(--ggf-text-muted);
+}
+.ggf-btn-ghost:hover {
+  background: rgba(0,0,0,.05);
+  color: var(--ggf-text);
+}
+.ggf-btn-sm { padding: 6px 14px; font-size: 13px; }
+.ggf-btn-lg { padding: 14px 28px; font-size: 16px; }
+
+/* ── Inputs ───────────────────────────────────────────────────── */
+.ggf-input {
+  width: 100%;
+  padding: 12px 16px;
+  border: 2px solid var(--ggf-border);
+  border-radius: var(--ggf-radius);
+  font-size: 14px;
+  font-family: inherit;
+  transition: border-color .2s ease, box-shadow .2s ease;
+  background: #fff;
+  outline: none;
+}
+.ggf-input:focus {
+  border-color: var(--ggf-primary);
+  box-shadow: 0 0 0 3px rgba(108,92,231,.1);
+}
+.ggf-input-error {
+  border-color: var(--ggf-danger);
+}
+.ggf-input-error:focus {
+  box-shadow: 0 0 0 3px rgba(239,68,68,.1);
+}
+
+/* ── Badges ───────────────────────────────────────────────────── */
+.ggf-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 10px;
+  border-radius: 9999px;
+  font-size: 12px;
+  font-weight: 600;
+}
+.ggf-badge-success { background: #d1fae5; color: #065f46; }
+.ggf-badge-warning { background: #fef3c7; color: #92400e; }
+.ggf-badge-danger  { background: #fee2e2; color: #991b1b; }
+.ggf-badge-info    { background: #dbeafe; color: #1e40af; }
+
+/* ── Typography ───────────────────────────────────────────────── */
+.ggf-h1 { font-size: 32px; font-weight: 800; letter-spacing: -0.5px; }
+.ggf-h2 { font-size: 24px; font-weight: 700; letter-spacing: -0.3px; }
+.ggf-h3 { font-size: 18px; font-weight: 600; }
+.ggf-text-muted { color: var(--ggf-text-muted); }
+.ggf-text-sm { font-size: 13px; }
+
+/* ── Dividers ─────────────────────────────────────────────────── */
+.ggf-divider {
+  height: 1px;
+  background: var(--ggf-border);
+  margin: 16px 0;
+}
+
+/* ── Account card (Revolut-style gradient card) ───────────────── */
+.ggf-account-card {
+  background: linear-gradient(135deg, var(--ggf-navy) 0%, var(--ggf-primary) 100%);
+  border-radius: var(--ggf-radius-lg);
+  padding: 24px;
+  color: #fff;
+  position: relative;
+  overflow: hidden;
+}
+.ggf-account-card::before {
+  content: '';
+  position: absolute;
+  top: -50%;
+  right: -50%;
+  width: 100%;
+  height: 100%;
+  background: radial-gradient(circle, rgba(255,255,255,.08) 0%, transparent 70%);
+}
+.ggf-account-card .balance {
+  font-size: 32px;
+  font-weight: 800;
+  letter-spacing: -0.5px;
+}
+.ggf-account-card .label {
+  font-size: 13px;
+  opacity: .7;
+}
+
+/* ── Quick actions (Revolut-style) ────────────────────────────── */
+.ggf-quick-actions {
+  display: flex;
+  gap: 12px;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  padding: 4px 0;
+}
+.ggf-quick-action {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  min-width: 72px;
+  cursor: pointer;
+  transition: transform .2s ease;
+}
+.ggf-quick-action:hover { transform: translateY(-2px); }
+.ggf-quick-action .icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+  color: #fff;
+}
+.ggf-quick-action .icon-topup    { background: var(--ggf-primary); }
+.ggf-quick-action .icon-send     { background: var(--ggf-success); }
+.ggf-quick-action .icon-request  { background: var(--ggf-warning); }
+.ggf-quick-action .icon-card     { background: var(--ggf-navy); }
+.ggf-quick-action .label { font-size: 12px; font-weight: 500; color: var(--ggf-text-muted); }
+
+/* ── Transactions list (Revolut-style) ────────────────────────── */
+.ggf-transaction {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--ggf-border);
+  cursor: pointer;
+  transition: background .15s ease;
+}
+.ggf-transaction:last-child { border-bottom: none; }
+.ggf-transaction:hover { background: rgba(0,0,0,.02); }
+.ggf-transaction .tx-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+  flex-shrink: 0;
+}
+.ggf-transaction .tx-info { flex: 1; min-width: 0; }
+.ggf-transaction .tx-name { font-weight: 600; font-size: 14px; }
+.ggf-transaction .tx-desc { font-size: 12px; color: var(--ggf-text-muted); }
+.ggf-transaction .tx-amount { font-weight: 700; font-size: 14px; text-align: right; }
+.ggf-transaction .tx-amount.positive { color: var(--ggf-success); }
+.ggf-transaction .tx-amount.negative { color: var(--ggf-text); }
+
+/* ── Navigation (Revolut-style bottom tabs) ──────────────────── */
+.ggf-bottom-nav {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: #fff;
+  border-top: 1px solid var(--ggf-border);
+  display: flex;
+  justify-content: space-around;
+  align-items: center;
+  padding: 8px 0;
+  padding-bottom: max(8px, env(safe-area-inset-bottom));
+  z-index: 50;
+}
+.ggf-bottom-nav .nav-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  cursor: pointer;
+  padding: 4px 12px;
+  transition: color .2s;
+  color: var(--ggf-text-muted);
+  text-decoration: none;
+  font-size: 10px;
+  font-weight: 500;
+}
+.ggf-bottom-nav .nav-item i { font-size: 20px; }
+.ggf-bottom-nav .nav-item.active { color: var(--ggf-primary); }
+.ggf-bottom-nav .nav-item:hover { color: var(--ggf-primary); }
+
+/* ── Progress bar ─────────────────────────────────────────────── */
+.ggf-progress {
+  height: 6px;
+  background: var(--ggf-border);
+  border-radius: 9999px;
+  overflow: hidden;
+}
+.ggf-progress-bar {
+  height: 100%;
+  border-radius: 9999px;
+  background: linear-gradient(90deg, var(--ggf-primary), var(--ggf-primary-light));
+  transition: width .6s ease;
+}
+
+/* ── Skeleton loading ─────────────────────────────────────────── */
+.ggf-skeleton {
+  background: linear-gradient(90deg, #e5e7eb 25%, #f3f4f6 50%, #e5e7eb 75%);
+  background-size: 200% 100%;
+  animation: ggf-shimmer 1.5s infinite;
+  border-radius: 8px;
+}
+@keyframes ggf-shimmer {
+  0%   { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+/* ── Language ribbon (top of page) ────────────────────────────── */
+.ggf-lang-ribbon {
+  background: var(--ggf-navy);
+  padding: 6px 0;
+  position: relative;
+  z-index: 51;
+  border-bottom: 1px solid rgba(255,255,255,.1);
+}
+.ggf-lang-ribbon .inner {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 0 16px;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+}
+.ggf-lang-ribbon .current-lang {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: rgba(255,255,255,.7);
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  padding: 2px 10px;
+  border-radius: 6px;
+  transition: background .2s, color .2s;
+}
+.ggf-lang-ribbon .current-lang:hover {
+  background: rgba(255,255,255,.1);
+  color: #fff;
+}
+.ggf-lang-ribbon .lang-divider {
+  color: rgba(255,255,255,.2);
+  font-size: 13px;
+}
+.ggf-lang-ribbon .lang-option {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: rgba(255,255,255,.5);
+  font-size: 12px;
+  cursor: pointer;
+  padding: 2px 8px;
+  border-radius: 6px;
+  transition: all .2s;
+  text-decoration: none;
+}
+.ggf-lang-ribbon .lang-option:hover {
+  background: rgba(255,255,255,.12);
+  color: #fff;
+}
+.ggf-lang-ribbon .lang-option.active {
+  color: var(--ggf-gold-light);
+  font-weight: 600;
+}
+
+/* ── Responsive ───────────────────────────────────────────────── */
+@media (max-width: 768px) {
+  .ggf-h1 { font-size: 24px; }
+  .ggf-h2 { font-size: 20px; }
+  .ggf-account-card .balance { font-size: 24px; }
+  .ggf-lang-ribbon .lang-option { font-size: 11px; padding: 2px 6px; }
+}
+
+/* ── Animations ───────────────────────────────────────────────── */
+@keyframes ggf-fadeIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.ggf-anim-fadeIn { animation: ggf-fadeIn .3s ease both; }
+@keyframes ggf-slideUp {
+  from { opacity: 0; transform: translateY(20px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.ggf-anim-slideUp { animation: ggf-slideUp .4s ease both; }
+@keyframes ggf-scaleIn {
+  from { opacity: 0; transform: scale(.95); }
+  to   { opacity: 1; transform: scale(1); }
+}
+.ggf-anim-scaleIn { animation: ggf-scaleIn .25s ease both; }
